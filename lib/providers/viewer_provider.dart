@@ -21,7 +21,9 @@ class ViewerNotifier extends Notifier<ViewerSettings> {
 
   Future<void> setRole(AppRole role) async {
     state = state.copyWith(role: role);
-    await ref.read(sharedPreferencesProvider).setString(viewerRoleKey, role.name);
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(viewerRoleKey, role.name);
   }
 
   Future<void> setFamilyTeam(int? teamId) async {
@@ -38,18 +40,22 @@ class ViewerNotifier extends Notifier<ViewerSettings> {
   }
 }
 
-final viewerProvider =
-    NotifierProvider<ViewerNotifier, ViewerSettings>(ViewerNotifier.new);
+final viewerProvider = NotifierProvider<ViewerNotifier, ViewerSettings>(
+  ViewerNotifier.new,
+);
 
 /// Family visibility for a tournament. League-linked events use the league's flags.
 final familyViewForTournamentProvider =
     Provider.family<FamilyViewSettings, int>((ref, tournamentId) {
-  final tournament = ref.watch(tournamentProvider(tournamentId)).asData?.value;
-  if (tournament == null) return FamilyViewSettings.defaults;
-  final leagueId = tournament.leagueId;
-  if (leagueId != null) {
-    final league = ref.watch(leagueProvider(leagueId)).asData?.value;
-    if (league != null) return league.config.familyView;
-  }
-  return tournament.config.familyView;
-});
+      final tournament = ref
+          .watch(tournamentProvider(tournamentId))
+          .asData
+          ?.value;
+      if (tournament == null) return FamilyViewSettings.defaults;
+      final leagueId = tournament.leagueId;
+      if (leagueId != null) {
+        final league = ref.watch(leagueProvider(leagueId)).asData?.value;
+        if (league != null) return league.config.familyView;
+      }
+      return tournament.config.familyView;
+    });

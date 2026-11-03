@@ -279,7 +279,8 @@ class TournamentConfig {
       return 1;
     }
     final isThird = groupLabel == '3rd Place';
-    final isFinal = stage == MatchStage.grandFinal ||
+    final isFinal =
+        stage == MatchStage.grandFinal ||
         (!isThird &&
             winnerAdvancesTo == null &&
             (stage == MatchStage.knockout || stage == MatchStage.winners));
@@ -482,10 +483,7 @@ class FamilyViewSettings {
 enum AppRole { manager, family }
 
 class ViewerSettings {
-  const ViewerSettings({
-    this.role = AppRole.manager,
-    this.familyTeamId,
-  });
+  const ViewerSettings({this.role = AppRole.manager, this.familyTeamId});
 
   final AppRole role;
   final int? familyTeamId;
@@ -500,7 +498,9 @@ class ViewerSettings {
   }) {
     return ViewerSettings(
       role: role ?? this.role,
-      familyTeamId: clearFamilyTeam ? null : (familyTeamId ?? this.familyTeamId),
+      familyTeamId: clearFamilyTeam
+          ? null
+          : (familyTeamId ?? this.familyTeamId),
     );
   }
 }

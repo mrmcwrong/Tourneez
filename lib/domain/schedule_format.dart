@@ -48,10 +48,11 @@ String buildTournamentIcs({
     ..writeln('METHOD:PUBLISH')
     ..writeln('X-WR-CALNAME:${_escapeIcsText(tournament.name)}');
 
-  final scheduled = matches
-      .where((m) => m.scheduledAt != null && m.status != MatchStatus.bye)
-      .toList()
-    ..sort((a, b) => a.scheduledAt!.compareTo(b.scheduledAt!));
+  final scheduled =
+      matches
+          .where((m) => m.scheduledAt != null && m.status != MatchStatus.bye)
+          .toList()
+        ..sort((a, b) => a.scheduledAt!.compareTo(b.scheduledAt!));
 
   for (final match in scheduled) {
     final home = match.homeTeamId == null
@@ -80,9 +81,7 @@ String buildTournamentIcs({
       ..writeln('SUMMARY:${_escapeIcsText(summary)}')
       ..writeln('DESCRIPTION:${_escapeIcsText(description)}');
     if (match.location != null && match.location!.trim().isNotEmpty) {
-      buffer.writeln(
-        'LOCATION:${_escapeIcsText(match.location!.trim())}',
-      );
+      buffer.writeln('LOCATION:${_escapeIcsText(match.location!.trim())}');
     }
     buffer.writeln('END:VEVENT');
   }

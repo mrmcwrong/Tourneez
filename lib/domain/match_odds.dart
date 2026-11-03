@@ -16,8 +16,7 @@ class MatchOdds {
   int get drawPct => (draw * 100).round();
   int get awayWinPct => (awayWin * 100).round();
 
-  String get summary =>
-      'H $homeWinPct% · D $drawPct% · A $awayWinPct%';
+  String get summary => 'H $homeWinPct% · D $drawPct% · A $awayWinPct%';
 }
 
 enum MatchOutcome { homeWin, draw, awayWin }
@@ -36,11 +35,7 @@ MatchOdds computeMatchOdds({
   final homeShare = 1 / (1 + exp(-diff / 12));
 
   if (!allowDraw) {
-    return MatchOdds(
-      homeWin: homeShare,
-      draw: 0,
-      awayWin: 1 - homeShare,
-    );
+    return MatchOdds(homeWin: homeShare, draw: 0, awayWin: 1 - homeShare);
   }
 
   // Closer ratings → more draws; blowouts rarely draw.
@@ -103,18 +98,12 @@ int _sampleGoals(Random random, double expected) {
 
   // Fallback: force a valid scoreline for the rolled outcome.
   return switch (outcome) {
-    MatchOutcome.homeWin => (
-        home: 1 + rng.nextInt(3),
-        away: rng.nextInt(2),
-      ),
-    MatchOutcome.awayWin => (
-        home: rng.nextInt(2),
-        away: 1 + rng.nextInt(3),
-      ),
+    MatchOutcome.homeWin => (home: 1 + rng.nextInt(3), away: rng.nextInt(2)),
+    MatchOutcome.awayWin => (home: rng.nextInt(2), away: 1 + rng.nextInt(3)),
     MatchOutcome.draw => () {
-        final g = rng.nextInt(4);
-        return (home: g, away: g);
-      }(),
+      final g = rng.nextInt(4);
+      return (home: g, away: g);
+    }(),
   };
 }
 
@@ -185,13 +174,10 @@ const presetTeamColorSwatches = <TeamColorSwatch>[
 ];
 
 /// Flat list for random picks / legacy callers.
-final presetTeamColors = <int>[
-  for (final c in presetTeamColorSwatches) c.argb,
-];
+final presetTeamColors = <int>[for (final c in presetTeamColorSwatches) c.argb];
 
 String pickPresetTeamName(Random random, {Set<String> avoid = const {}}) {
-  final available =
-      presetTeamNames.where((n) => !avoid.contains(n)).toList();
+  final available = presetTeamNames.where((n) => !avoid.contains(n)).toList();
   if (available.isEmpty) {
     return 'Team ${1000 + random.nextInt(9000)}';
   }

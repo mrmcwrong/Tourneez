@@ -151,8 +151,7 @@ class GroupsOnlyEngine implements FormatEngine {
     Tournament tournament,
     List<TournamentTeam> teams,
     List<Match> existingMatches,
-  ) =>
-      const [];
+  ) => const [];
 
   @override
   List<StandingRow> computeStandings(
@@ -161,8 +160,9 @@ class GroupsOnlyEngine implements FormatEngine {
     List<Match> matches, {
     String? groupLabel,
   }) {
-    final groupMatches =
-        matches.where((m) => m.stage == MatchStage.group).toList();
+    final groupMatches = matches
+        .where((m) => m.stage == MatchStage.group)
+        .toList();
 
     if (groupLabel != null) {
       final ids = groupMatches

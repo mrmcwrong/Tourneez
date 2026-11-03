@@ -226,28 +226,20 @@ class TourneezTheme {
         warning: const Color(0xFFB4690E),
         heroGradient: const [Color(0xFFE8F1EB), _surface],
         accentGradient: const [seed, Color(0xFF14855F)],
+        // One shadow per surface: a second tight shadow is nearly invisible
+        // at these alphas but doubles the blur cost on every card in a list.
         cardShadow: [
           BoxShadow(
-            color: _ink.withValues(alpha: 0.05),
-            blurRadius: 2,
-            offset: const Offset(0, 1),
-          ),
-          BoxShadow(
-            color: _ink.withValues(alpha: 0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            color: _ink.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
           ),
         ],
         liftedShadow: [
           BoxShadow(
-            color: _ink.withValues(alpha: 0.07),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-          BoxShadow(
-            color: _ink.withValues(alpha: 0.10),
-            blurRadius: 28,
-            offset: const Offset(0, 14),
+            color: _ink.withValues(alpha: 0.13),
+            blurRadius: 26,
+            offset: const Offset(0, 12),
           ),
         ],
         hairline: _ink.withValues(alpha: 0.07),

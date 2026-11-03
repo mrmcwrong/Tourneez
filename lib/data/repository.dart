@@ -183,11 +183,8 @@ class TourneezRepository {
       final logoPath = await persistLogoAsset(template.assetPath);
       for (final team in existing) {
         if (!_matchesTemplateName(team.name, template.name)) continue;
-        await (_db.update(
-          _db.teamsTable,
-        )..where((t) => t.id.equals(team.id))).write(
-          TeamsTableCompanion(logoPath: Value(logoPath)),
-        );
+        await (_db.update(_db.teamsTable)..where((t) => t.id.equals(team.id)))
+            .write(TeamsTableCompanion(logoPath: Value(logoPath)));
         updated.add(team.id);
       }
     }
@@ -196,11 +193,8 @@ class TourneezRepository {
       if (updated.contains(team.id)) continue;
       final smaller = await shrinkLogoDataUrl(team.logoPath);
       if (smaller == null) continue;
-      await (_db.update(
-        _db.teamsTable,
-      )..where((t) => t.id.equals(team.id))).write(
-        TeamsTableCompanion(logoPath: Value(smaller)),
-      );
+      await (_db.update(_db.teamsTable)..where((t) => t.id.equals(team.id)))
+          .write(TeamsTableCompanion(logoPath: Value(smaller)));
     }
   }
 
@@ -611,19 +605,20 @@ class TourneezRepository {
   Future<void> deleteTournament(int id) async {
     // Explicit child deletes so orphans never accumulate if FKs are off.
     await _db.transaction(() async {
-      await (_db.delete(_db.matchesTable)
-            ..where((m) => m.tournamentId.equals(id)))
-          .go();
-      await (_db.delete(_db.tournamentTeamsTable)
-            ..where((t) => t.tournamentId.equals(id)))
-          .go();
-      await (_db.delete(_db.tournamentsTable)..where((t) => t.id.equals(id)))
-          .go();
-      await (_db.update(_db.divisionsTable)
-            ..where((d) => d.currentTournamentId.equals(id)))
-          .write(
-            const DivisionsTableCompanion(currentTournamentId: Value(null)),
-          );
+      await (_db.delete(
+        _db.matchesTable,
+      )..where((m) => m.tournamentId.equals(id))).go();
+      await (_db.delete(
+        _db.tournamentTeamsTable,
+      )..where((t) => t.tournamentId.equals(id))).go();
+      await (_db.delete(
+        _db.tournamentsTable,
+      )..where((t) => t.id.equals(id))).go();
+      await (_db.update(
+        _db.divisionsTable,
+      )..where((d) => d.currentTournamentId.equals(id))).write(
+        const DivisionsTableCompanion(currentTournamentId: Value(null)),
+      );
     });
   }
 
@@ -686,14 +681,14 @@ class TourneezRepository {
 
   /// Every event this library team is enrolled in, including league seasons.
   Future<List<Tournament>> getTournamentsForTeam(int teamId) async {
-    final links = await (_db.select(_db.tournamentTeamsTable)
-          ..where((t) => t.teamId.equals(teamId)))
-        .get();
+    final links = await (_db.select(
+      _db.tournamentTeamsTable,
+    )..where((t) => t.teamId.equals(teamId))).get();
     if (links.isEmpty) return const [];
     final ids = links.map((l) => l.tournamentId).toSet().toList();
-    final rows = await (_db.select(_db.tournamentsTable)
-          ..where((t) => t.id.isIn(ids)))
-        .get();
+    final rows = await (_db.select(
+      _db.tournamentsTable,
+    )..where((t) => t.id.isIn(ids))).get();
     return rows.map(tournamentFromRow).toList();
   }
 
@@ -1095,17 +1090,16 @@ class TourneezRepository {
   }) async {
     final duration = durationMinutes ?? defaultMatchDurationMinutes;
     final end = kickoff.add(Duration(minutes: duration));
-    final rows = await (_db.select(_db.matchesTable)
-          ..where((m) => m.venueId.equals(venueId)))
-        .get();
+    final rows = await (_db.select(
+      _db.matchesTable,
+    )..where((m) => m.venueId.equals(venueId))).get();
     for (final row in rows) {
       if (ignoreMatchId != null && row.id == ignoreMatchId) continue;
       final otherStart = row.scheduledAt;
       if (otherStart == null) continue;
       final otherDuration = row.durationMinutes ?? defaultMatchDurationMinutes;
       final otherEnd = otherStart.add(Duration(minutes: otherDuration));
-      final overlaps =
-          kickoff.isBefore(otherEnd) && end.isAfter(otherStart);
+      final overlaps = kickoff.isBefore(otherEnd) && end.isAfter(otherStart);
       if (overlaps) {
         return 'This venue may already be booked around '
             '${otherStart.hour.toString().padLeft(2, '0')}:'
@@ -1132,8 +1126,7 @@ class TourneezRepository {
         await (_db.select(_db.matchesTable)
               ..where(
                 (m) =>
-                    m.tournamentId.equals(tournamentId) &
-                    m.round.equals(round),
+                    m.tournamentId.equals(tournamentId) & m.round.equals(round),
               )
               ..orderBy([
                 (m) => OrderingTerm.asc(m.bracketSlot),
@@ -1199,8 +1192,7 @@ class TourneezRepository {
     await _db.transaction(() async {
       for (var i = 0; i < rounds.length; i++) {
         final round = rounds[i];
-        final roundMatches =
-            playable.where((m) => m.round == round).toList();
+        final roundMatches = playable.where((m) => m.round == round).toList();
         final roundStart = firstKickoff.add(
           Duration(days: daysBetweenRounds * i),
         );
@@ -1578,8 +1570,9 @@ class TourneezRepository {
       seriesJson = SeriesScore.empty(series.length).encode();
     }
 
-    await (_db.update(_db.matchesTable)..where((m) => m.id.equals(matchId)))
-        .write(
+    await (_db.update(
+      _db.matchesTable,
+    )..where((m) => m.id.equals(matchId))).write(
       MatchesTableCompanion(
         homeScore: const Value(null),
         awayScore: const Value(null),
@@ -1588,9 +1581,9 @@ class TourneezRepository {
       ),
     );
 
-    await (_db.update(_db.tournamentsTable)
-          ..where((t) => t.id.equals(row.tournamentId)))
-        .write(
+    await (_db.update(
+      _db.tournamentsTable,
+    )..where((t) => t.id.equals(row.tournamentId))).write(
       TournamentsTableCompanion(
         status: Value(TournamentStatus.active.name),
         updatedAt: Value(DateTime.now()),
@@ -1729,7 +1722,8 @@ class TourneezRepository {
         stage == MatchStage.grandFinal;
 
     var series = SeriesScore.tryParse(row.seriesJson);
-    final needsSeriesLoop = series != null && series.length > 1 && !series.isDecided;
+    final needsSeriesLoop =
+        series != null && series.length > 1 && !series.isDecided;
 
     if (needsSeriesLoop) {
       String? lastErr;
@@ -2328,20 +2322,21 @@ class TourneezRepository {
 
   Future<void> deleteLeague(int id) async {
     // Explicit cascade: linked tournaments + divisions + memberships.
-    final linked = await (_db.select(_db.tournamentsTable)
-          ..where((t) => t.leagueId.equals(id)))
-        .get();
+    final linked = await (_db.select(
+      _db.tournamentsTable,
+    )..where((t) => t.leagueId.equals(id))).get();
     for (final t in linked) {
       await deleteTournament(t.id);
     }
     final divisions = await getDivisions(id);
     await _db.transaction(() async {
       for (final d in divisions) {
-        await (_db.delete(_db.divisionTeamsTable)
-              ..where((x) => x.divisionId.equals(d.id)))
-            .go();
-        await (_db.delete(_db.divisionsTable)..where((x) => x.id.equals(d.id)))
-            .go();
+        await (_db.delete(
+          _db.divisionTeamsTable,
+        )..where((x) => x.divisionId.equals(d.id))).go();
+        await (_db.delete(
+          _db.divisionsTable,
+        )..where((x) => x.id.equals(d.id))).go();
       }
       await (_db.delete(_db.leaguesTable)..where((t) => t.id.equals(id))).go();
     });
@@ -2725,22 +2720,21 @@ class TourneezRepository {
   // --- Venues ---
 
   Stream<List<Venue>> watchVenues() {
-    return (_db.select(_db.venuesTable)
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.parentVenueId),
-            (t) => OrderingTerm.asc(t.name),
-          ]))
+    return (_db.select(_db.venuesTable)..orderBy([
+          (t) => OrderingTerm.asc(t.parentVenueId),
+          (t) => OrderingTerm.asc(t.name),
+        ]))
         .watch()
         .map((rows) => rows.map(venueFromRow).toList());
   }
 
   Future<List<Venue>> getVenues() async {
-    final rows = await (_db.select(_db.venuesTable)
-          ..orderBy([
-            (t) => OrderingTerm.asc(t.parentVenueId),
-            (t) => OrderingTerm.asc(t.name),
-          ]))
-        .get();
+    final rows =
+        await (_db.select(_db.venuesTable)..orderBy([
+              (t) => OrderingTerm.asc(t.parentVenueId),
+              (t) => OrderingTerm.asc(t.name),
+            ]))
+            .get();
     return rows.map(venueFromRow).toList();
   }
 
@@ -2752,10 +2746,11 @@ class TourneezRepository {
   }
 
   Future<List<Venue>> getChildVenues(int parentId) async {
-    final rows = await (_db.select(_db.venuesTable)
-          ..where((v) => v.parentVenueId.equals(parentId))
-          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
-        .get();
+    final rows =
+        await (_db.select(_db.venuesTable)
+              ..where((v) => v.parentVenueId.equals(parentId))
+              ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+            .get();
     return rows.map(venueFromRow).toList();
   }
 
@@ -2782,7 +2777,9 @@ class TourneezRepository {
     if (layoutImageSourcePath != null) {
       layout = await persistLayoutImageFile(layoutImageSourcePath);
     }
-    return _db.into(_db.venuesTable).insert(
+    return _db
+        .into(_db.venuesTable)
+        .insert(
           VenuesTableCompanion.insert(
             name: safeName,
             address: Value(_clampOptionalText(address, max: 300)),
@@ -2826,18 +2823,18 @@ class TourneezRepository {
         address: clearAddress
             ? const Value(null)
             : (address != null
-                ? Value(_clampOptionalText(address, max: 300))
-                : const Value.absent()),
+                  ? Value(_clampOptionalText(address, max: 300))
+                  : const Value.absent()),
         mapUrl: clearMapUrl
             ? const Value(null)
             : (mapUrl != null
-                ? Value(_clampOptionalText(mapUrl, max: 500))
-                : const Value.absent()),
+                  ? Value(_clampOptionalText(mapUrl, max: 500))
+                  : const Value.absent()),
         notes: clearNotes
             ? const Value(null)
             : (notes != null
-                ? Value(_clampOptionalText(notes, max: 500))
-                : const Value.absent()),
+                  ? Value(_clampOptionalText(notes, max: 500))
+                  : const Value.absent()),
         layoutImagePath: setLayout ? Value(layout) : const Value.absent(),
       ),
     );
@@ -2856,45 +2853,49 @@ class TourneezRepository {
         await (_db.update(_db.matchesTable)
               ..where((m) => m.venueId.equals(child.id)))
             .write(const MatchesTableCompanion(venueId: Value(null)));
-        await (_db.update(_db.teamsTable)
-              ..where((t) => t.homeVenueId.equals(child.id)))
-            .write(
-              const TeamsTableCompanion(
-                homeVenueId: Value(null),
-                homeLocation: Value(null),
-              ),
-            );
-        await (_db.delete(_db.venuesTable)..where((v) => v.id.equals(child.id)))
-            .go();
+        await (_db.update(
+          _db.teamsTable,
+        )..where((t) => t.homeVenueId.equals(child.id))).write(
+          const TeamsTableCompanion(
+            homeVenueId: Value(null),
+            homeLocation: Value(null),
+          ),
+        );
+        await (_db.delete(
+          _db.venuesTable,
+        )..where((v) => v.id.equals(child.id))).go();
       }
       await (_db.update(_db.matchesTable)..where((m) => m.venueId.equals(id)))
           .write(const MatchesTableCompanion(venueId: Value(null)));
-      await (_db.update(_db.teamsTable)..where((t) => t.homeVenueId.equals(id)))
-          .write(
-            const TeamsTableCompanion(
-              homeVenueId: Value(null),
-              homeLocation: Value(null),
-            ),
-          );
+      await (_db.update(
+        _db.teamsTable,
+      )..where((t) => t.homeVenueId.equals(id))).write(
+        const TeamsTableCompanion(
+          homeVenueId: Value(null),
+          homeLocation: Value(null),
+        ),
+      );
       await (_db.delete(_db.venuesTable)..where((v) => v.id.equals(id))).go();
     });
   }
 
   /// Venues referenced by matches in the given tournaments (for map overview).
-  Future<List<Venue>> getVenuesUsedByTournaments(List<int> tournamentIds) async {
+  Future<List<Venue>> getVenuesUsedByTournaments(
+    List<int> tournamentIds,
+  ) async {
     if (tournamentIds.isEmpty) return const [];
-    final matches = await (_db.select(_db.matchesTable)
-          ..where((m) => m.tournamentId.isIn(tournamentIds)))
-        .get();
+    final matches = await (_db.select(
+      _db.matchesTable,
+    )..where((m) => m.tournamentId.isIn(tournamentIds))).get();
     final homeIds = {
       for (final m in matches)
         if (m.venueId == null && m.homeTeamId != null) m.homeTeamId!,
     };
     final homeVenueByTeam = <int, int>{};
     if (homeIds.isNotEmpty) {
-      final teams = await (_db.select(_db.teamsTable)
-            ..where((t) => t.id.isIn(homeIds.toList())))
-          .get();
+      final teams = await (_db.select(
+        _db.teamsTable,
+      )..where((t) => t.id.isIn(homeIds.toList()))).get();
       for (final team in teams) {
         final homeVenue = team.homeVenueId;
         if (homeVenue != null) homeVenueByTeam[team.id] = homeVenue;
@@ -2904,14 +2905,13 @@ class TourneezRepository {
       for (final m in matches)
         if (m.venueId != null)
           m.venueId!
-        else if (m.homeTeamId != null &&
-            homeVenueByTeam[m.homeTeamId!] != null)
+        else if (m.homeTeamId != null && homeVenueByTeam[m.homeTeamId!] != null)
           homeVenueByTeam[m.homeTeamId!]!,
     };
     if (ids.isEmpty) return const [];
-    final rows = await (_db.select(_db.venuesTable)
-          ..where((v) => v.id.isIn(ids.toList())))
-        .get();
+    final rows = await (_db.select(
+      _db.venuesTable,
+    )..where((v) => v.id.isIn(ids.toList()))).get();
     return rows.map(venueFromRow).toList();
   }
 
@@ -2921,7 +2921,10 @@ class TourneezRepository {
     return trimmed.substring(0, max);
   }
 
-  static String? _clampOptionalText(String? value, {int max = maxLocationChars}) {
+  static String? _clampOptionalText(
+    String? value, {
+    int max = maxLocationChars,
+  }) {
     if (value == null) return null;
     final trimmed = value.trim();
     if (trimmed.isEmpty) return null;

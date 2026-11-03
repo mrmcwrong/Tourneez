@@ -56,7 +56,9 @@ Future<String> persistLogoAsset(String assetPath) async {
   final data = await rootBundle.load(assetPath);
   final raw = data.buffer.asUint8List();
   final bytes = await shrinkLogoBytes(raw);
-  final mime = identical(bytes, raw) ? _guessMime(assetPath, null) : 'image/png';
+  final mime = identical(bytes, raw)
+      ? _guessMime(assetPath, null)
+      : 'image/png';
   final dataUrl = 'data:$mime;base64,${base64Encode(bytes)}';
   _cacheLogoBytes(dataUrl, bytes);
   return dataUrl;
@@ -84,9 +86,7 @@ Future<Uint8List> shrinkLogoBytes(
       targetHeight: height > width ? maxSide : null,
     );
     final resized = await codec.getNextFrame();
-    final png = await resized.image.toByteData(
-      format: ui.ImageByteFormat.png,
-    );
+    final png = await resized.image.toByteData(format: ui.ImageByteFormat.png);
     resized.image.dispose();
     codec.dispose();
     if (png == null) return input;

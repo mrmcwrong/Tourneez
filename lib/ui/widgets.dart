@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:tourneez/data/backup.dart';
 import 'package:tourneez/data/logo_storage.dart';
 import 'package:tourneez/domain/models.dart';
@@ -191,43 +192,60 @@ class EntranceFade extends StatefulWidget {
 
 class _EntranceFadeState extends State<EntranceFade>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: TourneezTokens.durationSlow,
-  );
-  late final Animation<double> _curve = CurvedAnimation(
-    parent: _ctrl,
-    curve: TourneezTokens.curveEmphasized,
-  );
+  AnimationController? _ctrl;
+  Animation<double>? _curve;
+
+  /// Once the entrance has played, the animated wrappers are torn down so the
+  /// row is a plain subtree again. Long lists would otherwise each keep a
+  /// ticker and an opacity layer alive for the life of the screen.
+  bool _done = false;
 
   @override
   void initState() {
     super.initState();
+    final ctrl = AnimationController(
+      vsync: this,
+      duration: TourneezTokens.durationSlow,
+    );
+    _ctrl = ctrl;
+    _curve = CurvedAnimation(
+      parent: ctrl,
+      curve: TourneezTokens.curveEmphasized,
+    );
+    ctrl.addStatusListener((status) {
+      if (status != AnimationStatus.completed || !mounted) return;
+      ctrl.dispose();
+      _ctrl = null;
+      _curve = null;
+      setState(() => _done = true);
+    });
+
     // Cap the cascade so a long list never leaves the tail blank.
-    final delay = Duration(milliseconds: math.min(widget.index, 8) * 45);
-    if (delay == Duration.zero) {
-      _ctrl.forward();
+    final delay = math.min(widget.index, 8) * 45;
+    if (delay == 0) {
+      ctrl.forward();
     } else {
-      Future<void>.delayed(delay, () {
-        if (mounted) _ctrl.forward();
+      Future<void>.delayed(Duration(milliseconds: delay), () {
+        if (mounted) _ctrl?.forward();
       });
     }
   }
 
   @override
   void dispose() {
-    _ctrl.dispose();
+    _ctrl?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_done) return widget.child;
     return FadeTransition(
-      opacity: _curve,
+      opacity: _curve!,
       child: AnimatedBuilder(
-        animation: _curve,
+        animation: _curve!,
         builder: (context, child) => Transform.translate(
-          offset: Offset(0, widget.offset * (1 - _curve.value)),
+          offset: Offset(0, widget.offset * (1 - _curve!.value)),
           child: child,
         ),
         child: widget.child,
@@ -261,6 +279,9 @@ class PitchBackdrop extends StatelessWidget {
             context,
           ).colorScheme.primary.withValues(alpha: 0.035 * opacity),
         ),
+        // The stripes never change; keep them off the parent's repaint path.
+        isComplex: true,
+        willChange: false,
         child: child,
       ),
     );
@@ -939,16 +960,51 @@ class Skeleton extends StatefulWidget {
   State<Skeleton> createState() => _SkeletonState();
 }
 
-class _SkeletonState extends State<Skeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1250),
-  )..repeat();
+/// One clock drives every shimmer on screen. A loading list contains dozens of
+/// [Skeleton]s, and giving each its own repeating ticker is pure overhead —
+/// they all animate in lockstep anyway.
+class _ShimmerClock extends ChangeNotifier {
+  static final _ShimmerClock instance = _ShimmerClock._();
+
+  _ShimmerClock._();
+
+  static const _period = 1250;
+
+  Ticker? _ticker;
+  int _listeners = 0;
+  double value = 0;
+
+  void attach(VoidCallback listener) {
+    addListener(listener);
+    if (_listeners++ == 0) {
+      _ticker = Ticker((elapsed) {
+        value = (elapsed.inMilliseconds % _period) / _period;
+        notifyListeners();
+      })..start();
+    }
+  }
+
+  void detach(VoidCallback listener) {
+    removeListener(listener);
+    if (--_listeners == 0) {
+      _ticker?.dispose();
+      _ticker = null;
+    }
+  }
+}
+
+class _SkeletonState extends State<Skeleton> {
+  void _tick() => setState(() {});
+
+  @override
+  void initState() {
+    super.initState();
+    _ShimmerClock.instance.attach(_tick);
+  }
 
   @override
   void dispose() {
-    _ctrl.dispose();
+    _ShimmerClock.instance.detach(_tick);
     super.dispose();
   }
 
@@ -958,28 +1014,23 @@ class _SkeletonState extends State<Skeleton>
     final base = scheme.onSurface.withValues(alpha: 0.06);
     final highlight = scheme.onSurface.withValues(alpha: 0.11);
 
+    final t = _ShimmerClock.instance.value;
     return SizedBox(
       width: widget.width,
       height: widget.height,
-      child: AnimatedBuilder(
-        animation: _ctrl,
-        builder: (context, _) {
-          final t = _ctrl.value;
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              shape: widget.shape,
-              borderRadius: widget.shape == BoxShape.rectangle
-                  ? BorderRadius.circular(widget.radius)
-                  : null,
-              gradient: LinearGradient(
-                begin: Alignment(-1 - 2 * (1 - t), 0),
-                end: Alignment(1 - 2 * (1 - t), 0),
-                colors: [base, highlight, base],
-                stops: const [0.0, 0.5, 1.0],
-              ),
-            ),
-          );
-        },
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: widget.shape,
+          borderRadius: widget.shape == BoxShape.rectangle
+              ? BorderRadius.circular(widget.radius)
+              : null,
+          gradient: LinearGradient(
+            begin: Alignment(-1 - 2 * (1 - t), 0),
+            end: Alignment(1 - 2 * (1 - t), 0),
+            colors: [base, highlight, base],
+            stops: const [0.0, 0.5, 1.0],
+          ),
+        ),
       ),
     );
   }

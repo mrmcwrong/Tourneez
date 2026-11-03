@@ -96,7 +96,8 @@ ValidatedBackup parseAndValidateBackup(
     }
     tables[key] = [
       for (final row in value)
-        if (row is Map) Map<String, dynamic>.from(row)
+        if (row is Map)
+          Map<String, dynamic>.from(row)
         else
           throw BackupException('Table "$key" has a non-object row.'),
     ];
@@ -294,12 +295,16 @@ void _validateLeagues(List<Map<String, dynamic>> rows) {
     row['configJson'] = _sanitizeConfigJson(row['configJson']);
     row['promoteCount'] = _clampInt(row['promoteCount'], 0, 20, fallback: 2);
     row['relegateCount'] = _clampInt(row['relegateCount'], 0, 20, fallback: 2);
-    row['promoRelegEnabled'] = row['promoRelegEnabled'] == true ||
-        row['promoRelegEnabled'] == 1;
+    row['promoRelegEnabled'] =
+        row['promoRelegEnabled'] == true || row['promoRelegEnabled'] == 1;
     row['pointsForWin'] = _clampInt(row['pointsForWin'], 0, 20, fallback: 3);
     row['pointsForDraw'] = _clampInt(row['pointsForDraw'], 0, 20, fallback: 1);
-    row['meetingsPerPair'] =
-        _clampInt(row['meetingsPerPair'], 1, 6, fallback: 2);
+    row['meetingsPerPair'] = _clampInt(
+      row['meetingsPerPair'],
+      1,
+      6,
+      fallback: 2,
+    );
     row['seasonNumber'] = _clampInt(row['seasonNumber'], 1, 9999, fallback: 1);
     row['createdAt'] = _requireEpoch(row['createdAt'], 'leagues.createdAt');
     row['updatedAt'] = _optionalEpoch(row['updatedAt']);
@@ -482,8 +487,7 @@ void _pruneOrphanRows(Map<String, List<Map<String, dynamic>>> tables) {
 
   tables['tournaments'] = [
     for (final r in tables['tournaments']!)
-      if ((r['leagueId'] == null ||
-              leagueIds.contains(r['leagueId'] as int)) &&
+      if ((r['leagueId'] == null || leagueIds.contains(r['leagueId'] as int)) &&
           (r['divisionId'] == null ||
               divisionIds.contains(r['divisionId'] as int)))
         r,
@@ -588,9 +592,9 @@ int? _optionalEpoch(dynamic value) {
 String _sanitizeConfigJson(dynamic value) {
   if (value == null) return '{}';
   if (value is Map) {
-    return jsonEncode(TournamentConfig.fromJson(
-      Map<String, dynamic>.from(value),
-    ).toJson());
+    return jsonEncode(
+      TournamentConfig.fromJson(Map<String, dynamic>.from(value)).toJson(),
+    );
   }
   if (value is! String) {
     throw BackupException('configJson must be a string or object.');
@@ -598,9 +602,9 @@ String _sanitizeConfigJson(dynamic value) {
   try {
     final decoded = jsonDecode(value);
     if (decoded is! Map) return '{}';
-    return jsonEncode(TournamentConfig.fromJson(
-      Map<String, dynamic>.from(decoded),
-    ).toJson());
+    return jsonEncode(
+      TournamentConfig.fromJson(Map<String, dynamic>.from(decoded)).toJson(),
+    );
   } catch (_) {
     throw BackupException('configJson is not valid JSON.');
   }

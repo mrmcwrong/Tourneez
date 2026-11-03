@@ -71,18 +71,13 @@ class _HsvColorPickerState extends State<HsvColorPicker> {
             height: 168,
             child: Row(
               children: [
-                Expanded(
-                  flex: 2,
-                  child: ColoredBox(color: selected),
-                ),
+                Expanded(flex: 2, child: ColoredBox(color: selected)),
                 Expanded(
                   flex: 5,
                   child: _SaturationSquare(
                     hsv: _hsv,
                     onChanged: (saturation, value) {
-                      _commit(
-                        _hsv.withSaturation(saturation).withValue(value),
-                      );
+                      _commit(_hsv.withSaturation(saturation).withValue(value));
                     },
                   ),
                 ),

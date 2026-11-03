@@ -30,7 +30,10 @@ Uri? venueMapsUri(Venue venue, {Venue? parent}) {
   }
   final address = venueEffectiveAddress(venue, parent: parent);
   if (address == null) return null;
-  return Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': address});
+  return Uri.https('www.google.com', '/maps/search/', {
+    'api': '1',
+    'query': address,
+  });
 }
 
 /// Opens one venue in the device maps app / browser.
@@ -75,7 +78,9 @@ ResolvedMatchVenue? resolveMatchVenue({
 
   final venue = find(id);
   if (venue == null) return null;
-  final parent = venue.parentVenueId == null ? null : find(venue.parentVenueId!);
+  final parent = venue.parentVenueId == null
+      ? null
+      : find(venue.parentVenueId!);
   return ResolvedMatchVenue(
     venue: venue,
     parent: parent,

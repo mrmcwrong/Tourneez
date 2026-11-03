@@ -7,10 +7,7 @@ import 'dart:convert';
 /// - 2 = two legs, aggregate score
 /// - 3 / 5 / 7 = best-of
 class SeriesScore {
-  const SeriesScore({
-    required this.length,
-    this.legs = const [],
-  });
+  const SeriesScore({required this.length, this.legs = const []});
 
   final int length;
   final List<({int home, int away})> legs;
@@ -62,11 +59,11 @@ class SeriesScore {
   int get maxLegs => length == 2 ? 2 : length;
 
   Map<String, dynamic> toJson() => {
-        'length': length,
-        'legs': [
-          for (final l in legs) {'home': l.home, 'away': l.away},
-        ],
-      };
+    'length': length,
+    'legs': [
+      for (final l in legs) {'home': l.home, 'away': l.away},
+    ],
+  };
 
   String encode() => jsonEncode(toJson());
 

@@ -65,8 +65,7 @@ class RoundRobinEngine implements FormatEngine {
     Tournament tournament,
     List<TournamentTeam> teams,
     List<Match> existingMatches,
-  ) =>
-      const [];
+  ) => const [];
 
   @override
   List<StandingRow> computeStandings(

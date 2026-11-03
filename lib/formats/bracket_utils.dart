@@ -27,14 +27,16 @@ List<DraftMatch> buildSingleElimTree({
   for (var i = 0; i < roundMatches; i++) {
     final home = slots[i * 2];
     final away = slots[i * 2 + 1];
-    firstRound.add(_leafMatch(
-      round: round,
-      stage: stage,
-      groupLabel: groupLabel,
-      bracketSlot: matchIndex++,
-      home: home,
-      away: away,
-    ));
+    firstRound.add(
+      _leafMatch(
+        round: round,
+        stage: stage,
+        groupLabel: groupLabel,
+        bracketSlot: matchIndex++,
+        home: home,
+        away: away,
+      ),
+    );
   }
   drafts.addAll(firstRound);
 
@@ -70,11 +72,12 @@ List<DraftMatch> buildSingleElimTree({
   if (includeThirdPlace && n >= 4) {
     // Semi-finals are the round before the final.
     final finalSlot = prevSlots.single;
-    final semis = drafts
-        .where((d) => d.winnerAdvancesTo == finalSlot)
-        .map((d) => d.bracketSlot!)
-        .toList()
-      ..sort();
+    final semis =
+        drafts
+            .where((d) => d.winnerAdvancesTo == finalSlot)
+            .map((d) => d.bracketSlot!)
+            .toList()
+          ..sort();
     if (semis.length == 2) {
       final thirdSlot = matchIndex;
       drafts.add(
@@ -225,7 +228,11 @@ List<Match> advanceBracketParticipants(List<Match> matches) {
       newAway = teamId;
     }
 
-    final updated = copyParent(parent, homeTeamId: newHome, awayTeamId: newAway);
+    final updated = copyParent(
+      parent,
+      homeTeamId: newHome,
+      awayTeamId: newAway,
+    );
     working[parentSlot] = updated;
     final existing = updates.indexWhere((u) => u.id == parent.id);
     if (existing >= 0) {

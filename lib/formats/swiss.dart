@@ -38,12 +38,12 @@ class SwissEngine implements FormatEngine {
     final totalRounds = _roundCount(tournament, teams.length);
     if (existingMatches.isEmpty) return const [];
 
-    final maxRound =
-        existingMatches.map((m) => m.round).maxOrNull ?? 0;
+    final maxRound = existingMatches.map((m) => m.round).maxOrNull ?? 0;
     if (maxRound >= totalRounds) return const [];
 
-    final currentRoundMatches =
-        existingMatches.where((m) => m.round == maxRound).toList();
+    final currentRoundMatches = existingMatches
+        .where((m) => m.round == maxRound)
+        .toList();
     if (currentRoundMatches.isEmpty ||
         !currentRoundMatches.every((m) => m.isCompleted)) {
       return const [];

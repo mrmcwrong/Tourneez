@@ -10,18 +10,9 @@ import 'package:tourneez/features/venues/venues_screen.dart';
 final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const HomeScreen(),
-    ),
-    GoRoute(
-      path: '/teams',
-      builder: (context, state) => const TeamsScreen(),
-    ),
-    GoRoute(
-      path: '/venues',
-      builder: (context, state) => const VenuesScreen(),
-    ),
+    GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+    GoRoute(path: '/teams', builder: (context, state) => const TeamsScreen()),
+    GoRoute(path: '/venues', builder: (context, state) => const VenuesScreen()),
     GoRoute(
       path: '/settings',
       builder: (context, state) => const AppSettingsScreen(),

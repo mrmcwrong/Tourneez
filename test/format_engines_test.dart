@@ -24,20 +24,18 @@ Tournament _t({
 List<TournamentTeam> _teams(int n) {
   return List.generate(
     n,
-    (i) => TournamentTeam(
-      id: i + 1,
-      tournamentId: 1,
-      teamId: i + 1,
-      seed: i + 1,
-    ),
+    (i) =>
+        TournamentTeam(id: i + 1, tournamentId: 1, teamId: i + 1, seed: i + 1),
   );
 }
 
 void main() {
   group('categories', () {
     test('formats map to categories', () {
-      expect(TournamentFormat.singleElimination.category,
-          TournamentCategory.bracket);
+      expect(
+        TournamentFormat.singleElimination.category,
+        TournamentCategory.bracket,
+      );
       expect(TournamentFormat.roundRobin.category, TournamentCategory.league);
       expect(TournamentFormat.hybrid.category, TournamentCategory.hybrid);
       expect(TournamentFormat.singleElimination.showsStandings, isFalse);
@@ -83,8 +81,7 @@ void main() {
       expect(secondLeg.length, 3);
       final pair = (firstLeg.first.homeTeamId!, firstLeg.first.awayTeamId!);
       final rematch = secondLeg.firstWhere(
-        (d) =>
-            {d.homeTeamId, d.awayTeamId}.containsAll({pair.$1, pair.$2}),
+        (d) => {d.homeTeamId, d.awayTeamId}.containsAll({pair.$1, pair.$2}),
       );
       expect(rematch.homeTeamId, pair.$2);
       expect(rematch.awayTeamId, pair.$1);
@@ -256,8 +253,7 @@ void main() {
           )
           .toList();
 
-      final groupDrafts =
-          engine.generateInitialMatches(tournament, withGroups);
+      final groupDrafts = engine.generateInitialMatches(tournament, withGroups);
       expect(groupDrafts.every((d) => d.stage == MatchStage.group), isTrue);
 
       final completed = [
@@ -356,10 +352,7 @@ void main() {
         3,
       );
       // DE grand final.
-      expect(
-        config.seriesLengthForMatch(stage: MatchStage.grandFinal),
-        5,
-      );
+      expect(config.seriesLengthForMatch(stage: MatchStage.grandFinal), 5);
       // DE WB final advances to GF — uses knockout series, not final.
       expect(
         config.seriesLengthForMatch(
@@ -387,14 +380,8 @@ void main() {
         noFinalSeries.seriesLengthForMatch(stage: MatchStage.grandFinal),
         1,
       );
-      expect(
-        config.seriesLengthForMatch(stage: MatchStage.roundRobin),
-        1,
-      );
-      expect(
-        config.seriesLengthForMatch(stage: MatchStage.group),
-        1,
-      );
+      expect(config.seriesLengthForMatch(stage: MatchStage.roundRobin), 1);
+      expect(config.seriesLengthForMatch(stage: MatchStage.group), 1);
     });
   });
 }

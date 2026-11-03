@@ -72,7 +72,9 @@ class DoubleEliminationEngine implements FormatEngine {
       final a = wb.indexWhere((d) => d.bracketSlot == wbR1[i].bracketSlot);
       wb[a] = wb[a].copyWith(loserAdvancesTo: slot);
       if (i + 1 < wbR1.length) {
-        final b = wb.indexWhere((d) => d.bracketSlot == wbR1[i + 1].bracketSlot);
+        final b = wb.indexWhere(
+          (d) => d.bracketSlot == wbR1[i + 1].bracketSlot,
+        );
         wb[b] = wb[b].copyWith(loserAdvancesTo: slot);
       }
     }
@@ -127,8 +129,9 @@ class DoubleEliminationEngine implements FormatEngine {
           ),
         );
 
-        final wbIdx =
-            wb.indexWhere((d) => d.bracketSlot == wbMatches[i].bracketSlot);
+        final wbIdx = wb.indexWhere(
+          (d) => d.bracketSlot == wbMatches[i].bracketSlot,
+        );
         if (wbIdx >= 0) {
           wb[wbIdx] = wb[wbIdx].copyWith(loserAdvancesTo: slot);
         }
@@ -180,13 +183,15 @@ class DoubleEliminationEngine implements FormatEngine {
       bracketSlot: gfSlot,
     );
 
-    final wbFinalIdx =
-        wb.indexWhere((d) => d.bracketSlot == wbFinal.bracketSlot);
+    final wbFinalIdx = wb.indexWhere(
+      (d) => d.bracketSlot == wbFinal.bracketSlot,
+    );
     wb[wbFinalIdx] = wb[wbFinalIdx].copyWith(winnerAdvancesTo: gfSlot);
 
     if (prevLbSlots.isNotEmpty) {
-      final lbChampIdx =
-          lb.indexWhere((d) => d.bracketSlot == prevLbSlots.last);
+      final lbChampIdx = lb.indexWhere(
+        (d) => d.bracketSlot == prevLbSlots.last,
+      );
       if (lbChampIdx >= 0) {
         lb[lbChampIdx] = lb[lbChampIdx].copyWith(winnerAdvancesTo: gfSlot);
       }
@@ -200,8 +205,7 @@ class DoubleEliminationEngine implements FormatEngine {
     Tournament tournament,
     List<TournamentTeam> teams,
     List<Match> existingMatches,
-  ) =>
-      const [];
+  ) => const [];
 
   @override
   List<StandingRow> computeStandings(

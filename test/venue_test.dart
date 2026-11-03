@@ -73,8 +73,9 @@ void main() {
     );
     expect(err1, isNull);
 
-    final updated = (await repo.getMatches(tid))
-        .firstWhere((m) => m.id == matches[0].id);
+    final updated = (await repo.getMatches(
+      tid,
+    )).firstWhere((m) => m.id == matches[0].id);
     expect(updated.venueId, venueId);
     expect(updated.location, contains('Main Pitch'));
     expect(updated.location, contains('9 Goal Ave'));
@@ -127,15 +128,18 @@ void main() {
     await repo.startTournament(tid);
 
     final complexId = await repo.createVenue(name: 'Complex', address: 'X');
-    final fieldId =
-        await repo.createVenue(name: 'Field 1', parentVenueId: complexId);
+    final fieldId = await repo.createVenue(
+      name: 'Field 1',
+      parentVenueId: complexId,
+    );
     final match = (await repo.getMatches(tid)).first;
     await repo.updateMatchDetails(matchId: match.id, venueId: fieldId);
 
     await repo.deleteVenue(complexId);
     expect(await repo.getVenues(), isEmpty);
-    final cleared = (await repo.getMatches(tid))
-        .firstWhere((m) => m.id == match.id);
+    final cleared = (await repo.getMatches(
+      tid,
+    )).firstWhere((m) => m.id == match.id);
     expect(cleared.venueId, isNull);
   });
 }

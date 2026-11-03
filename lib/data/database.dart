@@ -18,14 +18,18 @@ class TeamsTable extends Table {
   IntColumn get colorArgb =>
       integer().withDefault(const Constant(0xFF0B6E4F))();
   IntColumn get powerRating => integer().withDefault(const Constant(50))();
+
   /// Denormalized display label synced from [homeVenueId] when set.
   TextColumn get homeLocation => text().nullable()();
+
   /// Soft FK to [VenuesTable] — optional home ground / field.
   IntColumn get homeVenueId => integer().nullable()();
+
   /// White disc behind the logo on the parent page. Off when it clashes.
   BoolColumn get showLogoCircle =>
       boolean().withDefault(const Constant(true))();
   IntColumn get titlesWon => integer().withDefault(const Constant(0))();
+
   /// JSON array of title names, e.g. `["Premier League S1","Cup Final"]`.
   TextColumn get titlesJson => text().withDefault(const Constant('[]'))();
   IntColumn get promotionsWon => integer().withDefault(const Constant(0))();
@@ -55,16 +59,15 @@ class TeamListMembersTable extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {listId, teamId},
-      ];
+    {listId, teamId},
+  ];
 }
 
 class LeaguesTable extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 120)();
   TextColumn get status => text()(); // LeagueStatus.name
-  TextColumn get format =>
-      text().withDefault(const Constant('roundRobin'))();
+  TextColumn get format => text().withDefault(const Constant('roundRobin'))();
   TextColumn get configJson => text().withDefault(const Constant('{}'))();
   IntColumn get promoteCount => integer().withDefault(const Constant(2))();
   IntColumn get relegateCount => integer().withDefault(const Constant(2))();
@@ -96,8 +99,8 @@ class DivisionTeamsTable extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {divisionId, teamId},
-      ];
+    {divisionId, teamId},
+  ];
 }
 
 class TournamentsTable extends Table {
@@ -114,8 +117,11 @@ class TournamentsTable extends Table {
 
 class TournamentTeamsTable extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get tournamentId =>
-      integer().references(TournamentsTable, #id, onDelete: KeyAction.cascade)();
+  IntColumn get tournamentId => integer().references(
+    TournamentsTable,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
   IntColumn get teamId =>
       integer().references(TeamsTable, #id, onDelete: KeyAction.cascade)();
   IntColumn get seed => integer().nullable()();
@@ -123,14 +129,17 @@ class TournamentTeamsTable extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {tournamentId, teamId},
-      ];
+    {tournamentId, teamId},
+  ];
 }
 
 class MatchesTable extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get tournamentId =>
-      integer().references(TournamentsTable, #id, onDelete: KeyAction.cascade)();
+  IntColumn get tournamentId => integer().references(
+    TournamentsTable,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
   IntColumn get round => integer()();
   TextColumn get stage => text()();
   TextColumn get groupLabel => text().nullable()();
@@ -143,10 +152,13 @@ class MatchesTable extends Table {
   IntColumn get winnerAdvancesTo => integer().nullable()();
   IntColumn get loserAdvancesTo => integer().nullable()();
   TextColumn get location => text().nullable()();
+
   /// Kickoff datetime (local wall clock stored as UTC millis via Drift).
   DateTimeColumn get scheduledAt => dateTime().nullable()();
+
   /// Planned match length; UI defaults to 90 when null.
   IntColumn get durationMinutes => integer().nullable()();
+
   /// Soft FK to [VenuesTable] — preferred over free-text [location].
   IntColumn get venueId => integer().nullable()();
   TextColumn get seriesJson => text().nullable()();
@@ -160,6 +172,7 @@ class VenuesTable extends Table {
   TextColumn get address => text().nullable()();
   TextColumn get mapUrl => text().nullable()();
   TextColumn get notes => text().nullable()();
+
   /// Optional PNG/JPEG site map (data URL) — useful for multi-field complexes.
   TextColumn get layoutImagePath => text().nullable()();
   IntColumn get parentVenueId => integer().nullable()();
@@ -188,83 +201,80 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-        },
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.addColumn(matchesTable, matchesTable.loserAdvancesTo);
-          }
-          if (from < 3) {
-            await m.addColumn(teamsTable, teamsTable.colorArgb);
-            await m.addColumn(teamsTable, teamsTable.powerRating);
-          }
-          if (from < 4) {
-            await m.addColumn(teamsTable, teamsTable.homeLocation);
-            await m.addColumn(matchesTable, matchesTable.location);
-          }
-          if (from < 5) {
-            await m.createTable(teamListsTable);
-            await m.createTable(teamListMembersTable);
-            await m.createTable(leaguesTable);
-            await m.createTable(divisionsTable);
-            await m.createTable(divisionTeamsTable);
-            await m.addColumn(tournamentsTable, tournamentsTable.leagueId);
-            await m.addColumn(tournamentsTable, tournamentsTable.divisionId);
-          }
-          if (from < 6) {
-            await m.addColumn(teamsTable, teamsTable.titlesWon);
-            await m.addColumn(teamsTable, teamsTable.promotionsWon);
-            await m.addColumn(teamsTable, teamsTable.relegations);
-            await m.addColumn(teamsTable, teamsTable.careerPlayed);
-            await m.addColumn(teamsTable, teamsTable.careerWon);
-            await m.addColumn(teamsTable, teamsTable.careerDrawn);
-            await m.addColumn(teamsTable, teamsTable.careerLost);
-            await m.addColumn(teamsTable, teamsTable.careerGoalsFor);
-            await m.addColumn(teamsTable, teamsTable.careerGoalsAgainst);
-            await m.addColumn(leaguesTable, leaguesTable.format);
-            await m.addColumn(leaguesTable, leaguesTable.configJson);
-            await m.addColumn(leaguesTable, leaguesTable.promoRelegEnabled);
-          }
-          if (from < 7) {
-            await m.addColumn(teamsTable, teamsTable.titlesJson);
-            // Backfill placeholder title names from legacy count.
-            final rows = await select(teamsTable).get();
-            for (final row in rows) {
-              if (row.titlesWon <= 0) continue;
-              final titles = [
-                for (var i = 1; i <= row.titlesWon; i++) 'Title $i',
-              ];
-              await (update(teamsTable)..where((t) => t.id.equals(row.id)))
-                  .write(
-                TeamsTableCompanion(titlesJson: Value(jsonEncode(titles))),
-              );
-            }
-          }
-          if (from < 8) {
-            await m.addColumn(matchesTable, matchesTable.seriesJson);
-          }
-          if (from < 9) {
-            await m.addColumn(matchesTable, matchesTable.scheduledAt);
-            await m.addColumn(matchesTable, matchesTable.durationMinutes);
-          }
-          if (from < 10) {
-            await m.createTable(venuesTable);
-            await m.addColumn(matchesTable, matchesTable.venueId);
-          }
-          if (from < 11) {
-            await m.addColumn(teamsTable, teamsTable.homeVenueId);
-          }
-          if (from < 12) {
-            await m.addColumn(teamsTable, teamsTable.showLogoCircle);
-          }
-        },
-        beforeOpen: (details) async {
-          // SQLite keeps FKs off unless enabled per connection.
-          await customStatement('PRAGMA foreign_keys = ON');
-          await purgeOrphanRows();
-        },
-      );
+    onCreate: (m) async {
+      await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(matchesTable, matchesTable.loserAdvancesTo);
+      }
+      if (from < 3) {
+        await m.addColumn(teamsTable, teamsTable.colorArgb);
+        await m.addColumn(teamsTable, teamsTable.powerRating);
+      }
+      if (from < 4) {
+        await m.addColumn(teamsTable, teamsTable.homeLocation);
+        await m.addColumn(matchesTable, matchesTable.location);
+      }
+      if (from < 5) {
+        await m.createTable(teamListsTable);
+        await m.createTable(teamListMembersTable);
+        await m.createTable(leaguesTable);
+        await m.createTable(divisionsTable);
+        await m.createTable(divisionTeamsTable);
+        await m.addColumn(tournamentsTable, tournamentsTable.leagueId);
+        await m.addColumn(tournamentsTable, tournamentsTable.divisionId);
+      }
+      if (from < 6) {
+        await m.addColumn(teamsTable, teamsTable.titlesWon);
+        await m.addColumn(teamsTable, teamsTable.promotionsWon);
+        await m.addColumn(teamsTable, teamsTable.relegations);
+        await m.addColumn(teamsTable, teamsTable.careerPlayed);
+        await m.addColumn(teamsTable, teamsTable.careerWon);
+        await m.addColumn(teamsTable, teamsTable.careerDrawn);
+        await m.addColumn(teamsTable, teamsTable.careerLost);
+        await m.addColumn(teamsTable, teamsTable.careerGoalsFor);
+        await m.addColumn(teamsTable, teamsTable.careerGoalsAgainst);
+        await m.addColumn(leaguesTable, leaguesTable.format);
+        await m.addColumn(leaguesTable, leaguesTable.configJson);
+        await m.addColumn(leaguesTable, leaguesTable.promoRelegEnabled);
+      }
+      if (from < 7) {
+        await m.addColumn(teamsTable, teamsTable.titlesJson);
+        // Backfill placeholder title names from legacy count.
+        final rows = await select(teamsTable).get();
+        for (final row in rows) {
+          if (row.titlesWon <= 0) continue;
+          final titles = [for (var i = 1; i <= row.titlesWon; i++) 'Title $i'];
+          await (update(teamsTable)..where((t) => t.id.equals(row.id))).write(
+            TeamsTableCompanion(titlesJson: Value(jsonEncode(titles))),
+          );
+        }
+      }
+      if (from < 8) {
+        await m.addColumn(matchesTable, matchesTable.seriesJson);
+      }
+      if (from < 9) {
+        await m.addColumn(matchesTable, matchesTable.scheduledAt);
+        await m.addColumn(matchesTable, matchesTable.durationMinutes);
+      }
+      if (from < 10) {
+        await m.createTable(venuesTable);
+        await m.addColumn(matchesTable, matchesTable.venueId);
+      }
+      if (from < 11) {
+        await m.addColumn(teamsTable, teamsTable.homeVenueId);
+      }
+      if (from < 12) {
+        await m.addColumn(teamsTable, teamsTable.showLogoCircle);
+      }
+    },
+    beforeOpen: (details) async {
+      // SQLite keeps FKs off unless enabled per connection.
+      await customStatement('PRAGMA foreign_keys = ON');
+      await purgeOrphanRows();
+    },
+  );
 
   /// Removes leftover child rows after deletes when FKs were not enforced.
   Future<void> purgeOrphanRows() async {
@@ -398,7 +408,10 @@ List<String> parseTitlesJson(String raw, {int legacyCount = 0}) {
   try {
     final decoded = jsonDecode(raw);
     if (decoded is List) {
-      return decoded.map((e) => e.toString()).where((s) => s.isNotEmpty).toList();
+      return decoded
+          .map((e) => e.toString())
+          .where((s) => s.isNotEmpty)
+          .toList();
     }
   } catch (_) {}
   if (legacyCount > 0) {
@@ -408,33 +421,35 @@ List<String> parseTitlesJson(String raw, {int legacyCount = 0}) {
 }
 
 Team teamFromRow(TeamsTableData row) => Team(
-      id: row.id,
-      name: row.name,
-      logoPath: row.logoPath,
-      colorArgb: row.colorArgb,
-      powerRating: row.powerRating,
-      homeLocation: row.homeLocation,
-      homeVenueId: row.homeVenueId,
-      showLogoCircle: row.showLogoCircle,
-      titles: parseTitlesJson(row.titlesJson, legacyCount: row.titlesWon),
-      promotionsWon: row.promotionsWon,
-      relegations: row.relegations,
-      careerPlayed: row.careerPlayed,
-      careerWon: row.careerWon,
-      careerDrawn: row.careerDrawn,
-      careerLost: row.careerLost,
-      careerGoalsFor: row.careerGoalsFor,
-      careerGoalsAgainst: row.careerGoalsAgainst,
-      createdAt: row.createdAt,
-    );
+  id: row.id,
+  name: row.name,
+  logoPath: row.logoPath,
+  colorArgb: row.colorArgb,
+  powerRating: row.powerRating,
+  homeLocation: row.homeLocation,
+  homeVenueId: row.homeVenueId,
+  showLogoCircle: row.showLogoCircle,
+  titles: parseTitlesJson(row.titlesJson, legacyCount: row.titlesWon),
+  promotionsWon: row.promotionsWon,
+  relegations: row.relegations,
+  careerPlayed: row.careerPlayed,
+  careerWon: row.careerWon,
+  careerDrawn: row.careerDrawn,
+  careerLost: row.careerLost,
+  careerGoalsFor: row.careerGoalsFor,
+  careerGoalsAgainst: row.careerGoalsAgainst,
+  createdAt: row.createdAt,
+);
 
-TeamList teamListFromRow(TeamListsTableData row, {List<int> teamIds = const []}) =>
-    TeamList(
-      id: row.id,
-      name: row.name,
-      createdAt: row.createdAt,
-      teamIds: teamIds,
-    );
+TeamList teamListFromRow(
+  TeamListsTableData row, {
+  List<int> teamIds = const [],
+}) => TeamList(
+  id: row.id,
+  name: row.name,
+  createdAt: row.createdAt,
+  teamIds: teamIds,
+);
 
 League leagueFromRow(LeaguesTableData row) {
   Map<String, dynamic> map = {};
@@ -462,25 +477,24 @@ League leagueFromRow(LeaguesTableData row) {
 }
 
 Division divisionFromRow(DivisionsTableData row) => Division(
-      id: row.id,
-      leagueId: row.leagueId,
-      name: row.name,
-      tierIndex: row.tierIndex,
-      currentTournamentId: row.currentTournamentId,
-    );
+  id: row.id,
+  leagueId: row.leagueId,
+  name: row.name,
+  tierIndex: row.tierIndex,
+  currentTournamentId: row.currentTournamentId,
+);
 
 TournamentTeam tournamentTeamFromRow(
   TournamentTeamsTableData row, {
   Team? team,
-}) =>
-    TournamentTeam(
-      id: row.id,
-      tournamentId: row.tournamentId,
-      teamId: row.teamId,
-      seed: row.seed,
-      groupLabel: row.groupLabel,
-      team: team,
-    );
+}) => TournamentTeam(
+  id: row.id,
+  tournamentId: row.tournamentId,
+  teamId: row.teamId,
+  seed: row.seed,
+  groupLabel: row.groupLabel,
+  team: team,
+);
 
 Match matchFromRow(MatchesTableData row) {
   final series = SeriesScore.tryParse(row.seriesJson);
@@ -508,12 +522,12 @@ Match matchFromRow(MatchesTableData row) {
 }
 
 Venue venueFromRow(VenuesTableData row) => Venue(
-      id: row.id,
-      name: row.name,
-      address: row.address,
-      mapUrl: row.mapUrl,
-      notes: row.notes,
-      layoutImagePath: row.layoutImagePath,
-      parentVenueId: row.parentVenueId,
-      createdAt: row.createdAt,
-    );
+  id: row.id,
+  name: row.name,
+  address: row.address,
+  mapUrl: row.mapUrl,
+  notes: row.notes,
+  layoutImagePath: row.layoutImagePath,
+  parentVenueId: row.parentVenueId,
+  createdAt: row.createdAt,
+);

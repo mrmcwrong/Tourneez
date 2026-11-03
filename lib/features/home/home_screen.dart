@@ -379,12 +379,11 @@ class _CreateSpeedDialState extends State<_CreateSpeedDial>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        SizeTransition(
-          sizeFactor: CurvedAnimation(
+        _VerticalReveal(
+          factor: CurvedAnimation(
             parent: _ctrl,
             curve: TourneezTokens.curveEmphasized,
           ),
-          axis: Axis.vertical,
           child: Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Column(
@@ -424,14 +423,48 @@ class _CreateSpeedDialState extends State<_CreateSpeedDial>
         FloatingActionButton(
           heroTag: 'create',
           onPressed: _toggle,
+          // Rotating the plus 45 degrees is what forms the close cross, so the
+          // icon itself must stay Icons.add — swapping to Icons.close and
+          // rotating it lands back on a plus.
           child: AnimatedRotation(
             turns: _open ? 0.125 : 0,
             duration: TourneezTokens.durationBase,
             curve: TourneezTokens.curveEmphasized,
-            child: Icon(_open ? Icons.close : Icons.add),
+            child: const Icon(Icons.add),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Collapses a child vertically, keeping it sized to its own width.
+///
+/// [SizeTransition] cannot be used here: on a vertical axis it aligns its
+/// child to the horizontal start and takes all the width it is offered, which
+/// stretches the Scaffold's FAB slot and throws the actions to the far left.
+class _VerticalReveal extends StatelessWidget {
+  const _VerticalReveal({required this.factor, required this.child});
+
+  final Animation<double> factor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: factor,
+      child: child,
+      builder: (context, child) {
+        if (factor.value == 0) return const SizedBox.shrink();
+        return ClipRect(
+          child: Align(
+            alignment: Alignment.bottomRight,
+            heightFactor: factor.value,
+            widthFactor: 1,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

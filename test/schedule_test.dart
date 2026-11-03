@@ -36,18 +36,16 @@ void main() {
       isNull,
     );
 
-    final scheduled = (await repo.getMatches(tid))
-        .where((m) => m.round == round && m.status != MatchStatus.bye)
-        .toList()
-      ..sort((x, y) => x.scheduledAt!.compareTo(y.scheduledAt!));
+    final scheduled =
+        (await repo.getMatches(tid))
+            .where((m) => m.round == round && m.status != MatchStatus.bye)
+            .toList()
+          ..sort((x, y) => x.scheduledAt!.compareTo(y.scheduledAt!));
     expect(scheduled, isNotEmpty);
     expect(scheduled.first.scheduledAt, first);
     expect(scheduled.first.durationMinutes, 90);
     if (scheduled.length > 1) {
-      expect(
-        scheduled[1].scheduledAt,
-        first.add(const Duration(minutes: 105)),
-      );
+      expect(scheduled[1].scheduledAt, first.add(const Duration(minutes: 105)));
     }
   });
 
@@ -71,9 +69,9 @@ void main() {
     );
     expect(await repo.startTournament(tid), isNull);
 
-    final homeA = (await repo.getMatches(tid))
-        .where((m) => m.homeTeamId == a && m.status != MatchStatus.bye)
-        .toList();
+    final homeA = (await repo.getMatches(
+      tid,
+    )).where((m) => m.homeTeamId == a && m.status != MatchStatus.bye).toList();
     expect(homeA, isNotEmpty);
     // Draft generation should already stamp the home venue.
     expect(homeA.first.venueId, venueId);
@@ -93,8 +91,9 @@ void main() {
       isNull,
     );
 
-    final refreshed = (await repo.getMatches(tid))
-        .firstWhere((m) => m.id == homeA.first.id);
+    final refreshed = (await repo.getMatches(
+      tid,
+    )).firstWhere((m) => m.id == homeA.first.id);
     expect(refreshed.venueId, venueId);
     expect(refreshed.location, contains('Home Ground'));
   });
@@ -122,21 +121,21 @@ void main() {
       location: 'Riverside Field',
     );
     Team team(int id, String name) => Team(
-          id: id,
-          name: name,
-          colorArgb: 0xFF000000,
-          powerRating: 50,
-          titles: const [],
-          promotionsWon: 0,
-          relegations: 0,
-          careerPlayed: 0,
-          careerWon: 0,
-          careerDrawn: 0,
-          careerLost: 0,
-          careerGoalsFor: 0,
-          careerGoalsAgainst: 0,
-          createdAt: created,
-        );
+      id: id,
+      name: name,
+      colorArgb: 0xFF000000,
+      powerRating: 50,
+      titles: const [],
+      promotionsWon: 0,
+      relegations: 0,
+      careerPlayed: 0,
+      careerWon: 0,
+      careerDrawn: 0,
+      careerLost: 0,
+      careerGoalsFor: 0,
+      careerGoalsAgainst: 0,
+      createdAt: created,
+    );
 
     final ics = buildTournamentIcs(
       tournament: tournament,

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tourneez/data/logo_storage.dart';
@@ -111,7 +111,9 @@ class _TeamEditorSheetState extends ConsumerState<TeamEditorSheet> {
   Future<void> _applyHomeVenue(Venue venue) async {
     Venue? parent;
     if (venue.parentVenueId != null) {
-      parent = await ref.read(repositoryProvider).getVenue(venue.parentVenueId!);
+      parent = await ref
+          .read(repositoryProvider)
+          .getVenue(venue.parentVenueId!);
     }
     if (!mounted) return;
     setState(() {

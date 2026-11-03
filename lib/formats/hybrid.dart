@@ -16,19 +16,20 @@ class HybridEngine implements FormatEngine {
   final _se = SingleEliminationEngine();
   final _de = DoubleEliminationEngine();
 
-  TournamentFormat _league(TournamentConfig c) =>
-      c.leagueFormat.isLeagueFormat ? c.leagueFormat : TournamentFormat.groupsOnly;
+  TournamentFormat _league(TournamentConfig c) => c.leagueFormat.isLeagueFormat
+      ? c.leagueFormat
+      : TournamentFormat.groupsOnly;
 
   TournamentFormat _bracket(TournamentConfig c) =>
       c.bracketFormat.isBracketFormat
-          ? c.bracketFormat
-          : TournamentFormat.singleElimination;
+      ? c.bracketFormat
+      : TournamentFormat.singleElimination;
 
   FormatEngine _leagueEngine(TournamentConfig c) => switch (_league(c)) {
-        TournamentFormat.swiss => _swiss,
-        TournamentFormat.roundRobin => _rr,
-        _ => _groups,
-      };
+    TournamentFormat.swiss => _swiss,
+    TournamentFormat.roundRobin => _rr,
+    _ => _groups,
+  };
 
   FormatEngine _bracketEngine(TournamentConfig c) =>
       _bracket(c) == TournamentFormat.doubleElimination ? _de : _se;
@@ -115,8 +116,9 @@ class HybridEngine implements FormatEngine {
     List<TournamentTeam> teams,
     List<Match> existingMatches,
   ) {
-    final knockoutMatches =
-        existingMatches.where((m) => m.isBracketMatch).toList();
+    final knockoutMatches = existingMatches
+        .where((m) => m.isBracketMatch)
+        .toList();
     if (knockoutMatches.isNotEmpty) return const [];
 
     final league = _league(tournament.config);
@@ -151,15 +153,17 @@ class HybridEngine implements FormatEngine {
         .toList();
 
     // Bracket engines read includeThirdPlace from tournament.config.
-    final koDrafts = _bracketEngine(tournament.config)
-        .generateInitialMatches(tournament, bracketTeams);
+    final koDrafts = _bracketEngine(
+      tournament.config,
+    ).generateInitialMatches(tournament, bracketTeams);
 
     final leagueMaxRound = leagueMatches.map((m) => m.round).maxOrNull ?? 0;
     return koDrafts
         .map(
           (d) => DraftMatch(
             round: leagueMaxRound + d.round,
-            stage: d.stage == MatchStage.roundRobin ||
+            stage:
+                d.stage == MatchStage.roundRobin ||
                     d.stage == MatchStage.group ||
                     d.stage == MatchStage.swiss
                 ? MatchStage.knockout
@@ -189,8 +193,7 @@ class HybridEngine implements FormatEngine {
     if (league == TournamentFormat.groupsOnly) {
       return _groupQualifiers(tournament, teams, leagueMatches);
     }
-    final advance =
-        tournament.config.advancePerGroup.clamp(2, teams.length);
+    final advance = tournament.config.advancePerGroup.clamp(2, teams.length);
     final standings = computeStandingsFromMatches(
       teamIds: teams.map((t) => t.teamId).toList(),
       matches: leagueMatches,
@@ -208,21 +211,25 @@ class HybridEngine implements FormatEngine {
     final advance = tournament.config.advancePerGroup;
     final groupSize = tournament.config.groupSize;
     final groupCount = teams.length ~/ groupSize;
-    final labels =
-        List.generate(groupCount, (i) => String.fromCharCode(65 + i));
+    final labels = List.generate(
+      groupCount,
+      (i) => String.fromCharCode(65 + i),
+    );
 
     final byPlace = List.generate(advance, (_) => <int>[]);
     for (final label in labels) {
-      final groupTeams =
-          teams.where((t) => t.groupLabel == label).map((t) => t.teamId).toList();
+      final groupTeams = teams
+          .where((t) => t.groupLabel == label)
+          .map((t) => t.teamId)
+          .toList();
       final ids = groupTeams.isNotEmpty
           ? groupTeams
           : groupMatches
-              .where((m) => m.groupLabel == label)
-              .expand((m) => [m.homeTeamId, m.awayTeamId])
-              .whereType<int>()
-              .toSet()
-              .toList();
+                .where((m) => m.groupLabel == label)
+                .expand((m) => [m.homeTeamId, m.awayTeamId])
+                .whereType<int>()
+                .toSet()
+                .toList();
 
       final standings = computeStandingsFromMatches(
         teamIds: ids,
@@ -280,7 +287,8 @@ class HybridEngine implements FormatEngine {
   ) {
     final knockout = matches.where((m) => m.isBracketMatch).toList();
     if (knockout.isEmpty) return false;
-    return _bracketEngine(tournament.config)
-        .isComplete(tournament, teams, knockout);
+    return _bracketEngine(
+      tournament.config,
+    ).isComplete(tournament, teams, knockout);
   }
 }

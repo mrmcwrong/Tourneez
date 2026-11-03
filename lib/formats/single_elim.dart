@@ -37,8 +37,7 @@ class SingleEliminationEngine implements FormatEngine {
     Tournament tournament,
     List<TournamentTeam> teams,
     List<Match> existingMatches,
-  ) =>
-      const [];
+  ) => const [];
 
   List<Match> advanceWinners(List<Match> matches) =>
       advanceBracketParticipants(matches);
