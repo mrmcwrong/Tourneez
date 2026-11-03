@@ -23,7 +23,7 @@ class TournamentScheduleTab extends ConsumerStatefulWidget {
 
   final Tournament tournament;
   final void Function(Match match, TournamentTeam? home, TournamentTeam? away)
-      onEditMatch;
+  onEditMatch;
 
   @override
   ConsumerState<TournamentScheduleTab> createState() =>
@@ -116,38 +116,39 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
     final matchesAsync = ref.watch(matchesProvider(tournament.id));
     final teamsAsync = ref.watch(tournamentTeamsProvider(tournament.id));
     final manager = ref.watch(viewerProvider).isManager;
-    final focusTeamId =
-        manager ? null : ref.watch(viewerProvider).familyTeamId;
-    final familyView = ref.watch(familyViewForTournamentProvider(tournament.id));
+    final focusTeamId = manager ? null : ref.watch(viewerProvider).familyTeamId;
+    final familyView = ref.watch(
+      familyViewForTournamentProvider(tournament.id),
+    );
 
     return matchesAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(itemCount: 6),
       error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
       data: (matches) {
         final teamsById = {
           for (final t in teamsAsync.value ?? const <TournamentTeam>[])
             t.teamId: t,
         };
-        final playable =
-            matches.where((m) => m.status != MatchStatus.bye).toList();
+        final playable = matches
+            .where((m) => m.status != MatchStatus.bye)
+            .toList();
         final filtered = playable
             .where((m) => _matchesFilters(m, teamsById: teamsById))
             .toList();
         final scheduled = filtered.where((m) => m.scheduledAt != null).toList()
           ..sort((a, b) => a.scheduledAt!.compareTo(b.scheduledAt!));
         final unscheduled =
-            filtered.where((m) => m.scheduledAt == null).toList()
-              ..sort((a, b) {
-                final byRound = a.round.compareTo(b.round);
-                if (byRound != 0) return byRound;
-                return a.id.compareTo(b.id);
-              });
+            filtered.where((m) => m.scheduledAt == null).toList()..sort((a, b) {
+              final byRound = a.round.compareTo(b.round);
+              if (byRound != 0) return byRound;
+              return a.id.compareTo(b.id);
+            });
 
         final teamOptions = teamsById.values.toList()
           ..sort(
             (a, b) => a.displayName.toLowerCase().compareTo(
-                  b.displayName.toLowerCase(),
-                ),
+              b.displayName.toLowerCase(),
+            ),
           );
 
         // Build a flat item list for ListView.builder.
@@ -202,8 +203,9 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
           );
         }
 
-        final allScheduled =
-            playable.where((m) => m.scheduledAt != null).toList();
+        final allScheduled = playable
+            .where((m) => m.scheduledAt != null)
+            .toList();
 
         return Column(
           children: [
@@ -225,25 +227,25 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
                     onPressed: allScheduled.isEmpty
                         ? null
                         : () => _exportIcs(
-                              context,
-                              tournament: tournament,
-                              matches: matches,
-                              teamsById: teamsById,
-                            ),
+                            context,
+                            tournament: tournament,
+                            matches: matches,
+                            teamsById: teamsById,
+                          ),
                     icon: const Icon(Icons.calendar_month_outlined, size: 18),
                     label: const Text('Export calendar'),
                   ),
                   if (manager || familyView.showVenues)
-                  OutlinedButton.icon(
-                    onPressed: () => showVenueOverviewSheet(
-                      context,
-                      ref,
-                      title: 'Tournament venues',
-                      tournamentIds: [tournament.id],
+                    OutlinedButton.icon(
+                      onPressed: () => showVenueOverviewSheet(
+                        context,
+                        ref,
+                        title: 'Tournament venues',
+                        tournamentIds: [tournament.id],
+                      ),
+                      icon: const Icon(Icons.map_outlined, size: 18),
+                      label: const Text('Venues map'),
                     ),
-                    icon: const Icon(Icons.map_outlined, size: 18),
-                    label: const Text('Venues map'),
-                  ),
                 ],
               ),
             ),
@@ -342,66 +344,65 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
                       message: 'Matches will appear here once generated.',
                     )
                   : filtered.isEmpty
-                      ? EmptyState(
-                          icon: Icons.filter_alt_off_outlined,
-                          title: 'No matches match filters',
-                          message:
-                              'Try a different team, venue, date, or search.',
-                          action: TextButton(
-                            onPressed: _clearFilters,
-                            child: const Text('Clear filters'),
-                          ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
-                          itemCount: items.length,
-                          itemBuilder: (context, index) {
-                            final item = items[index];
-                            switch (item.kind) {
-                              case _ScheduleItemKind.hint:
-                                return const Padding(
-                                  padding: EdgeInsets.fromLTRB(4, 8, 4, 16),
-                                  child: Text(
-                                    'No kickoff times yet. Use Schedule to '
-                                    'assign dates and times by round or all at once.',
-                                  ),
-                                );
-                              case _ScheduleItemKind.header:
-                                return Padding(
-                                  padding: EdgeInsets.fromLTRB(
-                                    4,
-                                    index == 0 ? 8 : 16,
-                                    4,
-                                    8,
-                                  ),
-                                  child: Text(
-                                    item.header!,
-                                    style: TourneezText.section,
-                                  ),
-                                );
-                              case _ScheduleItemKind.match:
-                                final match = item.match!;
-                                return _ScheduleMatchTile(
-                                  match: match,
-                                  home: match.homeTeamId == null
-                                      ? null
-                                      : teamsById[match.homeTeamId!],
-                                  away: match.awayTeamId == null
-                                      ? null
-                                      : teamsById[match.awayTeamId!],
-                                  onTap: () => widget.onEditMatch(
-                                        match,
-                                        match.homeTeamId == null
-                                            ? null
-                                            : teamsById[match.homeTeamId!],
-                                        match.awayTeamId == null
-                                            ? null
-                                            : teamsById[match.awayTeamId!],
-                                      ),
-                                );
-                            }
-                          },
-                        ),
+                  ? EmptyState(
+                      icon: Icons.filter_alt_off_outlined,
+                      title: 'No matches match filters',
+                      message: 'Try a different team, venue, date, or search.',
+                      action: TextButton(
+                        onPressed: _clearFilters,
+                        child: const Text('Clear filters'),
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+                        switch (item.kind) {
+                          case _ScheduleItemKind.hint:
+                            return const Padding(
+                              padding: EdgeInsets.fromLTRB(4, 8, 4, 16),
+                              child: Text(
+                                'No kickoff times yet. Use Schedule to '
+                                'assign dates and times by round or all at once.',
+                              ),
+                            );
+                          case _ScheduleItemKind.header:
+                            return Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                4,
+                                index == 0 ? 8 : 16,
+                                4,
+                                8,
+                              ),
+                              child: Text(
+                                item.header!,
+                                style: TourneezText.section,
+                              ),
+                            );
+                          case _ScheduleItemKind.match:
+                            final match = item.match!;
+                            return _ScheduleMatchTile(
+                              match: match,
+                              home: match.homeTeamId == null
+                                  ? null
+                                  : teamsById[match.homeTeamId!],
+                              away: match.awayTeamId == null
+                                  ? null
+                                  : teamsById[match.awayTeamId!],
+                              onTap: () => widget.onEditMatch(
+                                match,
+                                match.homeTeamId == null
+                                    ? null
+                                    : teamsById[match.homeTeamId!],
+                                match.awayTeamId == null
+                                    ? null
+                                    : teamsById[match.awayTeamId!],
+                              ),
+                            );
+                        }
+                      },
+                    ),
             ),
           ],
         );
@@ -445,7 +446,7 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
     final byId = {for (final v in venues) v.id: v};
     final teams =
         ref.read(tournamentTeamsProvider(widget.tournament.id)).asData?.value ??
-            const <TournamentTeam>[];
+        const <TournamentTeam>[];
     final byTeam = {for (final t in teams) t.teamId: t};
     final usedIds = {
       for (final m in playable)
@@ -503,10 +504,7 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
     });
   }
 
-  Future<void> _bulkAssign(
-    BuildContext context,
-    List<Match> playable,
-  ) async {
+  Future<void> _bulkAssign(BuildContext context, List<Match> playable) async {
     final rounds = playable.map((m) => m.round).toSet().toList()..sort();
     var mode = _ScheduleMode.singleRound;
     var selectedRound = rounds.first;
@@ -516,8 +514,9 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
     var duration = defaultMatchDurationMinutes;
     var gap = 0;
     var useHomeVenue = true;
-    final durationCtrl =
-        TextEditingController(text: '$defaultMatchDurationMinutes');
+    final durationCtrl = TextEditingController(
+      text: '$defaultMatchDurationMinutes',
+    );
     final gapCtrl = TextEditingController(text: '0');
 
     final ok = await showDialog<bool>(
@@ -646,7 +645,8 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
                         helperText: 'Used for calendar end time and spacing',
                       ),
                       onChanged: (v) {
-                        duration = int.tryParse(v.trim()) ??
+                        duration =
+                            int.tryParse(v.trim()) ??
                             defaultMatchDurationMinutes;
                       },
                     ),
@@ -683,7 +683,9 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
                 if (mode == _ScheduleMode.singleRound)
                   TextButton(
                     onPressed: () async {
-                      await ref.read(repositoryProvider).clearRoundSchedule(
+                      await ref
+                          .read(repositoryProvider)
+                          .clearRoundSchedule(
                             tournamentId: tournament.id,
                             round: selectedRound,
                           );
@@ -769,18 +771,15 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
           .clampLength(40);
       final fileName = 'tourneez-$safeName-$stamp.ics';
 
-      final useShare = !kIsWeb &&
+      final useShare =
+          !kIsWeb &&
           (defaultTargetPlatform == TargetPlatform.android ||
               defaultTargetPlatform == TargetPlatform.iOS);
       if (useShare) {
         await SharePlus.instance.share(
           ShareParams(
             files: [
-              XFile.fromData(
-                bytes,
-                mimeType: 'text/calendar',
-                name: fileName,
-              ),
+              XFile.fromData(bytes, mimeType: 'text/calendar', name: fileName),
             ],
             subject: '${tournament.name} schedule',
           ),
@@ -797,14 +796,14 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
         if (saved == null) return;
       }
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Calendar exported')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Calendar exported')));
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyErrorMessage(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 }
@@ -823,17 +822,17 @@ enum _ScheduleItemKind { hint, header, match }
 
 class _ScheduleListItem {
   const _ScheduleListItem.hint()
-      : kind = _ScheduleItemKind.hint,
-        header = null,
-        match = null;
+    : kind = _ScheduleItemKind.hint,
+      header = null,
+      match = null;
 
   const _ScheduleListItem.header(this.header)
-      : kind = _ScheduleItemKind.header,
-        match = null;
+    : kind = _ScheduleItemKind.header,
+      match = null;
 
   const _ScheduleListItem.match(this.match)
-      : kind = _ScheduleItemKind.match,
-        header = null;
+    : kind = _ScheduleItemKind.match,
+      header = null;
 
   final _ScheduleItemKind kind;
   final String? header;
@@ -870,25 +869,61 @@ class _ScheduleMatchTile extends StatelessWidget {
       if (place != null && place.isNotEmpty) place,
     ].join(' · ');
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(
-          kickoff == null ? Icons.event_busy_outlined : Icons.event_available,
-          color: kickoff == null ? scheme.outline : scheme.primary,
-        ),
-        title: Text(
-          '${home?.displayName ?? 'TBD'} vs ${away?.displayName ?? 'TBD'}',
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(subtitle),
-        trailing: match.isCompleted
-            ? Text(
-                '${match.homeScore ?? 0}–${match.awayScore ?? 0}',
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              )
-            : const Icon(Icons.chevron_right),
+    return TourneezCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
+      onTap: onTap,
+      // Unscheduled fixtures stay visually quiet so the scheduled ones read
+      // as the actionable rows.
+      accent: kickoff == null ? null : scheme.primary,
+      child: Row(
+        children: [
+          Icon(
+            kickoff == null ? Icons.event_busy_outlined : Icons.event_available,
+            size: 20,
+            color: kickoff == null
+                ? scheme.onSurface.withValues(alpha: 0.35)
+                : scheme.primary,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${home?.displayName ?? 'TBD'} vs ${away?.displayName ?? 'TBD'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (match.isCompleted)
+            ScorePill(
+              text: '${match.homeScore ?? 0}–${match.awayScore ?? 0}',
+              emphasis: true,
+              fontSize: 15,
+            )
+          else
+            Icon(
+              Icons.chevron_right,
+              size: 20,
+              color: scheme.onSurface.withValues(alpha: 0.35),
+            ),
+        ],
       ),
     );
   }

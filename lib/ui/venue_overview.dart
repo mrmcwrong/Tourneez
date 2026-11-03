@@ -43,8 +43,9 @@ Future<void> showVenueOverviewSheet(
   }
 
   final complexIds = parents.map((p) => p.id).toSet();
-  final loneSites =
-      standalone.where((s) => !complexIds.contains(s.id)).toList();
+  final loneSites = standalone
+      .where((s) => !complexIds.contains(s.id))
+      .toList();
 
   await showModalBottomSheet<void>(
     context: context,
@@ -101,9 +102,10 @@ class _OverviewSiteTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Card(
+    return TourneezCard(
       margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.hardEdge,
+      padding: EdgeInsets.zero,
+      accent: scheme.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

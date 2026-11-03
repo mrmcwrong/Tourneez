@@ -30,9 +30,9 @@ class AppSettingsScreen extends ConsumerWidget {
         ThemeMode.dark => 'dark',
         ThemeMode.system => 'system',
       };
-      final json = await ref.read(repositoryProvider).exportBackupJson(
-        preferences: {'theme_mode': themeValue},
-      );
+      final json = await ref
+          .read(repositoryProvider)
+          .exportBackupJson(preferences: {'theme_mode': themeValue});
       final bytes = Uint8List.fromList(utf8.encode(json));
 
       final stamp = DateTime.now()
@@ -54,7 +54,8 @@ class AppSettingsScreen extends ConsumerWidget {
               ),
             ],
             subject: 'Tourneez backup',
-            text: 'Tourneez local data backup. Keep this file private — it '
+            text:
+                'Tourneez local data backup. Keep this file private — it '
                 'includes team logos and league data.',
           ),
         );
@@ -76,14 +77,14 @@ class AppSettingsScreen extends ConsumerWidget {
       );
       if (!context.mounted) return;
       if (saved == null) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Backup saved')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Backup saved')));
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyErrorMessage(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 
@@ -100,9 +101,9 @@ class AppSettingsScreen extends ConsumerWidget {
       raw = utf8.decode(await file.xFile.readAsBytes());
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyErrorMessage(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
       return;
     }
     if (raw.trim().isEmpty) {
@@ -118,9 +119,9 @@ class AppSettingsScreen extends ConsumerWidget {
       parseAndValidateBackup(raw);
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyErrorMessage(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
       return;
     }
 
@@ -167,14 +168,14 @@ class AppSettingsScreen extends ConsumerWidget {
 
       if (!context.mounted) return;
       context.go('/');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Backup restored')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Backup restored')));
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyErrorMessage(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(e))));
     }
   }
 
@@ -217,9 +218,9 @@ class AppSettingsScreen extends ConsumerWidget {
     if (!context.mounted) return;
 
     context.go('/');
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('App reset')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('App reset')));
   }
 
   @override
@@ -247,99 +248,111 @@ class AppSettingsScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           const ViewerSwitcherCard(),
-          const SectionHeader(title: 'Appearance'),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SegmentedButton<ThemeMode>(
-                    segments: [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: narrow ? null : const Text('System'),
-                        icon: const Icon(Icons.brightness_auto),
-                        tooltip: 'System',
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: narrow ? null : const Text('Light'),
-                        icon: const Icon(Icons.light_mode_outlined),
-                        tooltip: 'Light',
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        label: narrow ? null : const Text('Dark'),
-                        icon: const Icon(Icons.dark_mode_outlined),
-                        tooltip: 'Dark',
-                      ),
-                    ],
-                    selected: {mode},
-                    onSelectionChanged: (s) {
-                      ref.read(themeModeProvider.notifier).setMode(s.first);
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Theme preference is separate from tournament settings.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurface.withValues(alpha: 0.62),
-                        ),
-                  ),
-                ],
-              ),
-            ),
+          const SectionHeader(
+            title: 'Appearance',
+            subtitle: 'Follow the system, or lock the app to one look.',
           ),
-          if (manager) ...[
-          const SectionHeader(title: 'Data'),
-          Card(
+          TourneezCard(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ListTile(
-                  leading:
-                      Icon(Icons.upload_file_outlined, color: scheme.primary),
-                  title: const Text('Export backup'),
-                  subtitle: const Text(
-                    'Save all leagues, teams, and scores as a JSON file.',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _exportBackup(context, ref),
+                SegmentedButton<ThemeMode>(
+                  segments: [
+                    ButtonSegment(
+                      value: ThemeMode.system,
+                      label: narrow ? null : const Text('System'),
+                      icon: const Icon(Icons.brightness_auto),
+                      tooltip: 'System',
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      label: narrow ? null : const Text('Light'),
+                      icon: const Icon(Icons.light_mode_outlined),
+                      tooltip: 'Light',
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      label: narrow ? null : const Text('Dark'),
+                      icon: const Icon(Icons.dark_mode_outlined),
+                      tooltip: 'Dark',
+                    ),
+                  ],
+                  selected: {mode},
+                  onSelectionChanged: (s) {
+                    ref.read(themeModeProvider.notifier).setMode(s.first);
+                  },
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: Icon(Icons.download_outlined, color: scheme.primary),
-                  title: const Text('Restore backup'),
-                  subtitle: const Text(
-                    'Replace local data with a previously exported file.',
+                const SizedBox(height: 10),
+                Text(
+                  'Theme preference is separate from tournament settings.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurface.withValues(alpha: 0.62),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _restoreBackup(context, ref),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading:
-                      Icon(Icons.delete_forever_outlined, color: scheme.error),
-                  title: const Text('Reset app'),
-                  subtitle: const Text(
-                    'Erase all teams, tournaments, leagues, and settings.',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _resetApp(context, ref),
                 ),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
-            child: Text(
-              'Backups stay on your device or wherever you save/share them. '
-              'They include team logos. Do not post backup files publicly.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurface.withValues(alpha: 0.62),
-                  ),
+          if (manager) ...[
+            const SectionHeader(
+              title: 'Data',
+              subtitle: 'Everything lives on this device until you export it.',
             ),
-          ),
+            TourneezCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: Icon(
+                      Icons.upload_file_outlined,
+                      color: scheme.primary,
+                    ),
+                    title: const Text('Export backup'),
+                    subtitle: const Text(
+                      'Save all leagues, teams, and scores as a JSON file.',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _exportBackup(context, ref),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(
+                      Icons.download_outlined,
+                      color: scheme.primary,
+                    ),
+                    title: const Text('Restore backup'),
+                    subtitle: const Text(
+                      'Replace local data with a previously exported file.',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _restoreBackup(context, ref),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(
+                      Icons.delete_forever_outlined,
+                      color: scheme.error,
+                    ),
+                    title: const Text('Reset app'),
+                    subtitle: const Text(
+                      'Erase all teams, tournaments, leagues, and settings.',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _resetApp(context, ref),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+              child: Text(
+                'Backups stay on your device or wherever you save/share them. '
+                'They include team logos. Do not post backup files publicly.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurface.withValues(alpha: 0.62),
+                ),
+              ),
+            ),
           ],
         ],
       ),

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tourneez/providers/providers.dart';
@@ -40,7 +41,33 @@ class _TourneezAppState extends ConsumerState<TourneezApp> {
       theme: TourneezTheme.light(),
       darkTheme: TourneezTheme.dark(),
       themeMode: themeMode,
+      scrollBehavior: const _TourneezScrollBehavior(),
       routerConfig: appRouter,
     );
   }
+}
+
+/// Drops the Android overscroll glow in favour of a bounce, and lets desktop
+/// users drag lists with the mouse the way they drag them with a finger.
+class _TourneezScrollBehavior extends MaterialScrollBehavior {
+  const _TourneezScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 }

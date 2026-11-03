@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tourneez/domain/models.dart';
 import 'package:tourneez/domain/team_templates.dart';
 import 'package:tourneez/providers/providers.dart';
+import 'package:tourneez/ui/theme.dart';
 import 'package:tourneez/ui/widgets.dart';
 
 /// App-bar actions: Quick add + Templates menu.
@@ -230,8 +231,8 @@ class _TeamListPickerState extends State<TeamListPicker> {
                 _sort == TeamRosterSort.nameDesc
                     ? TeamRosterSort.nameAsc
                     : (_sort == TeamRosterSort.powerLow
-                        ? TeamRosterSort.powerHigh
-                        : _sort),
+                          ? TeamRosterSort.powerHigh
+                          : _sort),
               },
               onSelectionChanged: (s) {
                 final next = s.first;
@@ -260,11 +261,10 @@ class _TeamListPickerState extends State<TeamListPicker> {
               },
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.55),
-                  ),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.55),
+              ),
             ),
           ),
           Expanded(
@@ -305,9 +305,7 @@ class _TeamsPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (library.isEmpty) {
-      return const Center(
-        child: Text('No teams in your library yet.'),
-      );
+      return const Center(child: Text('No teams in your library yet.'));
     }
     return ListView.builder(
       itemCount: library.length,
@@ -315,11 +313,20 @@ class _TeamsPane extends StatelessWidget {
         final team = library[index];
         final elsewhere = occupiedElsewhere[team.id];
         final taken = elsewhere != null;
+        final isSelected = selected.contains(team.id) && !taken;
         return Card(
-          color: selected.contains(team.id) && !taken
-              ? teamRowTint(team.colorArgb)
-              : null,
+          color: isSelected ? teamRowTint(team.colorArgb) : null,
           margin: const EdgeInsets.only(bottom: 6, top: 2),
+          // A coloured edge makes the picked rows scannable while scrolling a
+          // long library.
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(TourneezTokens.radiusMd),
+            side: BorderSide(
+              color: isSelected
+                  ? Color(team.colorArgb).withValues(alpha: 0.6)
+                  : TourneezTokens.of(context).hairline,
+            ),
+          ),
           child: CheckboxListTile(
             value: selected.contains(team.id),
             title: Text(team.name),
@@ -341,10 +348,7 @@ class _TeamsPane extends StatelessWidget {
 }
 
 class _ListsPane extends StatelessWidget {
-  const _ListsPane({
-    required this.lists,
-    required this.onApplyList,
-  });
+  const _ListsPane({required this.lists, required this.onApplyList});
 
   final List<TeamList> lists;
   final void Function(TeamList list) onApplyList;
@@ -367,9 +371,15 @@ class _ListsPane extends StatelessWidget {
       separatorBuilder: (_, _) => const SizedBox(height: 6),
       itemBuilder: (context, index) {
         final list = lists[index];
-        return Card(
+        return TourneezCard(
+          padding: EdgeInsets.zero,
+          accent: Theme.of(context).colorScheme.primary,
+          onTap: () => onApplyList(list),
           child: ListTile(
-            leading: const Icon(Icons.playlist_add_check),
+            leading: Icon(
+              Icons.playlist_add_check,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             title: Text(list.name),
             subtitle: Text('${list.teamIds.length} teams'),
             trailing: const Icon(Icons.add_circle_outline),

@@ -129,9 +129,15 @@ class _BracketViewState extends State<BracketView> {
           right: 12,
           bottom: 12,
           child: Material(
-            elevation: 2,
-            borderRadius: BorderRadius.circular(24),
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            elevation: 0,
+            color:
+                Theme.of(context).cardTheme.color ??
+                Theme.of(context).colorScheme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(TourneezTokens.radiusPill),
+              side: BorderSide(color: TourneezTokens.of(context).hairline),
+            ),
+            shadowColor: Colors.transparent,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -159,12 +165,12 @@ class _BracketViewState extends State<BracketView> {
   }
 
   String _stageTitle(MatchStage stage) => switch (stage) {
-        MatchStage.winners => 'Winners bracket',
-        MatchStage.losers => 'Losers bracket',
-        MatchStage.grandFinal => 'Grand final',
-        MatchStage.knockout => 'Knockout',
-        _ => stage.name,
-      };
+    MatchStage.winners => 'Winners bracket',
+    MatchStage.losers => 'Losers bracket',
+    MatchStage.grandFinal => 'Grand final',
+    MatchStage.knockout => 'Knockout',
+    _ => stage.name,
+  };
 }
 
 class _TreeBracket extends StatelessWidget {
@@ -193,9 +199,7 @@ class _TreeBracket extends StatelessWidget {
     for (final r in rounds) {
       final list = matches
           .where((m) => m.round == r)
-          .sorted(
-            (a, b) => (a.bracketSlot ?? 0).compareTo(b.bracketSlot ?? 0),
-          )
+          .sorted((a, b) => (a.bracketSlot ?? 0).compareTo(b.bracketSlot ?? 0))
           .toList();
       final mains = list.where((m) => m.groupLabel != '3rd Place').toList();
       final thirds = list.where((m) => m.groupLabel == '3rd Place').toList();
@@ -214,21 +218,15 @@ class _TreeBracket extends StatelessWidget {
       }
       if (thirds.isNotEmpty) {
         columns.add(
-          _BracketColumn(
-            round: r,
-            matches: thirds,
-            label: '3rd place',
-          ),
+          _BracketColumn(round: r, matches: thirds, label: '3rd place'),
         );
       }
     }
 
     final firstCount = columns.first.matches.length;
-    final totalHeight =
-        math.max(1, firstCount) * (_mh + 12) + _pad * 2;
-    final totalWidth = columns.length * _mw +
-        (columns.length - 1) * _roundGap +
-        _pad * 2;
+    final totalHeight = math.max(1, firstCount) * (_mh + 12) + _pad * 2;
+    final totalWidth =
+        columns.length * _mw + (columns.length - 1) * _roundGap + _pad * 2;
 
     final centers = <int, Offset>{};
     for (var ci = 0; ci < columns.length; ci++) {
@@ -243,7 +241,7 @@ class _TreeBracket extends StatelessWidget {
       }
     }
 
-    final lineColor = theme.colorScheme.outline.withValues(alpha: 0.45);
+    final lineColor = theme.colorScheme.primary.withValues(alpha: 0.35);
 
     return SizedBox(
       width: totalWidth,
@@ -271,13 +269,7 @@ class _TreeBracket extends StatelessWidget {
               left: _pad + ci * (_mw + _roundGap),
               top: 0,
               width: _mw,
-              child: Text(
-                columns[ci].label,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              child: Center(child: Eyebrow(columns[ci].label)),
             ),
             ...() {
               final list = columns[ci].matches;
@@ -415,41 +407,47 @@ class _BracketMatchCard extends StatelessWidget {
     final score = match.isBye
         ? 'BYE'
         : match.isCompleted
-            ? '${match.homeScore}–${match.awayScore}'
-            : 'vs';
+        ? '${match.homeScore}–${match.awayScore}'
+        : 'vs';
 
     final badge = isThird
         ? '3RD PLACE'
         : isGrandFinal
-            ? 'GRAND FINAL'
-            : (match.winnerAdvancesTo == null &&
-                    match.stage == MatchStage.knockout &&
-                    !isThird
-                ? 'FINAL'
-                : null);
+        ? 'GRAND FINAL'
+        : (match.winnerAdvancesTo == null &&
+                  match.stage == MatchStage.knockout &&
+                  !isThird
+              ? 'FINAL'
+              : null);
 
-    final homeHighlight = match.isCompleted &&
+    final homeHighlight =
+        match.isCompleted &&
         match.winnerTeamId != null &&
         match.winnerTeamId == match.homeTeamId;
-    final awayHighlight = match.isCompleted &&
+    final awayHighlight =
+        match.isCompleted &&
         match.winnerTeamId != null &&
         match.winnerTeamId == match.awayTeamId;
 
+    final tokens = TourneezTokens.of(context);
+    // Finals and the grand final are the destination of the whole bracket, so
+    // they get the gold treatment instead of the neutral outline.
+    final isDecider = isThird || isGrandFinal || badge == 'FINAL';
+    final accent = isDecider ? tokens.gold : scheme.primary;
+
     return Material(
-      color: scheme.surfaceContainerHighest,
+      color: Theme.of(context).cardTheme.color ?? scheme.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(TourneezTokens.radiusMd),
         side: BorderSide(
-          color: isThird || isGrandFinal || badge == 'FINAL'
-              ? scheme.primary.withValues(alpha: 0.55)
-              : scheme.outline.withValues(alpha: 0.25),
-          width: isThird || isGrandFinal || badge == 'FINAL' ? 1.6 : 1,
+          color: isDecider ? accent.withValues(alpha: 0.6) : tokens.hairline,
+          width: isDecider ? 1.6 : 1,
         ),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(TourneezTokens.radiusMd),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             simplified ? 10 : 8,
@@ -463,15 +461,14 @@ class _BracketMatchCard extends StatelessWidget {
                   children: [
                     _Side(
                       team: home,
-                      placeholder:
-                          match.homeTeamId == null ? 'TBD' : null,
+                      placeholder: match.homeTeamId == null ? 'TBD' : null,
                       highlight: homeHighlight,
                       simplified: true,
                       scoreText: match.isBye
                           ? ''
                           : match.isCompleted
-                              ? '${match.homeScore}'
-                              : '–',
+                          ? '${match.homeScore}'
+                          : '–',
                     ),
                     _Side(
                       team: away,
@@ -483,8 +480,8 @@ class _BracketMatchCard extends StatelessWidget {
                       scoreText: match.isBye
                           ? 'BYE'
                           : match.isCompleted
-                              ? '${match.awayScore}'
-                              : '–',
+                          ? '${match.awayScore}'
+                          : '–',
                     ),
                   ],
                 )
@@ -497,25 +494,24 @@ class _BracketMatchCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
-                          color: scheme.primary,
+                          letterSpacing: 1.1,
+                          color: accent,
                         ),
                       ),
                     _Side(
                       team: home,
-                      placeholder:
-                          match.homeTeamId == null ? 'TBD' : null,
+                      placeholder: match.homeTeamId == null ? 'TBD' : null,
                       highlight: homeHighlight,
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 1),
                       child: Text(
                         score,
-                        style: TextStyle(
+                        style: TourneezText.stat.copyWith(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
                           height: 1.1,
-                          color: scheme.onSurface,
+                          color: scheme.onSurface.withValues(alpha: 0.7),
                         ),
                       ),
                     ),
@@ -576,7 +572,7 @@ class _Side extends StatelessWidget {
           const Spacer(),
           Text(
             scoreText ?? '–',
-            style: TextStyle(
+            style: TourneezText.stat.copyWith(
               fontWeight: highlight ? FontWeight.w800 : FontWeight.w700,
               fontSize: 16,
               color: highlight

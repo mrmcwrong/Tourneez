@@ -8,6 +8,7 @@ import 'package:tourneez/ui/viewer_controls.dart';
 import 'package:tourneez/ui/format_config_editor.dart';
 import 'package:tourneez/ui/int_number_field.dart';
 import 'package:tourneez/ui/team_list_picker.dart';
+import 'package:tourneez/ui/theme.dart';
 import 'package:tourneez/ui/venue_overview.dart';
 import 'package:tourneez/ui/widgets.dart';
 
@@ -54,9 +55,9 @@ Future<void> _offerResetLeagueScores(
       .read(repositoryProvider)
       .resetLeagueSeasonScores(league.id);
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(err ?? 'All scores reset')),
-  );
+  ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(err ?? 'All scores reset')));
 }
 
 class CreateLeagueScreen extends ConsumerStatefulWidget {
@@ -72,8 +73,9 @@ class _CreateLeagueScreenState extends ConsumerState<CreateLeagueScreen> {
     TextEditingController(text: 'Division 1'),
   ];
   TournamentFormat _format = TournamentFormat.roundRobin;
-  late TournamentConfig _config =
-      TournamentConfig.defaultsFor(TournamentFormat.roundRobin);
+  late TournamentConfig _config = TournamentConfig.defaultsFor(
+    TournamentFormat.roundRobin,
+  );
   int _promote = 2;
   int _relegate = 2;
   bool _promoEnabled = true;
@@ -126,9 +128,9 @@ class _CreateLeagueScreenState extends ConsumerState<CreateLeagueScreen> {
   Future<void> _create() async {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a league name.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter a league name.')));
       return;
     }
     final names = _divisions
@@ -144,14 +146,17 @@ class _CreateLeagueScreenState extends ConsumerState<CreateLeagueScreen> {
 
     setState(() => _saving = true);
     try {
-      final id = await ref.read(repositoryProvider).createLeague(
+      final id = await ref
+          .read(repositoryProvider)
+          .createLeague(
             name: name,
             divisionNames: names,
             format: _format,
             config: _config,
             promoteCount: _promote,
             relegateCount: _relegate,
-            promoRelegEnabled: _promoEnabled &&
+            promoRelegEnabled:
+                _promoEnabled &&
                 formatAllowsPromoReleg(_format) &&
                 names.length >= 2,
           );
@@ -225,10 +230,7 @@ class _CreateLeagueScreenState extends ConsumerState<CreateLeagueScreen> {
                 value: _format,
                 items: [
                   for (final f in TournamentFormat.values)
-                    DropdownMenuItem(
-                      value: f,
-                      child: Text(f.label),
-                    ),
+                    DropdownMenuItem(value: f, child: Text(f.label)),
                 ],
                 onChanged: (f) {
                   if (f != null) _setFormat(f);
@@ -300,8 +302,9 @@ class LeagueHubScreen extends ConsumerWidget {
     final leagueAsync = ref.watch(leagueProvider(leagueId));
     final divisionsAsync = ref.watch(divisionsProvider(leagueId));
     final promoReadyAsync = ref.watch(leaguePromoReadyProvider(leagueId));
-    final nextSeasonReadyAsync =
-        ref.watch(leagueNextSeasonReadyProvider(leagueId));
+    final nextSeasonReadyAsync = ref.watch(
+      leagueNextSeasonReadyProvider(leagueId),
+    );
 
     return leagueAsync.when(
       loading: () => Scaffold(
@@ -311,7 +314,7 @@ class LeagueHubScreen extends ConsumerWidget {
             onPressed: () => _goBack(context),
           ),
         ),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const AppLoader(),
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(
@@ -344,8 +347,7 @@ class LeagueHubScreen extends ConsumerWidget {
         }
 
         final manager = ref.watch(viewerProvider).isManager;
-        final showVenues =
-            manager || league.config.familyView.showVenues;
+        final showVenues = manager || league.config.familyView.showVenues;
 
         return Scaffold(
           appBar: AppBar(
@@ -353,29 +355,34 @@ class LeagueHubScreen extends ConsumerWidget {
               icon: const Icon(Icons.arrow_back),
               onPressed: () => _goBack(context),
             ),
-            title: Text(league.name),
+            // The name is given room as a page heading below instead; league
+            // names are routinely too long for an app bar beside the chip.
+            title: const Text('League'),
             actions: [
               if (showVenues)
-              IconButton(
-                tooltip: 'League venues map',
-                onPressed: () {
-                  final divisions = divisionsAsync.value ?? const <Division>[];
-                  final ids = [
-                    for (final d in divisions)
-                      if (d.currentTournamentId != null) d.currentTournamentId!,
-                  ];
-                  showVenueOverviewSheet(
-                    context,
-                    ref,
-                    title: 'League venues',
-                    tournamentIds: ids,
-                  );
-                },
-                icon: const Icon(Icons.map_outlined),
-              ),
+                IconButton(
+                  tooltip: 'League venues map',
+                  onPressed: () {
+                    final divisions =
+                        divisionsAsync.value ?? const <Division>[];
+                    final ids = [
+                      for (final d in divisions)
+                        if (d.currentTournamentId != null)
+                          d.currentTournamentId!,
+                    ];
+                    showVenueOverviewSheet(
+                      context,
+                      ref,
+                      title: 'League venues',
+                      tournamentIds: ids,
+                    );
+                  },
+                  icon: const Icon(Icons.map_outlined),
+                ),
               LeagueStatusChip(
                 status: league.status,
-                onTap: manager &&
+                onTap:
+                    manager &&
                         (league.status == LeagueStatus.active ||
                             league.status == LeagueStatus.completed)
                     ? () => _offerResetLeagueScores(context, ref, league)
@@ -385,46 +392,41 @@ class LeagueHubScreen extends ConsumerWidget {
             ],
           ),
           body: divisionsAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const SkeletonList(itemCount: 4),
             error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
             data: (divisions) {
               final promoReady = promoReadyAsync.asData?.value == true;
               final nextSeasonReady =
                   nextSeasonReadyAsync.asData?.value == true;
               return ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
                 children: [
-                  Text(
-                    league.canUsePromoReleg
-                        ? 'Season ${league.seasonNumber} · ${league.format.label} · '
-                            'Promote ${league.promoteCount} / Relegate ${league.relegateCount}'
-                        : 'Season ${league.seasonNumber} · ${league.format.label}',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.65),
-                        ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (manager)
-                    FamilyViewSettingsCard(
-                      settings: league.config.familyView,
-                      onChanged: (next) {
-                        ref.read(repositoryProvider).updateLeague(
-                              id: league.id,
-                              config: league.config.copyWith(familyView: next),
-                            );
-                      },
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(2, 4, 2, 2),
+                    child: Text(
+                      league.name,
+                      style: TourneezText.display.copyWith(fontSize: 28),
                     ),
-                  const SizedBox(height: 12),
-                  ...divisions.map(
-                    (d) => _DivisionCard(league: league, division: d),
                   ),
+                  _LeagueFacts(league: league, divisionCount: divisions.length),
+                  SectionHeader(
+                    title: 'Divisions',
+                    count: divisions.isEmpty ? null : divisions.length,
+                  ),
+                  for (var i = 0; i < divisions.length; i++)
+                    EntranceFade(
+                      index: i,
+                      child: _DivisionCard(
+                        league: league,
+                        division: divisions[i],
+                      ),
+                    ),
                   const SizedBox(height: 16),
                   if (manager &&
                       (league.status == LeagueStatus.draft ||
-                          divisions.every((d) => d.currentTournamentId == null)))
+                          divisions.every(
+                            (d) => d.currentTournamentId == null,
+                          )))
                     FilledButton.icon(
                       onPressed: () async {
                         final err = await ref
@@ -432,9 +434,7 @@ class LeagueHubScreen extends ConsumerWidget {
                             .startLeagueSeason(leagueId);
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(err ?? 'Season started'),
-                            ),
+                            SnackBar(content: Text(err ?? 'Season started')),
                           );
                         }
                       },
@@ -449,8 +449,7 @@ class LeagueHubScreen extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: FilledButton.tonalIcon(
-                        onPressed: () =>
-                            _showPromoReleg(context, ref, league),
+                        onPressed: () => _showPromoReleg(context, ref, league),
                         icon: const Icon(Icons.swap_vert),
                         label: const Text('Apply promotion & relegation'),
                       ),
@@ -484,38 +483,68 @@ class LeagueHubScreen extends ConsumerWidget {
                     label: const Text('Past seasons'),
                   ),
                   if (manager) ...[
-                  const SizedBox(height: 8),
-                  OutlinedButton(
-                    style:
-                        OutlinedButton.styleFrom(foregroundColor: Colors.red),
-                    onPressed: () async {
-                      final ok = await showDialog<bool>(
-                        context: context,
-                        builder: (ctx) => AlertDialog(
-                          title: const Text('Delete league?'),
-                          content: Text(
-                              'Delete "${league.name}" and its seasons?'),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: const Text('Cancel'),
-                            ),
-                            FilledButton(
-                              onPressed: () => Navigator.pop(ctx, true),
-                              child: const Text('Delete'),
-                            ),
-                          ],
+                    const SectionHeader(title: 'Family view'),
+                    // Collapsed by default: it is a set-once preference, and
+                    // open switches crowded out the divisions.
+                    _CollapsibleSection(
+                      title: 'What families see',
+                      subtitle: 'Choose which sections coaches and parents get',
+                      icon: Icons.visibility_outlined,
+                      child: FamilyViewSettingsCard(
+                        embedded: true,
+                        settings: league.config.familyView,
+                        onChanged: (next) {
+                          ref
+                              .read(repositoryProvider)
+                              .updateLeague(
+                                id: league.id,
+                                config: league.config.copyWith(
+                                  familyView: next,
+                                ),
+                              );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                        side: BorderSide(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.error.withValues(alpha: 0.4),
                         ),
-                      );
-                      if (ok == true && context.mounted) {
-                        await ref
-                            .read(repositoryProvider)
-                            .deleteLeague(leagueId);
-                        if (context.mounted) context.go('/');
-                      }
-                    },
-                    child: const Text('Delete league'),
-                  ),
+                      ),
+                      icon: const Icon(Icons.delete_outline, size: 18),
+                      onPressed: () async {
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Delete league?'),
+                            content: Text(
+                              'Delete "${league.name}" and its seasons?',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: const Text('Cancel'),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: const Text('Delete'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (ok == true && context.mounted) {
+                          await ref
+                              .read(repositoryProvider)
+                              .deleteLeague(leagueId);
+                          if (context.mounted) context.go('/');
+                        }
+                      },
+                      label: const Text('Delete league'),
+                    ),
                   ],
                 ],
               );
@@ -531,8 +560,9 @@ class LeagueHubScreen extends ConsumerWidget {
     WidgetRef ref,
     League league,
   ) async {
-    final moves =
-        await ref.read(repositoryProvider).previewPromoReleg(league.id);
+    final moves = await ref
+        .read(repositoryProvider)
+        .previewPromoReleg(league.id);
     if (!context.mounted) return;
     final ok = await showDialog<bool>(
       context: context,
@@ -589,6 +619,164 @@ class LeagueHubScreen extends ConsumerWidget {
   }
 }
 
+/// Season, format, and promotion rules as scannable facts rather than one
+/// long run-on subtitle.
+class _LeagueFacts extends StatelessWidget {
+  const _LeagueFacts({required this.league, required this.divisionCount});
+
+  final League league;
+  final int divisionCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final facts = <(String, String)>[
+      ('Season', '${league.seasonNumber}'),
+      ('Format', league.format.label),
+      ('Divisions', '$divisionCount'),
+      if (league.canUsePromoReleg)
+        ('Up / down', '${league.promoteCount} / ${league.relegateCount}'),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: TourneezCard(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+        child: Row(
+          children: [
+            for (var i = 0; i < facts.length; i++) ...[
+              if (i > 0)
+                Container(
+                  width: 1,
+                  height: 28,
+                  color: TourneezTokens.of(context).hairline,
+                ),
+              Expanded(
+                child: Column(
+                  children: [
+                    Eyebrow(facts[i].$1),
+                    const SizedBox(height: 4),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        facts[i].$2,
+                        maxLines: 1,
+                        style: TourneezText.stat.copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Card that hides low-frequency settings behind a tap so the main content
+/// of a screen stays in view.
+class _CollapsibleSection extends StatefulWidget {
+  const _CollapsibleSection({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.child,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Widget child;
+
+  @override
+  State<_CollapsibleSection> createState() => _CollapsibleSectionState();
+}
+
+class _CollapsibleSectionState extends State<_CollapsibleSection> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return TourneezCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              child: Row(
+                children: [
+                  Icon(
+                    widget.icon,
+                    size: 20,
+                    color: scheme.onSurface.withValues(alpha: 0.65),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.title,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.subtitle,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: scheme.onSurface.withValues(alpha: 0.58),
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: TourneezTokens.durationFast,
+                    child: Icon(
+                      Icons.expand_more,
+                      color: scheme.onSurface.withValues(alpha: 0.5),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: TourneezTokens.durationBase,
+            curve: TourneezTokens.curveEmphasized,
+            alignment: Alignment.topCenter,
+            child: _open
+                ? Column(
+                    children: [
+                      Divider(
+                        height: 1,
+                        color: TourneezTokens.of(context).hairline,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: widget.child,
+                      ),
+                    ],
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DivisionCard extends ConsumerWidget {
   const _DivisionCard({required this.league, required this.division});
 
@@ -602,70 +790,125 @@ class _DivisionCard extends ConsumerWidget {
         ? const AsyncValue<Tournament?>.data(null)
         : ref.watch(tournamentProvider(division.currentTournamentId!));
 
-    return Card(
+    final scheme = Theme.of(context).colorScheme;
+    // Tier 1 is the top flight; tint the rank badge so the ladder reads at a
+    // glance when a league has several divisions.
+    final tierColor = division.tierIndex == 0
+        ? TourneezTokens.of(context).gold
+        : scheme.primary;
+
+    return TourneezCard(
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${division.tierIndex + 1}. ${division.name}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: tierColor.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(TourneezTokens.radiusSm),
+                  border: Border.all(color: tierColor.withValues(alpha: 0.3)),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '${division.tierIndex + 1}',
+                  style: TourneezText.stat.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: tierColor,
                   ),
                 ),
-                tournamentAsync.when(
-                  data: (t) => t == null
-                      ? const SizedBox.shrink()
-                      : StatusChip(status: t.status),
-                  loading: () => const SizedBox.shrink(),
-                  error: (_, _) => const SizedBox.shrink(),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  division.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(width: 8),
+              tournamentAsync.when(
+                data: (t) => t == null
+                    ? const SizedBox.shrink()
+                    : StatusChip(status: t.status),
+                loading: () => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          teamsAsync.when(
+            loading: () => const Skeleton(height: 14),
+            error: (e, _) => Text(friendlyErrorMessage(e)),
+            data: (teams) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.groups_outlined,
+                  size: 15,
+                  color: scheme.onSurface.withValues(alpha: 0.5),
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    teams.isEmpty
+                        ? 'No teams yet'
+                        : '${teams.length} teams · '
+                              '${teams.map((t) => t.team?.name ?? '#${t.teamId}').take(3).join(', ')}'
+                              '${teams.length > 3 ? ' +${teams.length - 3} more' : ''}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurface.withValues(alpha: 0.62),
+                    ),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            teamsAsync.when(
-              loading: () => const LinearProgressIndicator(),
-              error: (e, _) => Text(friendlyErrorMessage(e)),
-              data: (teams) => Text(
-                '${teams.length} teams'
-                '${teams.isEmpty ? '' : ': ${teams.map((t) => t.team?.name ?? '#${t.teamId}').take(4).join(', ')}${teams.length > 4 ? '…' : ''}'}',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (ref.watch(viewerProvider).isManager)
-                  OutlinedButton(
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              if (ref.watch(viewerProvider).isManager)
+                Expanded(
+                  child: OutlinedButton(
                     onPressed: () => _editRoster(context, ref),
                     child: const Text('Edit roster'),
                   ),
-                if (division.currentTournamentId != null)
-                  FilledButton.tonal(
+                ),
+              if (ref.watch(viewerProvider).isManager &&
+                  division.currentTournamentId != null)
+                const SizedBox(width: 10),
+              if (division.currentTournamentId != null)
+                Expanded(
+                  child: FilledButton(
                     onPressed: () => context.push(
                       '/tournament/${division.currentTournamentId}',
                     ),
                     child: const Text('Open season'),
                   ),
-              ],
-            ),
-          ],
-        ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
   Future<void> _editRoster(BuildContext context, WidgetRef ref) async {
-    final current =
-        await ref.read(repositoryProvider).getDivisionTeams(division.id);
+    final current = await ref
+        .read(repositoryProvider)
+        .getDivisionTeams(division.id);
     final selected = current.map((t) => t.teamId).toSet();
-    final occupied = await ref.read(repositoryProvider).teamsInOtherDivisions(
+    final occupied = await ref
+        .read(repositoryProvider)
+        .teamsInOtherDivisions(
           leagueId: league.id,
           excludeDivisionId: division.id,
         );
@@ -729,11 +972,10 @@ class _DivisionRosterSheetState extends ConsumerState<_DivisionRosterSheet> {
               Text(
                 'Teams already assigned to another division cannot be selected.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.65),
-                    ),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.65),
+                ),
               ),
               const SizedBox(height: 8),
               Expanded(
@@ -776,7 +1018,9 @@ class _DivisionRosterSheetState extends ConsumerState<_DivisionRosterSheet> {
               FilledButton(
                 onPressed: () async {
                   final nav = Navigator.of(context);
-                  final err = await ref.read(repositoryProvider).setDivisionTeams(
+                  final err = await ref
+                      .read(repositoryProvider)
+                      .setDivisionTeams(
                         divisionId: widget.division.id,
                         teamIds: _selected.toList(),
                       );
@@ -820,7 +1064,7 @@ class LeagueArchiveScreen extends ConsumerWidget {
         ),
       ),
       body: archiveAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(itemCount: 5),
         error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
         data: (seasons) {
           if (seasons.isEmpty) {
@@ -834,16 +1078,55 @@ class LeagueArchiveScreen extends ConsumerWidget {
           return ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: seasons.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final t = seasons[index];
-              return Card(
-                child: ListTile(
-                  leading: const Icon(Icons.emoji_events_outlined),
-                  title: Text(t.name),
-                  subtitle: Text(t.format.label),
-                  trailing: const Icon(Icons.chevron_right),
+              return EntranceFade(
+                index: index,
+                child: TourneezCard(
+                  accent: TourneezTokens.of(context).gold,
                   onTap: () => context.push('/tournament/${t.id}'),
+                  padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.emoji_events_outlined,
+                        color: TourneezTokens.of(context).gold,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              t.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              t.format.label,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withValues(alpha: 0.6),
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right,
+                        size: 20,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.35),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },

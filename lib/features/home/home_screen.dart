@@ -19,7 +19,6 @@ class HomeScreen extends ConsumerWidget {
     final manager = ref.watch(viewerProvider).isManager;
     if (!manager) return const ParentHomeScreen();
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
 
     return Scaffold(
       body: CustomScrollView(
@@ -29,34 +28,13 @@ class HomeScreen extends ConsumerWidget {
             backgroundColor: theme.scaffoldBackgroundColor,
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
-            title: Text(
-              'Tourneez',
-              style: TourneezText.brand.copyWith(color: scheme.onSurface),
+            titleSpacing: 20,
+            shape: Border(
+              bottom: BorderSide(color: TourneezTokens.of(context).hairline),
             ),
+            title: const BrandWordmark(),
             actions: [
-              ActionChip(
-                avatar: Icon(
-                  manager
-                      ? Icons.admin_panel_settings_outlined
-                      : Icons.family_restroom_outlined,
-                  size: 18,
-                ),
-                label: Text(manager ? 'Manager' : 'Family'),
-                onPressed: () {
-                  showModalBottomSheet<void>(
-                    context: context,
-                    showDragHandle: true,
-                    builder: (ctx) => const SafeArea(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        child: ViewerSwitcherCard(),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(width: 4),
-              if (manager)
+              _RoleButton(manager: manager),
               IconButton(
                 tooltip: 'Teams',
                 onPressed: () => context.push('/teams'),
@@ -72,18 +50,13 @@ class HomeScreen extends ConsumerWidget {
                 onPressed: () => context.push('/settings'),
                 icon: const Icon(Icons.settings_outlined),
               ),
+              const SizedBox(width: 6),
             ],
           ),
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-              child: Text(
-                'Leagues, brackets, and seasons — all in one pocket.',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: scheme.onSurface.withValues(alpha: 0.62),
-                  height: 1.35,
-                ),
-              ),
+            child: _Hero(
+              tournaments: tournamentsAsync.value ?? const [],
+              leagues: leaguesAsync.value ?? const [],
             ),
           ),
           leaguesAsync.when(
@@ -97,38 +70,19 @@ class HomeScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                 sliver: SliverList.list(
                   children: [
-                    const SectionHeader(title: 'Leagues'),
-                    ...leagues.map(
-                      (l) => Card(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor:
-                                scheme.primary.withValues(alpha: 0.12),
-                            child: Icon(
-                              Icons.layers_outlined,
-                              color: scheme.primary,
-                            ),
-                          ),
-                          title: Text(
-                            l.name,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          subtitle: Text('Season ${l.seasonNumber}'),
-                          trailing: LeagueStatusChip(status: l.status),
-                          onTap: () => context.push('/league/${l.id}'),
-                        ),
+                    SectionHeader(title: 'Leagues', count: leagues.length),
+                    for (var i = 0; i < leagues.length; i++)
+                      EntranceFade(
+                        index: i,
+                        child: _LeagueTile(league: leagues[i]),
                       ),
-                    ),
                   ],
                 ),
               );
             },
           ),
           tournamentsAsync.when(
-            loading: () => const SliverFillRemaining(
-              child: Center(child: CircularProgressIndicator()),
-            ),
+            loading: () => const SliverToBoxAdapter(child: SkeletonList()),
             error: (e, _) => SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyState(
@@ -157,28 +111,34 @@ class HomeScreen extends ConsumerWidget {
                   .toList();
               final drafts = manager
                   ? tournaments
-                      .where((t) => t.status == TournamentStatus.draft)
-                      .toList()
+                        .where((t) => t.status == TournamentStatus.draft)
+                        .toList()
                   : const <Tournament>[];
               final done = tournaments
                   .where((t) => t.status == TournamentStatus.completed)
                   .toList();
+
+              var row = 0;
+              Widget tile(Tournament t) => EntranceFade(
+                index: row++,
+                child: _TournamentTile(tournament: t),
+              );
 
               return SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
                 sliver: SliverList.list(
                   children: [
                     if (active.isNotEmpty) ...[
-                      const SectionHeader(title: 'Active'),
-                      ...active.map((t) => _TournamentTile(tournament: t)),
+                      SectionHeader(title: 'Active', count: active.length),
+                      ...active.map(tile),
                     ],
                     if (drafts.isNotEmpty) ...[
-                      const SectionHeader(title: 'Drafts'),
-                      ...drafts.map((t) => _TournamentTile(tournament: t)),
+                      SectionHeader(title: 'Drafts', count: drafts.length),
+                      ...drafts.map(tile),
                     ],
                     if (done.isNotEmpty) ...[
-                      const SectionHeader(title: 'Completed'),
-                      ...done.map((t) => _TournamentTile(tournament: t)),
+                      SectionHeader(title: 'Completed', count: done.length),
+                      ...done.map(tile),
                     ],
                   ],
                 ),
@@ -197,11 +157,169 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// Tagline plus a live read on what is running right now.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.tournaments, required this.leagues});
+
+  final List<Tournament> tournaments;
+  final List<League> leagues;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final activeCount = tournaments
+        .where((t) => t.status == TournamentStatus.active)
+        .length;
+    final liveLeagues = leagues
+        .where((l) => l.status == LeagueStatus.active)
+        .length;
+
+    return PitchBackdrop(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Leagues, brackets, and seasons —\nall in one pocket.',
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: scheme.onSurface.withValues(alpha: 0.64),
+                height: 1.4,
+              ),
+            ),
+            if (activeCount > 0 || liveLeagues > 0) ...[
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (liveLeagues > 0)
+                    _Stat(
+                      count: liveLeagues,
+                      label: liveLeagues == 1
+                          ? 'season running'
+                          : 'seasons running',
+                      color: scheme.secondary,
+                    ),
+                  if (activeCount > 0)
+                    _Stat(
+                      count: activeCount,
+                      label: activeCount == 1
+                          ? 'tournament live'
+                          : 'tournaments live',
+                      color: scheme.primary,
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.count, required this.label, required this.color});
+
+  final int count;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(TourneezTokens.radiusPill),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            alignment: Alignment.center,
+            child: Text(
+              '$count',
+              style: TourneezText.stat.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: TourneezText.eyebrow.copyWith(fontSize: 10, color: color),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Current viewing role. Icon-only so the app bar still fits a wordmark plus
+/// the three destinations on a narrow phone.
+class _RoleButton extends StatelessWidget {
+  const _RoleButton({required this.manager});
+
+  final bool manager;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IconButton(
+      tooltip: manager ? 'Viewing as manager' : 'Viewing as coach / parent',
+      onPressed: () {
+        showModalBottomSheet<void>(
+          context: context,
+          showDragHandle: true,
+          builder: (ctx) => const SafeArea(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: ViewerSwitcherCard(),
+            ),
+          ),
+        );
+      },
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Icon(
+            manager
+                ? Icons.admin_panel_settings_outlined
+                : Icons.family_restroom_outlined,
+          ),
+          Positioned(
+            right: -1,
+            bottom: -1,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: manager ? scheme.primary : scheme.secondary,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CreateSpeedDial extends StatefulWidget {
-  const _CreateSpeedDial({
-    required this.onLeague,
-    required this.onTournament,
-  });
+  const _CreateSpeedDial({required this.onLeague, required this.onTournament});
 
   final VoidCallback onLeague;
   final VoidCallback onTournament;
@@ -220,7 +338,7 @@ class _CreateSpeedDialState extends State<_CreateSpeedDial>
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 220),
+      duration: TourneezTokens.durationBase,
     );
   }
 
@@ -244,71 +362,150 @@ class _CreateSpeedDialState extends State<_CreateSpeedDial>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // Each action scales up from the FAB rather than simply appearing.
+    Widget action(double start, Widget child) {
+      final curve = CurvedAnimation(
+        parent: _ctrl,
+        curve: Interval(start, 1, curve: TourneezTokens.curveEmphasized),
+      );
+      return ScaleTransition(
+        scale: curve,
+        alignment: Alignment.bottomRight,
+        child: FadeTransition(opacity: curve, child: child),
+      );
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         SizeTransition(
-          sizeFactor: CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic),
+          sizeFactor: CurvedAnimation(
+            parent: _ctrl,
+            curve: TourneezTokens.curveEmphasized,
+          ),
           axis: Axis.vertical,
-          child: FadeTransition(
-            opacity: _ctrl,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      FloatingActionButton.extended(
-                        heroTag: 'league',
-                        onPressed: () {
-                          _toggle();
-                          widget.onLeague();
-                        },
-                        backgroundColor: scheme.secondary,
-                        icon: const Icon(Icons.layers_outlined),
-                        label: const Text('New league'),
-                      ),
-                    ],
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                action(
+                  0.15,
+                  FloatingActionButton.extended(
+                    heroTag: 'league',
+                    onPressed: () {
+                      _toggle();
+                      widget.onLeague();
+                    },
+                    backgroundColor: scheme.secondary,
+                    icon: const Icon(Icons.layers_outlined),
+                    label: const Text('New league'),
                   ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      FloatingActionButton.extended(
-                        heroTag: 'tournament',
-                        onPressed: () {
-                          _toggle();
-                          widget.onTournament();
-                        },
-                        icon: const Icon(Icons.account_tree_outlined),
-                        label: const Text('New tournament'),
-                      ),
-                    ],
+                ),
+                const SizedBox(height: 10),
+                action(
+                  0,
+                  FloatingActionButton.extended(
+                    heroTag: 'tournament',
+                    onPressed: () {
+                      _toggle();
+                      widget.onTournament();
+                    },
+                    icon: const Icon(Icons.account_tree_outlined),
+                    label: const Text('New tournament'),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            FloatingActionButton(
-              heroTag: 'create',
-              onPressed: _toggle,
-              child: AnimatedRotation(
-                turns: _open ? 0.125 : 0,
-                duration: const Duration(milliseconds: 220),
-                child: Icon(_open ? Icons.close : Icons.add),
-              ),
-            ),
-          ],
+        FloatingActionButton(
+          heroTag: 'create',
+          onPressed: _toggle,
+          child: AnimatedRotation(
+            turns: _open ? 0.125 : 0,
+            duration: TourneezTokens.durationBase,
+            curve: TourneezTokens.curveEmphasized,
+            child: Icon(_open ? Icons.close : Icons.add),
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _LeagueTile extends StatelessWidget {
+  const _LeagueTile({required this.league});
+
+  final League league;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return TourneezCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      accent: scheme.secondary.withValues(alpha: 0.75),
+      onTap: () => context.push('/league/${league.id}'),
+      child: Row(
+        children: [
+          _TileIcon(icon: Icons.layers_outlined, color: scheme.secondary),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  league.name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 7),
+                Row(
+                  children: [
+                    Eyebrow('Season ${league.seasonNumber}'),
+                    const SizedBox(width: 10),
+                    LeagueStatusChip(status: league.status),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rounded square behind a tile's glyph — reads cleaner than a circle avatar
+/// next to square team logos.
+class _TileIcon extends StatelessWidget {
+  const _TileIcon({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: 0.18),
+            color.withValues(alpha: 0.08),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(TourneezTokens.radiusMd),
+        border: Border.all(color: color.withValues(alpha: 0.18)),
+      ),
+      child: Icon(icon, color: color, size: 21),
     );
   }
 }
@@ -325,49 +522,77 @@ class _TournamentTile extends ConsumerWidget {
       TournamentCategory.league => Icons.table_rows_outlined,
       TournamentCategory.hybrid => Icons.hub_outlined,
     };
+    final dimmed = tournament.status == TournamentStatus.completed;
 
-    return Card(
+    return TourneezCard(
       margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: scheme.primary.withValues(alpha: 0.12),
-          child: Icon(icon, color: scheme.primary, size: 22),
-        ),
-        title: Text(
-          tournament.name,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(tournament.format.label),
-        trailing: StatusChip(status: tournament.status),
-        onTap: () => context.push('/tournament/${tournament.id}'),
-        onLongPress: ref.watch(viewerProvider).isManager
-            ? () async {
-          final confirm = await showDialog<bool>(
-            context: context,
-            builder: (ctx) => keyboardAware(
-              context: ctx,
-              child: AlertDialog(
-                title: const Text('Delete tournament?'),
-                content: Text('Delete "${tournament.name}" permanently?'),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('Cancel'),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      accent: tournament.status == TournamentStatus.active
+          ? scheme.primary
+          : null,
+      onTap: () => context.push('/tournament/${tournament.id}'),
+      onLongPress: ref.watch(viewerProvider).isManager
+          ? () => _confirmDelete(context, ref)
+          : null,
+      child: Opacity(
+        opacity: dimmed ? 0.78 : 1,
+        child: Row(
+          children: [
+            _TileIcon(icon: icon, color: scheme.primary),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tournament.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('Delete'),
+                  const SizedBox(height: 7),
+                  Row(
+                    children: [
+                      Flexible(child: Eyebrow(tournament.format.label)),
+                      const SizedBox(width: 10),
+                      StatusChip(status: tournament.status),
+                    ],
                   ),
                 ],
               ),
             ),
-          );
-          if (confirm == true) {
-            await ref.read(repositoryProvider).deleteTournament(tournament.id);
-          }
-        }
-            : null,
+          ],
+        ),
       ),
     );
+  }
+
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => keyboardAware(
+        context: ctx,
+        child: AlertDialog(
+          title: const Text('Delete tournament?'),
+          content: Text('Delete "${tournament.name}" permanently?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(ctx).colorScheme.error,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Delete'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirm == true) {
+      await ref.read(repositoryProvider).deleteTournament(tournament.id);
+    }
   }
 }

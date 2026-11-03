@@ -6,6 +6,7 @@ import 'package:tourneez/domain/models.dart';
 import 'package:tourneez/domain/venue_maps.dart';
 import 'package:tourneez/providers/providers.dart';
 import 'package:tourneez/providers/viewer_provider.dart';
+import 'package:tourneez/ui/theme.dart';
 import 'package:tourneez/ui/venue_editor.dart';
 import 'package:tourneez/ui/widgets.dart';
 
@@ -39,7 +40,7 @@ class VenuesScreen extends ConsumerWidget {
             )
           : null,
       body: venuesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(itemCount: 5),
         error: (e, _) => EmptyState(
           icon: Icons.error_outline,
           title: 'Could not load venues',
@@ -75,10 +76,7 @@ class VenuesScreen extends ConsumerWidget {
             itemBuilder: (context, index) {
               final site = top[index];
               final fields = byParent[site.id] ?? const <Venue>[];
-              return _VenueCard(
-                site: site,
-                fields: fields,
-              );
+              return _VenueCard(site: site, fields: fields);
             },
           );
         },
@@ -99,16 +97,26 @@ class _VenueCard extends ConsumerWidget {
     final manager = ref.watch(viewerProvider).isManager;
     final isComplex = fields.isNotEmpty || site.layoutImagePath != null;
 
-    return Card(
+    return TourneezCard(
       margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.hardEdge,
+      padding: EdgeInsets.zero,
+      accent: isComplex ? scheme.secondary : scheme.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
-            leading: Icon(
-              isComplex ? Icons.stadium_outlined : Icons.place_outlined,
-              color: scheme.primary,
+            leading: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(TourneezTokens.radiusSm),
+              ),
+              child: Icon(
+                isComplex ? Icons.stadium_outlined : Icons.place_outlined,
+                size: 20,
+                color: scheme.primary,
+              ),
             ),
             title: Text(
               site.name,
@@ -120,6 +128,8 @@ class _VenueCard extends ConsumerWidget {
                   site.address!,
                 if (fields.isNotEmpty) '${fields.length} fields',
               ].join(' · '),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
             trailing: PopupMenuButton<String>(
               onSelected: (value) async {
@@ -177,10 +187,7 @@ class _VenueCard extends ConsumerWidget {
                     value: 'add_field',
                     child: Text('Add field'),
                   ),
-                const PopupMenuItem(
-                  value: 'maps',
-                  child: Text('Open in Maps'),
-                ),
+                const PopupMenuItem(value: 'maps', child: Text('Open in Maps')),
                 if (manager)
                   const PopupMenuItem(value: 'delete', child: Text('Delete')),
               ],
@@ -192,10 +199,21 @@ class _VenueCard extends ConsumerWidget {
               onTap: () => _showDetail(context, ref, site, fields),
               child: _LayoutBanner(path: site.layoutImagePath!),
             ),
-          for (final field in fields)
+          for (final field in fields) ...[
+            Padding(
+              padding: const EdgeInsets.only(left: 20),
+              child: Divider(
+                height: 1,
+                color: TourneezTokens.of(context).hairline,
+              ),
+            ),
             ListTile(
               contentPadding: const EdgeInsets.only(left: 28, right: 8),
-              leading: const Icon(Icons.crop_square_outlined, size: 20),
+              leading: Icon(
+                Icons.crop_square_outlined,
+                size: 20,
+                color: scheme.onSurface.withValues(alpha: 0.5),
+              ),
               title: Text(field.name),
               subtitle: field.notes == null ? null : Text(field.notes!),
               trailing: manager
@@ -207,29 +225,32 @@ class _VenueCard extends ConsumerWidget {
                   : null,
               onLongPress: manager
                   ? () async {
-                final ok = await showDialog<bool>(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    title: const Text('Delete field?'),
-                    content: Text('Remove "${field.name}"?'),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(ctx, false),
-                        child: const Text('Cancel'),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(ctx, true),
-                        child: const Text('Delete'),
-                      ),
-                    ],
-                  ),
-                );
-                if (ok == true) {
-                  await ref.read(repositoryProvider).deleteVenue(field.id);
-                }
-              }
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: const Text('Delete field?'),
+                          content: Text('Remove "${field.name}"?'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: const Text('Delete'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (ok == true) {
+                        await ref
+                            .read(repositoryProvider)
+                            .deleteVenue(field.id);
+                      }
+                    }
                   : null,
             ),
+          ],
         ],
       ),
     );

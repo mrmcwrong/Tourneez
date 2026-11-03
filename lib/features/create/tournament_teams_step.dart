@@ -30,7 +30,7 @@ class TournamentTeamsStep extends ConsumerWidget {
     final selectedSet = selected.toSet();
 
     return teamsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(itemCount: 6),
       error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
       data: (teams) {
         final lists = listsAsync.value ?? const <TeamList>[];
@@ -52,11 +52,10 @@ class TournamentTeamsStep extends ConsumerWidget {
                     '${selected.length} selected · need at least $minTeams. '
                     'Seeding can be edited after creation in tournament settings.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.65),
-                        ),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.65),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -81,8 +80,10 @@ class TournamentTeamsStep extends ConsumerWidget {
                       Expanded(
                         child: FilledButton.tonalIcon(
                           onPressed: () async {
-                            final team =
-                                await showTeamEditorSheet(context, ref);
+                            final team = await showTeamEditorSheet(
+                              context,
+                              ref,
+                            );
                             if (team != null) onToggle(team.id);
                           },
                           icon: const Icon(Icons.add),

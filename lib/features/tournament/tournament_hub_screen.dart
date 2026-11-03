@@ -90,8 +90,10 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
     // League fixtures are single games. Series length applies to brackets only.
     var series = match.series;
     if (match.isBracketMatch && (series == null || series.length <= 1)) {
-      final tournament =
-          ref.read(tournamentProvider(match.tournamentId)).asData?.value;
+      final tournament = ref
+          .read(tournamentProvider(match.tournamentId))
+          .asData
+          ?.value;
       if (tournament != null) {
         final len = tournament.config.seriesLengthForMatch(
           stage: match.stage,
@@ -112,16 +114,14 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
       return;
     }
 
-    final shownHome = match.homeScore ??
+    final shownHome =
+        match.homeScore ??
         (!match.isBracketMatch ? match.series?.seriesHomeScore : null);
-    final shownAway = match.awayScore ??
+    final shownAway =
+        match.awayScore ??
         (!match.isBracketMatch ? match.series?.seriesAwayScore : null);
-    final homeCtrl = TextEditingController(
-      text: shownHome?.toString() ?? '0',
-    );
-    final awayCtrl = TextEditingController(
-      text: shownAway?.toString() ?? '0',
-    );
+    final homeCtrl = TextEditingController(text: shownHome?.toString() ?? '0');
+    final awayCtrl = TextEditingController(text: shownAway?.toString() ?? '0');
     final locationCtrl = TextEditingController(text: match.location ?? '');
     final durationCtrl = TextEditingController(
       text: '${match.durationMinutes ?? defaultMatchDurationMinutes}',
@@ -153,239 +153,247 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
     final Object? result;
     try {
       result = await showDialog<Object>(
-      context: context,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setLocal) {
-            final odds = computeMatchOdds(
-              homePower: currentHome?.powerRating ?? 50,
-              awayPower: currentAway?.powerRating ?? 50,
-              allowDraw: !match.isBracketMatch,
-            );
-            return keyboardAware(
-              context: ctx,
-              child: AlertDialog(
-              title: Text(match.isCompleted ? 'Edit match' : 'Enter score'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      odds.summary,
-                      style: Theme.of(ctx).textTheme.labelMedium?.copyWith(
-                        color: Theme.of(
-                          ctx,
-                        ).colorScheme.onSurface.withValues(alpha: 0.7),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'PWR ${currentHome?.powerRating ?? 50} vs ${currentAway?.powerRating ?? 50}',
-                      style: Theme.of(ctx).textTheme.labelSmall,
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
+        context: context,
+        builder: (ctx) {
+          return StatefulBuilder(
+            builder: (ctx, setLocal) {
+              final odds = computeMatchOdds(
+                homePower: currentHome?.powerRating ?? 50,
+                awayPower: currentAway?.powerRating ?? 50,
+                allowDraw: !match.isBracketMatch,
+              );
+              return keyboardAware(
+                context: ctx,
+                child: AlertDialog(
+                  title: Text(match.isCompleted ? 'Edit match' : 'Enter score'),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(
-                          child: TextField(
-                            controller: homeCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              labelText:
-                                  '${currentHome?.displayName ?? 'Home'} (H)',
-                            ),
-                            autofocus: true,
+                        Text(
+                          odds.summary,
+                          style: Theme.of(ctx).textTheme.labelMedium?.copyWith(
+                            color: Theme.of(
+                              ctx,
+                            ).colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8),
-                          child: Text('–'),
+                        const SizedBox(height: 4),
+                        Text(
+                          'PWR ${currentHome?.powerRating ?? 50} vs ${currentAway?.powerRating ?? 50}',
+                          style: Theme.of(ctx).textTheme.labelSmall,
                         ),
-                        Expanded(
-                          child: TextField(
-                            controller: awayCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: InputDecoration(
-                              labelText:
-                                  '${currentAway?.displayName ?? 'Away'} (A)',
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: homeCtrl,
+                                keyboardType: TextInputType.number,
+                                decoration: InputDecoration(
+                                  labelText:
+                                      '${currentHome?.displayName ?? 'Home'} (H)',
+                                ),
+                                autofocus: true,
+                              ),
                             ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 8),
+                              child: Text('–'),
+                            ),
+                            Expanded(
+                              child: TextField(
+                                controller: awayCtrl,
+                                keyboardType: TextInputType.number,
+                                decoration: InputDecoration(
+                                  labelText:
+                                      '${currentAway?.displayName ?? 'Away'} (A)',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () {
+                              final tmpScore = homeCtrl.text;
+                              homeCtrl.text = awayCtrl.text;
+                              awayCtrl.text = tmpScore;
+                              setLocal(() {
+                                swapped = !swapped;
+                                final tmp = currentHome;
+                                currentHome = currentAway;
+                                currentAway = tmp;
+                              });
+                            },
+                            icon: const Icon(Icons.swap_horiz, size: 18),
+                            label: const Text('Swap home / away'),
+                          ),
+                        ),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.place_outlined),
+                          title: const Text('Venue'),
+                          subtitle: Text(
+                            venueLabel ??
+                                (selectedVenueId == null
+                                    ? 'Not assigned'
+                                    : 'Venue #$selectedVenueId'),
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () async {
+                            final picked = await showVenuePickerSheet(
+                              ctx,
+                              ref,
+                              selectedId: selectedVenueId,
+                            );
+                            if (!ctx.mounted) return;
+                            if (picked == false) {
+                              setLocal(() {
+                                selectedVenueId = null;
+                                venueLabel = null;
+                              });
+                              return;
+                            }
+                            if (picked is! Venue) return;
+                            final venues = await ref.read(
+                              venuesProvider.future,
+                            );
+                            Venue? parent;
+                            if (picked.parentVenueId != null) {
+                              parent = venues
+                                  .where((v) => v.id == picked.parentVenueId)
+                                  .firstOrNull;
+                            }
+                            if (!ctx.mounted) return;
+                            setLocal(() {
+                              selectedVenueId = picked.id;
+                              venueLabel = venueDisplayLabel(
+                                picked,
+                                parent: parent,
+                              );
+                              locationCtrl.text = venueLocationText(
+                                picked,
+                                parent: parent,
+                              );
+                            });
+                          },
+                        ),
+                        TextField(
+                          controller: locationCtrl,
+                          decoration: InputDecoration(
+                            labelText: 'Location text',
+                            hintText: currentHome?.homeLocation ?? 'Venue',
+                          ),
+                          textCapitalization: TextCapitalization.words,
+                        ),
+                        const SizedBox(height: 8),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Kickoff'),
+                          subtitle: Text(
+                            scheduledAt == null
+                                ? 'Not scheduled'
+                                : formatMatchKickoff(scheduledAt!),
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (scheduledAt != null)
+                                IconButton(
+                                  tooltip: 'Clear kickoff',
+                                  onPressed: () =>
+                                      setLocal(() => scheduledAt = null),
+                                  icon: const Icon(Icons.clear),
+                                ),
+                              IconButton(
+                                tooltip: 'Pick date & time',
+                                onPressed: () async {
+                                  final now = DateTime.now();
+                                  final initial = scheduledAt ?? now;
+                                  final date = await showDatePicker(
+                                    context: ctx,
+                                    initialDate: initial,
+                                    firstDate: DateTime(2020),
+                                    lastDate: DateTime(2100),
+                                  );
+                                  if (date == null || !ctx.mounted) return;
+                                  final time = await showTimePicker(
+                                    context: ctx,
+                                    initialTime: TimeOfDay.fromDateTime(
+                                      initial,
+                                    ),
+                                  );
+                                  if (time == null) return;
+                                  setLocal(() {
+                                    scheduledAt = DateTime(
+                                      date.year,
+                                      date.month,
+                                      date.day,
+                                      time.hour,
+                                      time.minute,
+                                    );
+                                  });
+                                },
+                                icon: const Icon(Icons.event_outlined),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextField(
+                          controller: durationCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Duration (minutes)',
+                            hintText: '90',
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton.icon(
-                        onPressed: () {
-                          final tmpScore = homeCtrl.text;
-                          homeCtrl.text = awayCtrl.text;
-                          awayCtrl.text = tmpScore;
-                          setLocal(() {
-                            swapped = !swapped;
-                            final tmp = currentHome;
-                            currentHome = currentAway;
-                            currentAway = tmp;
-                          });
-                        },
-                        icon: const Icon(Icons.swap_horiz, size: 18),
-                        label: const Text('Swap home / away'),
-                      ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('Cancel'),
                     ),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.place_outlined),
-                      title: const Text('Venue'),
-                      subtitle: Text(
-                        venueLabel ??
-                            (selectedVenueId == null
-                                ? 'Not assigned'
-                                : 'Venue #$selectedVenueId'),
+                    if (match.isCompleted)
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, 'clear'),
+                        child: const Text('Clear result'),
                       ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () async {
-                        final picked = await showVenuePickerSheet(
-                          ctx,
-                          ref,
-                          selectedId: selectedVenueId,
-                        );
-                        if (!ctx.mounted) return;
-                        if (picked == false) {
-                          setLocal(() {
-                            selectedVenueId = null;
-                            venueLabel = null;
-                          });
-                          return;
-                        }
-                        if (picked is! Venue) return;
-                        final venues = await ref.read(venuesProvider.future);
-                        Venue? parent;
-                        if (picked.parentVenueId != null) {
-                          parent = venues
-                              .where((v) => v.id == picked.parentVenueId)
-                              .firstOrNull;
-                        }
-                        if (!ctx.mounted) return;
-                        setLocal(() {
-                          selectedVenueId = picked.id;
-                          venueLabel =
-                              venueDisplayLabel(picked, parent: parent);
-                          locationCtrl.text =
-                              venueLocationText(picked, parent: parent);
-                        });
+                    TextButton.icon(
+                      onPressed: () => Navigator.pop(ctx, 'simulate'),
+                      icon: const Icon(Icons.casino_outlined, size: 18),
+                      label: const Text('Simulate'),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        final h = int.tryParse(homeCtrl.text.trim());
+                        final a = int.tryParse(awayCtrl.text.trim());
+                        if (h == null || a == null) return;
+                        final duration =
+                            int.tryParse(durationCtrl.text.trim()) ??
+                            defaultMatchDurationMinutes;
+                        Navigator.pop(ctx, (
+                          scores: (h, a),
+                          swap: swapped,
+                          location: locationCtrl.text,
+                          scheduledAt: scheduledAt,
+                          durationMinutes: duration.clamp(1, 24 * 60),
+                          venueId: selectedVenueId,
+                        ));
                       },
-                    ),
-                    TextField(
-                      controller: locationCtrl,
-                      decoration: InputDecoration(
-                        labelText: 'Location text',
-                        hintText: currentHome?.homeLocation ?? 'Venue',
-                      ),
-                      textCapitalization: TextCapitalization.words,
-                    ),
-                    const SizedBox(height: 8),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Kickoff'),
-                      subtitle: Text(
-                        scheduledAt == null
-                            ? 'Not scheduled'
-                            : formatMatchKickoff(scheduledAt!),
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (scheduledAt != null)
-                            IconButton(
-                              tooltip: 'Clear kickoff',
-                              onPressed: () =>
-                                  setLocal(() => scheduledAt = null),
-                              icon: const Icon(Icons.clear),
-                            ),
-                          IconButton(
-                            tooltip: 'Pick date & time',
-                            onPressed: () async {
-                              final now = DateTime.now();
-                              final initial = scheduledAt ?? now;
-                              final date = await showDatePicker(
-                                context: ctx,
-                                initialDate: initial,
-                                firstDate: DateTime(2020),
-                                lastDate: DateTime(2100),
-                              );
-                              if (date == null || !ctx.mounted) return;
-                              final time = await showTimePicker(
-                                context: ctx,
-                                initialTime: TimeOfDay.fromDateTime(initial),
-                              );
-                              if (time == null) return;
-                              setLocal(() {
-                                scheduledAt = DateTime(
-                                  date.year,
-                                  date.month,
-                                  date.day,
-                                  time.hour,
-                                  time.minute,
-                                );
-                              });
-                            },
-                            icon: const Icon(Icons.event_outlined),
-                          ),
-                        ],
-                      ),
-                    ),
-                    TextField(
-                      controller: durationCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Duration (minutes)',
-                        hintText: '90',
-                      ),
+                      child: const Text('Save'),
                     ),
                   ],
                 ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
-                ),
-                if (match.isCompleted)
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, 'clear'),
-                    child: const Text('Clear result'),
-                  ),
-                TextButton.icon(
-                  onPressed: () => Navigator.pop(ctx, 'simulate'),
-                  icon: const Icon(Icons.casino_outlined, size: 18),
-                  label: const Text('Simulate'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    final h = int.tryParse(homeCtrl.text.trim());
-                    final a = int.tryParse(awayCtrl.text.trim());
-                    if (h == null || a == null) return;
-                    final duration =
-                        int.tryParse(durationCtrl.text.trim()) ??
-                            defaultMatchDurationMinutes;
-                    Navigator.pop(ctx, (
-                      scores: (h, a),
-                      swap: swapped,
-                      location: locationCtrl.text,
-                      scheduledAt: scheduledAt,
-                      durationMinutes: duration.clamp(1, 24 * 60),
-                      venueId: selectedVenueId,
-                    ));
-                  },
-                  child: const Text('Save'),
-                ),
-              ],
-            ),
-            );
-          },
-        );
-      },
-    );
+              );
+            },
+          );
+        },
+      );
     } catch (e, st) {
       debugPrint('Could not open match ${match.id}: $e\n$st');
       if (mounted) showAppSnackBar('Could not open this game.');
@@ -565,170 +573,180 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
             return keyboardAware(
               context: ctx,
               child: AlertDialog(
-              title: Text(label),
-              content: SizedBox(
-                width: (MediaQuery.sizeOf(ctx).width - 48).clamp(240.0, 360.0),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        '$homeName vs $awayName',
-                        style: Theme.of(ctx).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        series.length == 2
-                            ? 'Enter both legs. Aggregate score decides the series.'
-                            : 'All $maxLegs games are listed. Once a side has '
-                                'enough wins, remaining games are locked.',
-                        style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurface.withValues(alpha: 0.65),
-                            ),
-                      ),
-                      const SizedBox(height: 12),
-                      for (var i = 0; i < maxLegs; i++) ...[
-                        Builder(
-                          builder: (_) {
-                            final locked =
-                                lockedFrom != null && i >= lockedFrom;
-                            final muted = locked
-                                ? scheme.onSurface.withValues(alpha: 0.38)
-                                : null;
-                            return Opacity(
-                              opacity: locked ? 0.45 : 1,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    locked
-                                        ? 'Game ${i + 1} (not needed)'
-                                        : 'Game ${i + 1}',
-                                    style: Theme.of(ctx)
-                                        .textTheme
-                                        .labelLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          color: muted,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: TextField(
-                                          controller: homeCtrls[i],
-                                          enabled: !locked,
-                                          keyboardType: TextInputType.number,
-                                          decoration: InputDecoration(
-                                            labelText: homeName,
-                                          ),
-                                          onChanged: (_) => setLocal(() {
-                                            final lock = firstUnnecessaryGame();
-                                            if (lock == null) return;
-                                            for (var j = lock;
-                                                j < maxLegs;
-                                                j++) {
-                                              if (homeCtrls[j]
-                                                      .text
-                                                      .isNotEmpty ||
-                                                  awayCtrls[j]
-                                                      .text
-                                                      .isNotEmpty) {
-                                                homeCtrls[j].clear();
-                                                awayCtrls[j].clear();
-                                              }
-                                            }
-                                          }),
-                                          autofocus: !locked &&
-                                              i ==
-                                                  (series.legs.length < maxLegs
-                                                      ? series.legs.length
-                                                      : maxLegs - 1),
-                                        ),
-                                      ),
-                                      const Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                        ),
-                                        child: Text('–'),
-                                      ),
-                                      Expanded(
-                                        child: TextField(
-                                          controller: awayCtrls[i],
-                                          enabled: !locked,
-                                          keyboardType: TextInputType.number,
-                                          decoration: InputDecoration(
-                                            labelText: awayName,
-                                          ),
-                                          onChanged: (_) => setLocal(() {
-                                            final lock = firstUnnecessaryGame();
-                                            if (lock == null) return;
-                                            for (var j = lock;
-                                                j < maxLegs;
-                                                j++) {
-                                              if (homeCtrls[j]
-                                                      .text
-                                                      .isNotEmpty ||
-                                                  awayCtrls[j]
-                                                      .text
-                                                      .isNotEmpty) {
-                                                homeCtrls[j].clear();
-                                                awayCtrls[j].clear();
-                                              }
-                                            }
-                                          }),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                ],
-                              ),
-                            );
-                          },
+                title: Text(label),
+                content: SizedBox(
+                  width: (MediaQuery.sizeOf(ctx).width - 48).clamp(
+                    240.0,
+                    360.0,
+                  ),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          '$homeName vs $awayName',
+                          style: Theme.of(ctx).textTheme.titleSmall,
                         ),
+                        const SizedBox(height: 4),
+                        Text(
+                          series.length == 2
+                              ? 'Enter both legs. Aggregate score decides the series.'
+                              : 'All $maxLegs games are listed. Once a side has '
+                                    'enough wins, remaining games are locked.',
+                          style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurface.withValues(alpha: 0.65),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        for (var i = 0; i < maxLegs; i++) ...[
+                          Builder(
+                            builder: (_) {
+                              final locked =
+                                  lockedFrom != null && i >= lockedFrom;
+                              final muted = locked
+                                  ? scheme.onSurface.withValues(alpha: 0.38)
+                                  : null;
+                              return Opacity(
+                                opacity: locked ? 0.45 : 1,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      locked
+                                          ? 'Game ${i + 1} (not needed)'
+                                          : 'Game ${i + 1}',
+                                      style: Theme.of(ctx).textTheme.labelLarge
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: muted,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            controller: homeCtrls[i],
+                                            enabled: !locked,
+                                            keyboardType: TextInputType.number,
+                                            decoration: InputDecoration(
+                                              labelText: homeName,
+                                            ),
+                                            onChanged: (_) => setLocal(() {
+                                              final lock =
+                                                  firstUnnecessaryGame();
+                                              if (lock == null) return;
+                                              for (
+                                                var j = lock;
+                                                j < maxLegs;
+                                                j++
+                                              ) {
+                                                if (homeCtrls[j]
+                                                        .text
+                                                        .isNotEmpty ||
+                                                    awayCtrls[j]
+                                                        .text
+                                                        .isNotEmpty) {
+                                                  homeCtrls[j].clear();
+                                                  awayCtrls[j].clear();
+                                                }
+                                              }
+                                            }),
+                                            autofocus:
+                                                !locked &&
+                                                i ==
+                                                    (series.legs.length <
+                                                            maxLegs
+                                                        ? series.legs.length
+                                                        : maxLegs - 1),
+                                          ),
+                                        ),
+                                        const Padding(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                          ),
+                                          child: Text('–'),
+                                        ),
+                                        Expanded(
+                                          child: TextField(
+                                            controller: awayCtrls[i],
+                                            enabled: !locked,
+                                            keyboardType: TextInputType.number,
+                                            decoration: InputDecoration(
+                                              labelText: awayName,
+                                            ),
+                                            onChanged: (_) => setLocal(() {
+                                              final lock =
+                                                  firstUnnecessaryGame();
+                                              if (lock == null) return;
+                                              for (
+                                                var j = lock;
+                                                j < maxLegs;
+                                                j++
+                                              ) {
+                                                if (homeCtrls[j]
+                                                        .text
+                                                        .isNotEmpty ||
+                                                    awayCtrls[j]
+                                                        .text
+                                                        .isNotEmpty) {
+                                                  homeCtrls[j].clear();
+                                                  awayCtrls[j].clear();
+                                                }
+                                              }
+                                            }),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
-                ),
-                if (match.isCompleted)
+                actions: [
                   TextButton(
-                    onPressed: () => Navigator.pop(ctx, 'clear'),
-                    child: const Text('Clear result'),
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text('Cancel'),
                   ),
-                TextButton.icon(
-                  onPressed: () => Navigator.pop(ctx, 'simulate'),
-                  icon: const Icon(Icons.casino_outlined, size: 18),
-                  label: const Text('Simulate'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    final legs = <({int home, int away})>[];
-                    final lockAt = firstUnnecessaryGame();
-                    for (var i = 0; i < maxLegs; i++) {
-                      if (lockAt != null && i >= lockAt) break;
-                      final ht = homeCtrls[i].text.trim();
-                      final at = awayCtrls[i].text.trim();
-                      if (ht.isEmpty && at.isEmpty) break;
-                      final h = int.tryParse(ht);
-                      final a = int.tryParse(at);
-                      if (h == null || a == null) return;
-                      legs.add((home: h, away: a));
-                    }
-                    Navigator.pop(ctx, legs);
-                  },
-                  child: const Text('Save series'),
-                ),
-              ],
-            ),
+                  if (match.isCompleted)
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, 'clear'),
+                      child: const Text('Clear result'),
+                    ),
+                  TextButton.icon(
+                    onPressed: () => Navigator.pop(ctx, 'simulate'),
+                    icon: const Icon(Icons.casino_outlined, size: 18),
+                    label: const Text('Simulate'),
+                  ),
+                  FilledButton(
+                    onPressed: () {
+                      final legs = <({int home, int away})>[];
+                      final lockAt = firstUnnecessaryGame();
+                      for (var i = 0; i < maxLegs; i++) {
+                        if (lockAt != null && i >= lockAt) break;
+                        final ht = homeCtrls[i].text.trim();
+                        final at = awayCtrls[i].text.trim();
+                        if (ht.isEmpty && at.isEmpty) break;
+                        final h = int.tryParse(ht);
+                        final a = int.tryParse(at);
+                        if (h == null || a == null) return;
+                        legs.add((home: h, away: a));
+                      }
+                      Navigator.pop(ctx, legs);
+                    },
+                    child: const Text('Save series'),
+                  ),
+                ],
+              ),
             );
           },
         );
@@ -844,10 +862,10 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
         content: Text(
           tournament.status == TournamentStatus.completed
               ? 'Clear every score in “${tournament.name}”, undo career '
-                  'stats from completion, and restart fixtures from round one. '
-                  'This cannot be undone.'
+                    'stats from completion, and restart fixtures from round one. '
+                    'This cannot be undone.'
               : 'Clear every score in “${tournament.name}” and restart '
-                  'fixtures from round one. This cannot be undone.',
+                    'fixtures from round one. This cannot be undone.',
         ),
         actions: [
           TextButton(
@@ -866,9 +884,9 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
         .read(repositoryProvider)
         .resetTournamentScores(tournament.id);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(err ?? 'All scores reset')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(err ?? 'All scores reset')));
   }
 
   void _goBack([Tournament? tournament]) {
@@ -889,8 +907,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
     final tournamentAsync = ref.watch(tournamentProvider(widget.tournamentId));
 
     return tournamentAsync.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const Scaffold(body: AppLoader()),
       error: (e, _) => Scaffold(
         appBar: AppBar(
           leading: IconButton(
@@ -922,8 +939,9 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
         }
 
         final manager = ref.watch(viewerProvider).isManager;
-        final familyView =
-            ref.watch(familyViewForTournamentProvider(tournament.id));
+        final familyView = ref.watch(
+          familyViewForTournamentProvider(tournament.id),
+        );
         final tabs = _tabsFor(
           tournament,
           manager: manager,
@@ -973,8 +991,10 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
                   child: Center(
                     child: StatusChip(
                       status: tournament.status,
-                      onTap: manager &&
-                              (tournament.status == TournamentStatus.completed ||
+                      onTap:
+                          manager &&
+                              (tournament.status ==
+                                      TournamentStatus.completed ||
                                   tournament.status == TournamentStatus.active)
                           ? () => _offerResetScores(tournament)
                           : null,
@@ -1011,7 +1031,8 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
             : null,
         onToggleSimplified: (v) => setState(() => _simplifiedView = v),
         onEditScore: _editScore,
-        onSimulate: ref.watch(viewerProvider).isManager &&
+        onSimulate:
+            ref.watch(viewerProvider).isManager &&
                 tournament.status == TournamentStatus.active
             ? _simulateMatch
             : null,
@@ -1082,10 +1103,7 @@ class _HubTabHostState extends State<_HubTabHost> {
   Widget build(BuildContext context) {
     final i = _index.clamp(0, widget.tabs.length - 1);
     final tab = widget.tabs[i];
-    return KeyedSubtree(
-      key: ValueKey(tab.label),
-      child: widget.builder(tab),
-    );
+    return KeyedSubtree(key: ValueKey(tab.label), child: widget.builder(tab));
   }
 }
 
@@ -1137,7 +1155,7 @@ class _MatchesTab extends ConsumerWidget {
     }
 
     return matchesAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(itemCount: 6),
       error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
       data: (matches) {
         final teams = {
@@ -1153,9 +1171,11 @@ class _MatchesTab extends ConsumerWidget {
         }
 
         final manager = ref.watch(viewerProvider).isManager;
-        final showPower = manager ||
+        final showPower =
+            manager ||
             ref.watch(familyViewForTournamentProvider(tournament.id)).showPower;
-        final canEdit = manager &&
+        final canEdit =
+            manager &&
             (tournament.status == TournamentStatus.active ||
                 tournament.status == TournamentStatus.completed);
 
@@ -1208,6 +1228,9 @@ class _MatchesTab extends ConsumerWidget {
                     label: const Text('Simple'),
                     selected: simplifiedView,
                     onSelected: onToggleSimplified,
+                    // The avatar already swaps to show state; the extra tick
+                    // just crowds the chip.
+                    showCheckmark: false,
                     visualDensity: VisualDensity.compact,
                   );
                   if (narrow) {
@@ -1216,10 +1239,7 @@ class _MatchesTab extends ConsumerWidget {
                       children: [
                         if (onToggleView != null) segment,
                         const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: simple,
-                        ),
+                        Align(alignment: Alignment.centerRight, child: simple),
                       ],
                     );
                   }
@@ -1302,12 +1322,9 @@ class _MatchesList extends StatelessWidget {
         if (item is int) {
           final round = item;
           final roundMatches = byRound[round]!;
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-            child: Text(
-              _stageLabel(roundMatches.first, round),
-              style: TourneezText.section,
-            ),
+          return _RoundHeader(
+            label: _stageLabel(roundMatches.first, round),
+            first: index == 0,
           );
         }
         final m = item as Match;
@@ -1350,6 +1367,30 @@ class _MatchesList extends StatelessWidget {
   }
 }
 
+/// Round divider in the match list: a tracked label with a rule running to
+/// the edge, so long lists stay navigable while scrolling fast.
+class _RoundHeader extends StatelessWidget {
+  const _RoundHeader({required this.label, required this.first});
+
+  final String label;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = TourneezTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(2, first ? 6 : 22, 2, 12),
+      child: Row(
+        children: [
+          Eyebrow(label),
+          const SizedBox(width: 12),
+          Expanded(child: Divider(color: tokens.hairline, height: 1)),
+        ],
+      ),
+    );
+  }
+}
+
 class _MatchCard extends StatelessWidget {
   const _MatchCard({
     required this.match,
@@ -1377,14 +1418,12 @@ class _MatchCard extends StatelessWidget {
     final scoreText = match.isBye
         ? 'BYE'
         : match.isCompleted
-            ? '${match.homeScore} – ${match.awayScore}'
-            : (series != null &&
-                    series.length > 1 &&
-                    series.legs.isNotEmpty)
-                ? '${series.seriesHomeScore} – ${series.seriesAwayScore}'
-                : (series != null && series.length > 1)
-                    ? (series.length == 2 ? '2 legs' : 'Bo${series.length}')
-                    : 'vs';
+        ? '${match.homeScore} – ${match.awayScore}'
+        : (series != null && series.length > 1 && series.legs.isNotEmpty)
+        ? '${series.seriesHomeScore} – ${series.seriesAwayScore}'
+        : (series != null && series.length > 1)
+        ? (series.length == 2 ? '2 legs' : 'Bo${series.length}')
+        : 'vs';
 
     final odds =
         (home != null && away != null && match.status == MatchStatus.pending)
@@ -1397,120 +1436,144 @@ class _MatchCard extends StatelessWidget {
 
     final scheme = Theme.of(context).colorScheme;
     final tint = home?.colorArgb != null
-        ? teamRowTint(home!.colorArgb, alpha: 0.10)
-        : scheme.surface;
+        ? teamRowTint(home!.colorArgb, alpha: 0.07)
+        : null;
+    final winner = match.isCompleted ? match.winnerTeamId : null;
 
-    return Card(
+    final place = (match.location != null && match.location!.trim().isNotEmpty)
+        ? match.location!.trim()
+        : home?.homeLocation?.trim();
+    final meta = [
+      if (!simplified && match.scheduledAt != null)
+        formatMatchKickoff(match.scheduledAt!),
+      if (place != null && place.isNotEmpty) place,
+    ];
+
+    return TourneezCard(
       margin: const EdgeInsets.only(bottom: 10),
-      color: tint,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: match.isBye ? null : onEdit,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: simplified ? 8 : 12,
-            vertical: simplified ? 16 : 12,
-          ),
-          child: Column(
+      padding: EdgeInsets.symmetric(
+        horizontal: simplified ? 10 : 14,
+        vertical: simplified ? 16 : 14,
+      ),
+      color: tint == null
+          ? null
+          : Color.alphaBlend(tint, Theme.of(context).cardTheme.color!),
+      onTap: match.isBye ? null : onEdit,
+      child: Column(
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _TeamSide(
-                      team: home,
-                      placeholder: match.homeTeamId == null ? 'TBD' : null,
-                      alignEnd: false,
-                      simplified: simplified,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surface.withValues(alpha: 0.88),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: scheme.outline.withValues(alpha: 0.35),
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            scoreText,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: simplified ? 18 : 16,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                          if (!simplified && match.groupLabel != null)
-                            Text(
-                              match.groupLabel!,
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: _TeamSide(
-                      team: away,
-                      placeholder: match.isBye
-                          ? 'Bye'
-                          : (match.awayTeamId == null ? 'TBD' : null),
-                      alignEnd: true,
-                      simplified: simplified,
-                    ),
-                  ),
-                  if (!simplified && onSimulate != null)
-                    IconButton(
-                      tooltip: 'Simulate this match',
-                      onPressed: onSimulate,
-                      icon: const Icon(Icons.casino_outlined),
-                    ),
-                ],
-              ),
-              Builder(
-                builder: (context) {
-                  final place = (match.location != null &&
-                          match.location!.trim().isNotEmpty)
-                      ? match.location!.trim()
-                      : home?.homeLocation?.trim();
-                  final meta = [
-                    if (!simplified && match.scheduledAt != null)
-                      formatMatchKickoff(match.scheduledAt!),
-                    if (place != null && place.isNotEmpty) place,
-                  ];
-                  if (meta.isEmpty) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      meta.join(' · '),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: scheme.onSurface.withValues(alpha: 0.55),
-                          ),
-                    ),
-                  );
-                },
-              ),
-              if (!simplified && showPower && odds != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  '${odds.summary}  ·  PWR ${home!.powerRating}–${away!.powerRating}',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurface.withValues(alpha: 0.58),
-                  ),
+              Expanded(
+                child: _TeamSide(
+                  team: home,
+                  placeholder: match.homeTeamId == null ? 'TBD' : null,
+                  alignEnd: false,
+                  simplified: simplified,
+                  // Dim the side that lost so results scan at a glance.
+                  faded: winner != null && winner != match.homeTeamId,
+                  bold: winner != null && winner == match.homeTeamId,
                 ),
-              ],
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: ScorePill(
+                  text: scoreText,
+                  subtitle: !simplified ? match.groupLabel : null,
+                  emphasis: match.isCompleted,
+                  fontSize: simplified ? 18 : 16,
+                ),
+              ),
+              Expanded(
+                child: _TeamSide(
+                  team: away,
+                  placeholder: match.isBye
+                      ? 'Bye'
+                      : (match.awayTeamId == null ? 'TBD' : null),
+                  alignEnd: true,
+                  simplified: simplified,
+                  faded: winner != null && winner != match.awayTeamId,
+                  bold: winner != null && winner == match.awayTeamId,
+                ),
+              ),
+              if (!simplified && onSimulate != null)
+                IconButton(
+                  tooltip: 'Simulate this match',
+                  onPressed: onSimulate,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.casino_outlined, size: 20),
+                ),
             ],
           ),
-        ),
+          if (meta.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                meta.join('  ·  '),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurface.withValues(alpha: 0.55),
+                ),
+              ),
+            ),
+          if (!simplified && showPower && odds != null) ...[
+            const SizedBox(height: 8),
+            _OddsBar(odds: odds),
+          ],
+        ],
       ),
+    );
+  }
+}
+
+/// Win-probability strip under an unplayed fixture. A bar carries the
+/// matchup's shape faster than the percentages alone.
+class _OddsBar extends StatelessWidget {
+  const _OddsBar({required this.odds});
+
+  final MatchOdds odds;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    // Flex needs whole numbers; thousandths keep thin slivers visible.
+    int share(double v) => (v * 1000).round().clamp(0, 1000);
+
+    return Column(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(TourneezTokens.radiusPill),
+          child: SizedBox(
+            height: 4,
+            child: Row(
+              children: [
+                Expanded(
+                  flex: share(odds.homeWin),
+                  child: ColoredBox(color: scheme.primary),
+                ),
+                if (odds.draw > 0)
+                  Expanded(
+                    flex: share(odds.draw),
+                    child: ColoredBox(
+                      color: scheme.onSurface.withValues(alpha: 0.18),
+                    ),
+                  ),
+                Expanded(
+                  flex: share(odds.awayWin),
+                  child: ColoredBox(color: scheme.secondary),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          odds.summary,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: scheme.onSurface.withValues(alpha: 0.55),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1521,12 +1584,20 @@ class _TeamSide extends StatelessWidget {
     required this.alignEnd,
     this.placeholder,
     this.simplified = false,
+    this.faded = false,
+    this.bold = false,
   });
 
   final TournamentTeam? team;
   final bool alignEnd;
   final String? placeholder;
   final bool simplified;
+
+  /// Lost the match.
+  final bool faded;
+
+  /// Won the match.
+  final bool bold;
 
   @override
   Widget build(BuildContext context) {
@@ -1535,31 +1606,46 @@ class _TeamSide extends StatelessWidget {
       final width = MediaQuery.sizeOf(context).width;
       final logoSize = (width * 0.2).clamp(56.0, 92.0);
       return Center(
-        child: TeamLogo(
-          path: team?.logoPath,
-          name: name,
-          colorArgb: team?.colorArgb,
-          size: logoSize,
+        child: Opacity(
+          opacity: faded ? 0.42 : 1,
+          child: TeamLogo(
+            path: team?.logoPath,
+            name: name,
+            colorArgb: team?.colorArgb,
+            size: logoSize,
+          ),
         ),
       );
     }
-    final logo = TeamLogo(
-      path: team?.logoPath,
-      name: name,
-      colorArgb: team?.colorArgb,
-      size: 32,
+
+    final scheme = Theme.of(context).colorScheme;
+    final logo = Opacity(
+      opacity: faded ? 0.42 : 1,
+      child: TeamLogo(
+        path: team?.logoPath,
+        name: name,
+        colorArgb: team?.colorArgb,
+        size: 32,
+      ),
     );
 
     final children = [
       logo,
-      const SizedBox(width: 8),
+      const SizedBox(width: 10),
       Flexible(
         child: Text(
           name,
           textAlign: alignEnd ? TextAlign.right : TextAlign.left,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w500),
+          style: TextStyle(
+            fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+            fontSize: 14,
+            height: 1.25,
+            color: faded
+                ? scheme.onSurface.withValues(alpha: 0.5)
+                : scheme.onSurface,
+          ),
         ),
       ),
     ];
@@ -1678,10 +1764,10 @@ class _StandingsTabState extends ConsumerState<_StandingsTab> {
     final divisions = tournament.leagueId == null
         ? const <Division>[]
         : (ref.watch(divisionsProvider(tournament.leagueId!)).value ??
-            const <Division>[]);
+              const <Division>[]);
 
     return standingsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(itemCount: 6),
       error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
       data: (rows) {
         if (rows.isEmpty) {
@@ -1711,6 +1797,7 @@ class _StandingsTabState extends ConsumerState<_StandingsTab> {
                       label: const Text('Simple'),
                       selected: _simple,
                       onSelected: (v) => setState(() => _simple = v),
+                      showCheckmark: false,
                       visualDensity: VisualDensity.compact,
                     ),
                     FilterChip(
@@ -1718,6 +1805,7 @@ class _StandingsTabState extends ConsumerState<_StandingsTab> {
                       label: const Text('Lines'),
                       selected: _showLines,
                       onSelected: (v) => setState(() => _showLines = v),
+                      showCheckmark: false,
                       visualDensity: VisualDensity.compact,
                     ),
                   ],
@@ -1728,12 +1816,12 @@ class _StandingsTabState extends ConsumerState<_StandingsTab> {
         );
 
         Widget table(List<StandingRow> groupRows) => _StandingsTable(
-              rows: groupRows,
-              simple: _simple,
-              markers: _showLines
-                  ? _markersFor(groupRows.length, league, divisions)
-                  : const [],
-            );
+          rows: groupRows,
+          simple: _simple,
+          markers: _showLines
+              ? _markersFor(groupRows.length, league, divisions)
+              : const [],
+        );
 
         if (tournament.format.usesGroups(tournament.config)) {
           final groups = rows
@@ -1797,10 +1885,7 @@ class _StandingsTable extends StatelessWidget {
 
   /// Lines span the full table width, including the horizontally scrolled
   /// middle columns, so they read as one continuous cut-off.
-  List<Widget> _lineOverlays({
-    required double headerH,
-    required double rowH,
-  }) {
+  List<Widget> _lineOverlays({required double headerH, required double rowH}) {
     return [
       for (final m in markers)
         Positioned(
@@ -1808,9 +1893,7 @@ class _StandingsTable extends StatelessWidget {
           right: 0,
           top: headerH + rowH * (m.afterIndex + 1) - _lineThickness / 2,
           height: _lineThickness,
-          child: IgnorePointer(
-            child: ColoredBox(color: m.color),
-          ),
+          child: IgnorePointer(child: ColoredBox(color: m.color)),
         ),
     ];
   }
@@ -1855,9 +1938,9 @@ class _StandingsTable extends StatelessWidget {
                 Text(
                   m.label,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: m.color,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: m.color,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -1873,50 +1956,52 @@ class _StandingsTable extends StatelessWidget {
     final logoSize = (width * 0.16).clamp(52.0, 76.0);
     final rowH = logoSize + 18;
     final statW = width < 360 ? 44.0 : 52.0;
+    final tokens = TourneezTokens.of(context);
+
     Widget header(String text, {double? width, bool expand = false}) {
       final cell = SizedBox(
         width: width,
-        height: 32,
+        height: 34,
         child: Center(
           child: Text(
             text,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+            style: TourneezText.eyebrow.copyWith(
+              fontSize: 9.5,
+              color: scheme.onSurface.withValues(alpha: 0.5),
+            ),
           ),
         ),
       );
       return expand ? Expanded(child: cell) : cell;
     }
 
-    return Card(
-      clipBehavior: Clip.hardEdge,
+    return TourneezCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
-          Row(
-            children: [
-              header('#', width: 32),
-              header('', expand: true),
-              header('GD', width: statW),
-              header('Pts', width: statW),
-            ],
+          ColoredBox(
+            color: tokens.tableHeader,
+            child: Row(
+              children: [
+                header('#', width: 40),
+                header('', expand: true),
+                header('GD', width: statW),
+                header('PTS', width: statW),
+              ],
+            ),
           ),
           for (var i = 0; i < rows.length; i++)
             Container(
               height: rowH,
-              color: teamRowTint(rows[i].team?.colorArgb ?? 0xFF0B6E4F),
+              decoration: BoxDecoration(
+                color: teamRowTint(rows[i].team?.colorArgb ?? 0xFF0B6E4F),
+                border: Border(top: BorderSide(color: tokens.hairline)),
+              ),
               child: Row(
                 children: [
                   SizedBox(
-                    width: 32,
-                    child: Center(
-                      child: Text(
-                        '${i + 1}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                          color: scheme.onSurface.withValues(alpha: 0.7),
-                        ),
-                      ),
-                    ),
+                    width: 40,
+                    child: Center(child: RankMedal(rank: i + 1, size: 26)),
                   ),
                   Expanded(
                     child: Center(
@@ -1935,9 +2020,9 @@ class _StandingsTable extends StatelessWidget {
                         rows[i].goalDifference > 0
                             ? '+${rows[i].goalDifference}'
                             : '${rows[i].goalDifference}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
+                        style: TourneezText.stat.copyWith(
                           fontSize: 15,
+                          color: scheme.onSurface.withValues(alpha: 0.75),
                         ),
                       ),
                     ),
@@ -1947,9 +2032,9 @@ class _StandingsTable extends StatelessWidget {
                     child: Center(
                       child: Text(
                         '${rows[i].points}',
-                        style: const TextStyle(
+                        style: TourneezText.stat.copyWith(
+                          fontSize: 17,
                           fontWeight: FontWeight.w800,
-                          fontSize: 16,
                         ),
                       ),
                     ),
@@ -1971,16 +2056,22 @@ class _StandingsTable extends StatelessWidget {
     // # + Team + P W D L GF GA GD
     const fixedStatsWidth = rankWidth + (7 * statWidth);
 
-    Widget headerCell(String text, double width) => SizedBox(
-          width: width,
-          height: _headerHeight,
-          child: Center(
-            child: Text(
-              text,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-        );
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = TourneezTokens.of(context);
+
+    Widget headerCell(String text, double width) => Container(
+      width: width,
+      height: _headerHeight,
+      color: tokens.tableHeader,
+      alignment: Alignment.center,
+      child: Text(
+        text.toUpperCase(),
+        style: TourneezText.eyebrow.copyWith(
+          fontSize: 9.5,
+          color: scheme.onSurface.withValues(alpha: 0.5),
+        ),
+      ),
+    );
 
     Widget valueCell(String text, double width, {bool bold = false}) =>
         SizedBox(
@@ -1989,13 +2080,19 @@ class _StandingsTable extends StatelessWidget {
           child: Center(
             child: Text(
               text,
-              style: bold ? const TextStyle(fontWeight: FontWeight.w700) : null,
+              style: TourneezText.stat.copyWith(
+                fontSize: bold ? 15 : 13.5,
+                fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+                color: bold
+                    ? scheme.onSurface
+                    : scheme.onSurface.withValues(alpha: 0.78),
+              ),
             ),
           ),
         );
 
-    return Card(
-      clipBehavior: Clip.hardEdge,
+    return TourneezCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           Row(
@@ -2004,13 +2101,20 @@ class _StandingsTable extends StatelessWidget {
               // Frozen logos only.
               Column(
                 children: [
-                  SizedBox(width: logoWidth, height: _headerHeight),
+                  Container(
+                    width: logoWidth,
+                    height: _headerHeight,
+                    color: tokens.tableHeader,
+                  ),
                   for (var i = 0; i < rows.length; i++)
                     Container(
                       width: logoWidth,
                       height: _rowHeight,
-                      color: teamRowTint(
-                        rows[i].team?.colorArgb ?? 0xFF0B6E4F,
+                      decoration: BoxDecoration(
+                        color: teamRowTint(
+                          rows[i].team?.colorArgb ?? 0xFF0B6E4F,
+                        ),
+                        border: Border(top: BorderSide(color: tokens.hairline)),
                       ),
                       alignment: Alignment.center,
                       child: TeamLogo(
@@ -2055,8 +2159,13 @@ class _StandingsTable extends StatelessWidget {
                           for (var i = 0; i < rows.length; i++)
                             Container(
                               height: _rowHeight,
-                              color: teamRowTint(
-                                rows[i].team?.colorArgb ?? 0xFF0B6E4F,
+                              decoration: BoxDecoration(
+                                color: teamRowTint(
+                                  rows[i].team?.colorArgb ?? 0xFF0B6E4F,
+                                ),
+                                border: Border(
+                                  top: BorderSide(color: tokens.hairline),
+                                ),
                               ),
                               child: buildRow(rows[i], i),
                             ),
@@ -2067,18 +2176,24 @@ class _StandingsTable extends StatelessWidget {
                     final table = statsRow(
                       buildRow: (row, i) => Row(
                         children: [
-                          valueCell('${i + 1}', rankWidth),
+                          SizedBox(
+                            width: rankWidth,
+                            height: _rowHeight,
+                            child: Center(child: RankMedal(rank: i + 1)),
+                          ),
                           SizedBox(
                             width: nameWidth,
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
+                                horizontal: 10,
                               ),
                               child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
                                   row.displayName,
                                   overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.w600),
                                 ),
                               ),
                             ),
@@ -2100,7 +2215,8 @@ class _StandingsTable extends StatelessWidget {
                     );
 
                     // Only scroll when columns overflow the available width.
-                    if (minNameWidth + fixedStatsWidth <= constraints.maxWidth) {
+                    if (minNameWidth + fixedStatsWidth <=
+                        constraints.maxWidth) {
                       return table;
                     }
                     return SingleChildScrollView(
@@ -2116,8 +2232,11 @@ class _StandingsTable extends StatelessWidget {
                   headerCell('Pts', pointsWidth),
                   for (var i = 0; i < rows.length; i++)
                     Container(
-                      color: teamRowTint(
-                        rows[i].team?.colorArgb ?? 0xFF0B6E4F,
+                      decoration: BoxDecoration(
+                        color: teamRowTint(
+                          rows[i].team?.colorArgb ?? 0xFF0B6E4F,
+                        ),
+                        border: Border(top: BorderSide(color: tokens.hairline)),
                       ),
                       child: valueCell(
                         '${rows[i].points}',
@@ -2146,13 +2265,14 @@ class _TeamsTab extends ConsumerWidget {
     final teamsAsync = ref.watch(tournamentTeamsProvider(tournamentId));
     final libraryAsync = ref.watch(teamsProvider);
     final manager = ref.watch(viewerProvider).isManager;
-    final showPower = manager ||
+    final showPower =
+        manager ||
         ref.watch(familyViewForTournamentProvider(tournamentId)).showPower;
     final canReorder =
         manager && ref.watch(canReorderSeedsProvider(tournamentId));
 
     return teamsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(itemCount: 6),
       error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
       data: (teams) {
         return Column(
@@ -2233,9 +2353,13 @@ class _TeamsTab extends ConsumerWidget {
                       },
                       itemBuilder: (context, index) {
                         final t = teams[index];
-                        return Card(
+                        return TourneezCard(
                           key: ValueKey(t.id),
-                          color: teamRowTint(t.colorArgb),
+                          color: Color.alphaBlend(
+                            teamRowTint(t.colorArgb, alpha: 0.10),
+                            Theme.of(context).cardTheme.color!,
+                          ),
+                          padding: EdgeInsets.zero,
                           margin: const EdgeInsets.only(bottom: 8),
                           child: ListTile(
                             leading: Row(
@@ -2266,7 +2390,9 @@ class _TeamsTab extends ConsumerWidget {
                                 if (t.homeLocation != null &&
                                     t.homeLocation!.trim().isNotEmpty)
                                   t.homeLocation!,
-                              ].join(' · '),
+                              ].join('  ·  '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                             trailing: !manager
                                 ? null
@@ -2501,9 +2627,8 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
         if (tournament.leagueId == null)
           FamilyViewSettingsCard(
             settings: _config.familyView,
-            onChanged: (next) => setState(
-              () => _config = _config.copyWith(familyView: next),
-            ),
+            onChanged: (next) =>
+                setState(() => _config = _config.copyWith(familyView: next)),
           )
         else
           Padding(

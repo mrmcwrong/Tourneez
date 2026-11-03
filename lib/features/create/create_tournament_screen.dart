@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tourneez/domain/models.dart';
@@ -6,6 +6,8 @@ import 'package:tourneez/features/create/tournament_teams_step.dart';
 import 'package:tourneez/formats/standings_utils.dart';
 import 'package:tourneez/providers/providers.dart';
 import 'package:tourneez/ui/format_config_editor.dart';
+import 'package:tourneez/ui/theme.dart';
+import 'package:tourneez/ui/widgets.dart';
 
 class CreateTournamentScreen extends ConsumerStatefulWidget {
   const CreateTournamentScreen({super.key});
@@ -23,8 +25,9 @@ class _CreateTournamentScreenState
   final _nameController = TextEditingController();
   TournamentCategory _category = TournamentCategory.bracket;
   TournamentFormat _format = TournamentFormat.singleElimination;
-  TournamentConfig _config =
-      TournamentConfig.defaultsFor(TournamentFormat.singleElimination);
+  TournamentConfig _config = TournamentConfig.defaultsFor(
+    TournamentFormat.singleElimination,
+  );
   final List<int> _selectedTeamIds = [];
   bool _saving = false;
 
@@ -66,7 +69,8 @@ class _CreateTournamentScreenState
     final repo = ref.read(repositoryProvider);
     try {
       var config = _config;
-      final needsSwiss = _format == TournamentFormat.swiss ||
+      final needsSwiss =
+          _format == TournamentFormat.swiss ||
           (_format == TournamentFormat.hybrid &&
               config.leagueFormat == TournamentFormat.swiss);
       if (needsSwiss && config.swissRounds == null) {
@@ -85,7 +89,9 @@ class _CreateTournamentScreenState
       if (startNow) {
         final err = await repo.startTournament(id);
         if (err != null && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(err)));
         }
       }
 
@@ -238,13 +244,18 @@ class _NameStep extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text('Name your event', style: Theme.of(context).textTheme.headlineSmall),
+        Text(
+          'Name your event',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
         const SizedBox(height: 8),
         Text(
           'You can host many tournaments at once — give this one a clear name.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
-              ),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.65),
+          ),
         ),
         const SizedBox(height: 24),
         TextField(
@@ -271,37 +282,35 @@ class _CategoryStep extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text('What kind of event?', style: Theme.of(context).textTheme.headlineSmall),
+        Text(
+          'What kind of event?',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
         const SizedBox(height: 8),
         Text(
           'Pick a category first — formats are filtered on the next step.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
-              ),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.65),
+          ),
         ),
         const SizedBox(height: 16),
-        ...TournamentCategory.values.map((c) {
-          final selected = c == category;
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            color: selected
-                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08)
-                : null,
-            child: ListTile(
-              leading: Icon(switch (c) {
+        for (var i = 0; i < TournamentCategory.values.length; i++)
+          EntranceFade(
+            index: i,
+            child: _ChoiceCard(
+              selected: TournamentCategory.values[i] == category,
+              icon: switch (TournamentCategory.values[i]) {
                 TournamentCategory.bracket => Icons.account_tree_outlined,
                 TournamentCategory.league => Icons.table_rows_outlined,
                 TournamentCategory.hybrid => Icons.hub_outlined,
-              }),
-              title: Text(c.label, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text(c.description),
-              trailing: selected
-                  ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
-                  : null,
-              onTap: () => onChanged(c),
+              },
+              title: TournamentCategory.values[i].label,
+              subtitle: TournamentCategory.values[i].description,
+              onTap: () => onChanged(TournamentCategory.values[i]),
             ),
-          );
-        }),
+          ),
       ],
     );
   }
@@ -328,24 +337,105 @@ class _FormatStep extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 16),
-        ...formats.map((f) {
-          final selected = f == format;
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            color: selected
-                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.08)
-                : null,
-            child: ListTile(
-              title: Text(f.label, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text(f.description),
-              trailing: selected
-                  ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
-                  : null,
-              onTap: () => onChanged(f),
+        for (var i = 0; i < formats.length; i++)
+          EntranceFade(
+            index: i,
+            child: _ChoiceCard(
+              selected: formats[i] == format,
+              title: formats[i].label,
+              subtitle: formats[i].description,
+              onTap: () => onChanged(formats[i]),
             ),
-          );
-        }),
+          ),
       ],
+    );
+  }
+}
+
+/// Selectable option row used by the category and format steps.
+class _ChoiceCard extends StatelessWidget {
+  const _ChoiceCard({
+    required this.selected,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.icon,
+  });
+
+  final bool selected;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return AnimatedContainer(
+      duration: TourneezTokens.durationFast,
+      margin: const EdgeInsets.only(bottom: 10),
+      child: TourneezCard(
+        onTap: onTap,
+        lifted: selected,
+        color: selected
+            ? Color.alphaBlend(
+                scheme.primary.withValues(alpha: 0.07),
+                Theme.of(context).cardTheme.color ?? scheme.surface,
+              )
+            : null,
+        borderColor: selected ? scheme.primary.withValues(alpha: 0.55) : null,
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (icon != null) ...[
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(
+                    alpha: selected ? 0.16 : 0.08,
+                  ),
+                  borderRadius: BorderRadius.circular(TourneezTokens.radiusSm),
+                ),
+                child: Icon(icon, size: 20, color: scheme.primary),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurface.withValues(alpha: 0.64),
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            AnimatedScale(
+              duration: TourneezTokens.durationFast,
+              scale: selected ? 1 : 0.6,
+              child: AnimatedOpacity(
+                duration: TourneezTokens.durationFast,
+                opacity: selected ? 1 : 0,
+                child: Icon(Icons.check_circle, color: scheme.primary),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

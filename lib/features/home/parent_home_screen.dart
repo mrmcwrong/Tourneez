@@ -16,51 +16,54 @@ import 'package:tourneez/ui/widgets.dart';
 /// The competition a parent is looking at: the team's current event, if any.
 final parentEventProvider =
     FutureProvider<({Tournament tournament, League? league})?>((ref) async {
-  final viewer = ref.watch(viewerProvider);
-  final teamId = viewer.familyTeamId;
-  if (!viewer.isFamily || teamId == null) return null;
+      final viewer = ref.watch(viewerProvider);
+      final teamId = viewer.familyTeamId;
+      if (!viewer.isFamily || teamId == null) return null;
 
-  final repo = ref.watch(repositoryProvider);
-  final enrolled = await repo.getTournamentsForTeam(teamId);
-  if (enrolled.isEmpty) return null;
+      final repo = ref.watch(repositoryProvider);
+      final enrolled = await repo.getTournamentsForTeam(teamId);
+      if (enrolled.isEmpty) return null;
 
-  final currentSeasonIds = <int>{};
-  final leagues = <int, League>{};
-  final seenLeagues = <int>{};
-  for (final tournament in enrolled) {
-    final leagueId = tournament.leagueId;
-    if (leagueId == null || !seenLeagues.add(leagueId)) continue;
-    final league = await repo.getLeague(leagueId);
-    if (league != null) leagues[leagueId] = league;
-    final divisions = await repo.getDivisions(leagueId);
-    for (final division in divisions) {
-      final current = division.currentTournamentId;
-      if (current != null) currentSeasonIds.add(current);
-    }
-  }
+      final currentSeasonIds = <int>{};
+      final leagues = <int, League>{};
+      final seenLeagues = <int>{};
+      for (final tournament in enrolled) {
+        final leagueId = tournament.leagueId;
+        if (leagueId == null || !seenLeagues.add(leagueId)) continue;
+        final league = await repo.getLeague(leagueId);
+        if (league != null) leagues[leagueId] = league;
+        final divisions = await repo.getDivisions(leagueId);
+        for (final division in divisions) {
+          final current = division.currentTournamentId;
+          if (current != null) currentSeasonIds.add(current);
+        }
+      }
 
-  int rank(Tournament tournament) {
-    if (currentSeasonIds.contains(tournament.id) &&
-        tournament.status == TournamentStatus.active) {
-      return 0;
-    }
-    if (tournament.status == TournamentStatus.active) return 1;
-    if (currentSeasonIds.contains(tournament.id)) return 2;
-    if (tournament.status == TournamentStatus.completed) return 3;
-    return 4;
-  }
+      int rank(Tournament tournament) {
+        if (currentSeasonIds.contains(tournament.id) &&
+            tournament.status == TournamentStatus.active) {
+          return 0;
+        }
+        if (tournament.status == TournamentStatus.active) return 1;
+        if (currentSeasonIds.contains(tournament.id)) return 2;
+        if (tournament.status == TournamentStatus.completed) return 3;
+        return 4;
+      }
 
-  final ranked = [...enrolled]..sort((a, b) {
-    final byRank = rank(a).compareTo(rank(b));
-    if (byRank != 0) return byRank;
-    return b.createdAt.compareTo(a.createdAt);
-  });
-  final tournament = ranked.first;
-  return (
-    tournament: tournament,
-    league: tournament.leagueId == null ? null : leagues[tournament.leagueId],
-  );
-});
+      final ranked = [...enrolled]
+        ..sort((a, b) {
+          final byRank = rank(a).compareTo(rank(b));
+          if (byRank != 0) return byRank;
+          return b.createdAt.compareTo(a.createdAt);
+        });
+      final tournament = ranked.first;
+      return (
+        tournament: tournament,
+        league: tournament.leagueId == null
+            ? null
+            : leagues[tournament.leagueId],
+      );
+    });
 
 class ParentHomeScreen extends ConsumerWidget {
   const ParentHomeScreen({super.key});
@@ -71,8 +74,15 @@ class ParentHomeScreen extends ConsumerWidget {
     final teamsAsync = ref.watch(teamsProvider);
 
     return teamsAsync.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(body: Center(child: Text(friendlyErrorMessage(e)))),
+      loading: () =>
+          const Scaffold(body: AppLoader(label: 'Loading your team')),
+      error: (e, _) => Scaffold(
+        body: EmptyState(
+          icon: Icons.error_outline,
+          title: 'Could not load teams',
+          message: friendlyErrorMessage(e),
+        ),
+      ),
       data: (teams) {
         final team = teams.where((t) => t.id == teamId).firstOrNull;
         if (team == null) {
@@ -100,20 +110,40 @@ class _ParentKit extends ConsumerWidget {
       body: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              _shift(kit, 0.08),
-              kit,
-              _shift(kit, -0.12),
-            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [_shift(kit, 0.10), kit, _shift(kit, -0.16)],
+            stops: const [0, 0.45, 1],
           ),
         ),
-        child: SafeArea(
-          child: eventAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
-            data: (event) => _KitBody(team: team, event: event, ink: ink, kit: kit),
+        // Soft glow behind the crest so the team mark reads as the focal point.
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0, -0.62),
+              radius: 0.95,
+              colors: [
+                ink.withValues(alpha: ink == Colors.white ? 0.10 : 0.07),
+                Colors.transparent,
+              ],
+            ),
+          ),
+          child: SafeArea(
+            child: eventAsync.when(
+              loading: () => const AppLoader(),
+              error: (e, _) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    friendlyErrorMessage(e),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: ink, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+              data: (event) =>
+                  _KitBody(team: team, event: event, ink: ink, kit: kit),
+            ),
           ),
         ),
       ),
@@ -143,19 +173,17 @@ class _KitBody extends ConsumerWidget {
     final roster = tournament == null
         ? const <TournamentTeam>[]
         : ref.watch(tournamentTeamsProvider(tournament.id)).asData?.value ??
-            const [];
+              const [];
     final standings = tournament == null
         ? const <StandingRow>[]
         : ref.watch(standingsProvider(tournament.id)).asData?.value ?? const [];
 
     final byId = {for (final t in roster) t.teamId: t};
-    final venues =
-        ref.watch(venuesProvider).asData?.value ?? const <Venue>[];
+    final venues = ref.watch(venuesProvider).asData?.value ?? const <Venue>[];
     final mine = matches
         .where(
           (m) =>
-              !m.isBye &&
-              (m.homeTeamId == team.id || m.awayTeamId == team.id),
+              !m.isBye && (m.homeTeamId == team.id || m.awayTeamId == team.id),
         )
         .toList();
     final next = _nextMatch(mine);
@@ -207,26 +235,37 @@ class _KitBody extends ConsumerWidget {
                         size: 156,
                       ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               Text(
                 team.name,
                 textAlign: TextAlign.center,
-                style: TourneezText.brand.copyWith(
-                  color: ink,
-                  fontSize: 34,
-                  height: 1.05,
-                ),
+                style: TourneezText.display.copyWith(color: ink, fontSize: 36),
               ),
               if (event != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  event!.league == null
-                      ? event!.tournament.name
-                      : '${event!.league!.name} · Season ${event!.league!.seasonNumber}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: ink.withValues(alpha: 0.78),
-                    fontWeight: FontWeight.w600,
+                const SizedBox(height: 10),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ink.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(
+                        TourneezTokens.radiusPill,
+                      ),
+                      border: Border.all(color: ink.withValues(alpha: 0.18)),
+                    ),
+                    child: Text(
+                      event!.league == null
+                          ? event!.tournament.name
+                          : '${event!.league!.name} · Season ${event!.league!.seasonNumber}',
+                      textAlign: TextAlign.center,
+                      style: TourneezText.eyebrow.copyWith(
+                        color: ink.withValues(alpha: 0.9),
+                        fontSize: 10.5,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -236,11 +275,11 @@ class _KitBody extends ConsumerWidget {
                 onTap: next == null || event == null
                     ? null
                     : () => _openGame(
-                          context,
-                          match: next,
-                          roster: byId,
-                          title: event!.tournament.name,
-                        ),
+                        context,
+                        match: next,
+                        roster: byId,
+                        title: event!.tournament.name,
+                      ),
                 child: next == null
                     ? Text(
                         mine.isEmpty
@@ -293,15 +332,18 @@ class _KitBody extends ConsumerWidget {
                       )
                     : _StandingStrip(place: place, ink: ink),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 24),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: ink,
                   foregroundColor: kit,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  elevation: 4,
+                  shadowColor: Colors.black.withValues(alpha: 0.3),
+                  padding: const EdgeInsets.symmetric(vertical: 17),
                   textStyle: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w800,
+                    letterSpacing: 0.2,
                   ),
                 ),
                 onPressed: () {
@@ -407,37 +449,81 @@ class _NextGame extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'NEXT GAME',
-          style: TextStyle(
-            color: ink.withValues(alpha: 0.62),
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.2,
-            fontSize: 12,
-          ),
+        Row(
+          children: [
+            Text(
+              'NEXT GAME',
+              style: TourneezText.eyebrow.copyWith(
+                color: ink.withValues(alpha: 0.62),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: ink.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(TourneezTokens.radiusPill),
+              ),
+              child: Text(
+                home ? 'HOME' : 'AWAY',
+                style: TourneezText.eyebrow.copyWith(
+                  color: ink.withValues(alpha: 0.8),
+                  fontSize: 9.5,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          when,
-          style: TextStyle(
-            color: ink,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-          ),
-        ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 10),
         Text(
           'vs ${opponent?.displayName ?? 'TBD'}',
-          style: TourneezText.heading.copyWith(color: ink, fontSize: 26),
+          style: TourneezText.heading.copyWith(color: ink, fontSize: 27),
         ),
+        const SizedBox(height: 8),
+        _KitMetaRow(icon: Icons.schedule_rounded, text: when, ink: ink),
         if (venue != null ||
             (match.location != null && match.location!.trim().isNotEmpty)) ...[
-          const SizedBox(height: 6),
-          Text(
-            venue?.label ?? match.location!.trim(),
-            style: TextStyle(color: ink.withValues(alpha: 0.8)),
+          const SizedBox(height: 4),
+          _KitMetaRow(
+            icon: Icons.place_outlined,
+            text: venue?.label ?? match.location!.trim(),
+            ink: ink,
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _KitMetaRow extends StatelessWidget {
+  const _KitMetaRow({
+    required this.icon,
+    required this.text,
+    required this.ink,
+  });
+
+  final IconData icon;
+  final String text;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 15, color: ink.withValues(alpha: 0.62)),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: ink.withValues(alpha: 0.82),
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -452,26 +538,111 @@ class _StandingStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final row = place.row;
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _ordinal(place.rank),
-          style: TourneezText.brand.copyWith(color: ink, fontSize: 36),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Text(
-            '${row.points} pts\n'
-            '${row.won}-${row.drawn}-${row.lost}  ·  '
-            '${row.played} played',
-            style: TextStyle(
-              color: ink,
-              fontWeight: FontWeight.w700,
-              height: 1.35,
-            ),
+          'LEAGUE POSITION',
+          style: TourneezText.eyebrow.copyWith(
+            color: ink.withValues(alpha: 0.62),
           ),
         ),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              _ordinal(place.rank),
+              style: TourneezText.display.copyWith(color: ink, fontSize: 42),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'of ${place.of}',
+              style: TextStyle(
+                color: ink.withValues(alpha: 0.62),
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            _KitStat(label: 'Points', value: '${row.points}', ink: ink),
+            _KitStatDivider(ink: ink),
+            _KitStat(
+              label: 'Record',
+              value: '${row.won}–${row.drawn}–${row.lost}',
+              ink: ink,
+            ),
+            _KitStatDivider(ink: ink),
+            _KitStat(label: 'Played', value: '${row.played}', ink: ink),
+          ],
+        ),
       ],
+    );
+  }
+}
+
+class _KitStat extends StatelessWidget {
+  const _KitStat({required this.label, required this.value, required this.ink});
+
+  final String label;
+  final String value;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: TourneezText.eyebrow.copyWith(
+              fontSize: 9,
+              letterSpacing: 0.4,
+              color: ink.withValues(alpha: 0.58),
+            ),
+          ),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              softWrap: false,
+              style: TourneezText.stat.copyWith(
+                color: ink,
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KitStatDivider extends StatelessWidget {
+  const _KitStatDivider({required this.ink});
+
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 26,
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      color: ink.withValues(alpha: 0.16),
     );
   }
 }
@@ -506,19 +677,19 @@ class _ParentGamesScreenState extends ConsumerState<ParentGamesScreen> {
     final roster = tournamentId == null
         ? const <TournamentTeam>[]
         : ref.watch(tournamentTeamsProvider(tournamentId)).asData?.value ??
-            const [];
+              const [];
     final byId = {for (final t in roster) t.teamId: t};
-    final venues =
-        ref.watch(venuesProvider).asData?.value ?? const <Venue>[];
-    final ordered = matches
-        .where(
-          (m) =>
-              !m.isBye &&
-              (m.homeTeamId == widget.team.id ||
-                  m.awayTeamId == widget.team.id),
-        )
-        .toList()
-      ..sort(_byKickoff);
+    final venues = ref.watch(venuesProvider).asData?.value ?? const <Venue>[];
+    final ordered =
+        matches
+            .where(
+              (m) =>
+                  !m.isBye &&
+                  (m.homeTeamId == widget.team.id ||
+                      m.awayTeamId == widget.team.id),
+            )
+            .toList()
+          ..sort(_byKickoff);
 
     return Scaffold(
       backgroundColor: _shift(kit, -0.08),
@@ -602,7 +773,7 @@ class _ParentStandingsScreenState extends ConsumerState<ParentStandingsScreen> {
   Widget build(BuildContext context) {
     final standings =
         ref.watch(standingsProvider(widget.tournamentId)).asData?.value ??
-            const <StandingRow>[];
+        const <StandingRow>[];
     final groups = <String, List<StandingRow>>{};
     for (final row in standings) {
       groups.putIfAbsent(row.groupLabel ?? '', () => []).add(row);
@@ -624,7 +795,9 @@ class _ParentStandingsScreenState extends ConsumerState<ParentStandingsScreen> {
         ],
       ),
       body: standings.isEmpty
-          ? const Center(child: Text('Standings appear after games are played.'))
+          ? const Center(
+              child: Text('Standings appear after games are played.'),
+            )
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
@@ -697,9 +870,7 @@ class _SimpleTable extends StatelessWidget {
               decoration: BoxDecoration(
                 color: teamRowTint(rows[i].team?.colorArgb ?? 0xFF0B6E4F),
                 border: rows[i].teamId == highlightTeamId
-                    ? Border(
-                        left: BorderSide(color: scheme.primary, width: 4),
-                      )
+                    ? Border(left: BorderSide(color: scheme.primary, width: 4))
                     : null,
               ),
               child: Row(
@@ -871,11 +1042,7 @@ class _FullRow extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(
-            width: 36,
-            height: 48,
-            child: Center(child: Text('$rank')),
-          ),
+          SizedBox(width: 36, height: 48, child: Center(child: Text('$rank'))),
           SizedBox(
             width: 140,
             height: 48,
@@ -937,8 +1104,7 @@ class _ParentGameDetailScreenState
 
   @override
   Widget build(BuildContext context) {
-    final venues =
-        ref.watch(venuesProvider).asData?.value ?? const <Venue>[];
+    final venues = ref.watch(venuesProvider).asData?.value ?? const <Venue>[];
     final resolved = resolveMatchVenue(
       venueId: widget.match.venueId,
       homeVenueId: widget.home?.homeVenueId,
@@ -1102,8 +1268,9 @@ class _TeamPicker extends ConsumerWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    onTap: () =>
-                        ref.read(viewerProvider.notifier).setFamilyTeam(team.id),
+                    onTap: () => ref
+                        .read(viewerProvider.notifier)
+                        .setFamilyTeam(team.id),
                   ),
                 ),
               ),
@@ -1129,6 +1296,8 @@ class _TeamPicker extends ConsumerWidget {
   }
 }
 
+/// Translucent panel that sits on the team's kit colour. Picks its tint from
+/// the ink colour so it works on both pale and dark kits.
 class _GlassCard extends StatelessWidget {
   const _GlassCard({required this.ink, required this.child, this.onTap});
 
@@ -1139,33 +1308,51 @@ class _GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleInk = ink.computeLuminance() > 0.5;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: paleInk
-                ? Colors.white.withValues(alpha: 0.16)
-                : Colors.black.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: ink.withValues(alpha: 0.18)),
-          ),
-          child: onTap == null
-              ? child
-              : Row(
-                  children: [
-                    Expanded(child: child),
-                    Icon(
-                      Icons.chevron_right,
-                      color: ink.withValues(alpha: 0.55),
-                    ),
+    return Pressable(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(TourneezTokens.radiusXl),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: paleInk
+                ? [
+                    Colors.white.withValues(alpha: 0.20),
+                    Colors.white.withValues(alpha: 0.11),
+                  ]
+                : [
+                    Colors.white.withValues(alpha: 0.30),
+                    Colors.white.withValues(alpha: 0.16),
                   ],
-                ),
+          ),
+          borderRadius: BorderRadius.circular(TourneezTokens.radiusXl),
+          border: Border.all(
+            color: ink.withValues(alpha: paleInk ? 0.14 : 0.22),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
+        child: onTap == null
+            ? child
+            : Row(
+                children: [
+                  Expanded(child: child),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: ink.withValues(alpha: 0.5),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -1209,9 +1396,7 @@ Match? _nextMatch(List<Match> mine) {
 ) {
   final row = standings.where((s) => s.teamId == teamId).firstOrNull;
   if (row == null) return null;
-  final table = standings
-      .where((s) => s.groupLabel == row.groupLabel)
-      .toList();
+  final table = standings.where((s) => s.groupLabel == row.groupLabel).toList();
   final index = table.indexWhere((s) => s.teamId == teamId);
   if (index < 0) return null;
   return (rank: index + 1, row: row, of: table.length);
@@ -1249,7 +1434,5 @@ Color _inkOn(Color kit) =>
 
 Color _shift(Color color, double delta) {
   final hsl = HSLColor.fromColor(color);
-  return hsl
-      .withLightness((hsl.lightness + delta).clamp(0.0, 1.0))
-      .toColor();
+  return hsl.withLightness((hsl.lightness + delta).clamp(0.0, 1.0)).toColor();
 }

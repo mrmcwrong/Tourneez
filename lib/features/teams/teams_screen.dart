@@ -58,7 +58,7 @@ class _TeamLibraryTab extends ConsumerWidget {
     final teamsAsync = ref.watch(teamsProvider);
 
     return teamsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(itemCount: 7),
       error: (e, _) => EmptyState(
         icon: Icons.error_outline,
         title: 'Could not load teams',
@@ -81,9 +81,10 @@ class _TeamLibraryTab extends ConsumerWidget {
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
           itemCount: teams.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 8),
+          separatorBuilder: (context, index) => const SizedBox(height: 10),
           itemBuilder: (context, index) {
             final team = teams[index];
+            final manager = ref.watch(viewerProvider).isManager;
             final subtitle = [
               if (team.titles.isNotEmpty)
                 '${team.titles.length} '
@@ -93,50 +94,91 @@ class _TeamLibraryTab extends ConsumerWidget {
                   team.homeLocation!.trim().isNotEmpty)
                 team.homeLocation!,
             ].join(' · ');
-            return Card(
-              color: teamRowTint(team.colorArgb),
-              child: ListTile(
-                leading: TeamLogo(
-                  path: team.logoPath,
-                  name: team.name,
-                  colorArgb: team.colorArgb,
-                  size: 48,
+            return EntranceFade(
+              index: index,
+              child: TourneezCard(
+                accent: Color(team.colorArgb),
+                color: Color.alphaBlend(
+                  teamRowTint(team.colorArgb),
+                  Theme.of(context).cardTheme.color ??
+                      Theme.of(context).colorScheme.surface,
                 ),
-                title: Text(
-                  team.name,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: subtitle.isEmpty ? null : Text(subtitle),
-                trailing: ref.watch(viewerProvider).isManager
-                    ? PowerBadge(power: team.powerRating)
-                    : null,
-                onTap: ref.watch(viewerProvider).isManager
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                onTap: manager
                     ? () => showTeamEditorSheet(context, ref, team: team)
                     : null,
-                onLongPress: ref.watch(viewerProvider).isManager
+                onLongPress: manager
                     ? () async {
-                  final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: const Text('Delete team?'),
-                      content: Text('Remove "${team.name}" from the library?'),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          child: const Text('Cancel'),
-                        ),
-                        FilledButton(
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Delete'),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (ok == true) {
-                    await ref.read(repositoryProvider).deleteTeam(team.id);
-                  }
-                }
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Delete team?'),
+                            content: Text(
+                              'Remove "${team.name}" from the library?',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: const Text('Cancel'),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: const Text('Delete'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (ok == true) {
+                          await ref
+                              .read(repositoryProvider)
+                              .deleteTeam(team.id);
+                        }
+                      }
                     : null,
+                child: Row(
+                  children: [
+                    TeamLogo(
+                      path: team.logoPath,
+                      name: team.name,
+                      colorArgb: team.colorArgb,
+                      size: 46,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            team.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          if (subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withValues(alpha: 0.62),
+                                  ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (manager) ...[
+                      const SizedBox(width: 8),
+                      PowerBadge(power: team.powerRating),
+                    ],
+                  ],
+                ),
               ),
             );
           },
@@ -155,7 +197,7 @@ class _TeamListsTab extends ConsumerWidget {
     final teamsAsync = ref.watch(teamsProvider);
 
     return listsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(itemCount: 7),
       error: (e, _) => Center(child: Text(friendlyErrorMessage(e))),
       data: (lists) {
         return Column(
@@ -193,14 +235,14 @@ class _TeamListsTab extends ConsumerWidget {
                   : ListView.separated(
                       padding: const EdgeInsets.all(16),
                       itemCount: lists.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
                         final list = lists[index];
-                        return Card(
-                          child: ListTile(
-                            title: Text(list.name),
-                            subtitle: Text('${list.teamIds.length} teams'),
-                            trailing: const Icon(Icons.edit_outlined),
+                        return EntranceFade(
+                          index: index,
+                          child: TourneezCard(
+                            accent: Theme.of(context).colorScheme.primary,
+                            padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
                             onTap: () => _editList(
                               context,
                               ref,
@@ -232,6 +274,45 @@ class _TeamListsTab extends ConsumerWidget {
                                     .deleteTeamList(list.id);
                               }
                             },
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        list.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleSmall,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${list.teamIds.length} teams',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface
+                                                  .withValues(alpha: 0.6),
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.edit_outlined,
+                                  size: 18,
+                                  color: Theme.of(context).colorScheme.onSurface
+                                      .withValues(alpha: 0.45),
+                                ),
+                              ],
+                            ),
                           ),
                         );
                       },
