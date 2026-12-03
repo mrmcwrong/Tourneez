@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:tourneez/data/database.dart';
+import 'package:tourneez/domain/access_codes.dart';
 import 'package:tourneez/domain/models.dart';
 import 'package:tourneez/domain/series_score.dart';
 
@@ -19,7 +20,7 @@ const maxNameChars = 120;
 
 /// Planned roadmap metadata embedded in every backup for forward compatibility.
 const backupPlannedSchema = <String, dynamic>{
-  'nextSchemaVersion': 11,
+  'nextSchemaVersion': 17,
   'phases': ['players', 'online_publish'],
   'reservedTables': ['players', 'team_players'],
   'reservedMatchColumns': ['notes'],
@@ -114,6 +115,11 @@ ValidatedBackup parseAndValidateBackup(
     'tournamentTeams',
     'matches',
     'venues',
+    'notifications',
+    'referees',
+    'refereeLeagueLinks',
+    'refereeAvailability',
+    'matchReferees',
   ]) {
     tables.putIfAbsent(required, () => const []);
   }
@@ -128,6 +134,11 @@ ValidatedBackup parseAndValidateBackup(
   _validateTournamentTeams(tables['tournamentTeams']!);
   _validateMatches(tables['matches']!);
   _validateVenues(tables['venues']!);
+  _validateNotifications(tables['notifications']!);
+  _validateReferees(tables['referees']!);
+  _validateRefereeLeagueLinks(tables['refereeLeagueLinks']!);
+  _validateRefereeAvailability(tables['refereeAvailability']!);
+  _validateMatchReferees(tables['matchReferees']!);
   // Drop leftover rows from incomplete deletes (common when FKs were off).
   _pruneOrphanRows(tables);
 
@@ -239,6 +250,10 @@ void _validateTeams(List<Map<String, dynamic>> rows) {
     row['showLogoCircle'] = circle == null || circle == true || circle == 1;
     row['powerRating'] = _clampInt(row['powerRating'], 1, 100, fallback: 50);
     row['colorArgb'] = _asInt(row['colorArgb'], fallback: 0xFF0B6E4F);
+    row['homeJerseyArgb'] = _readInt(row['homeJerseyArgb']);
+    row['awayJerseyArgb'] = _readInt(row['awayJerseyArgb']);
+    row['thirdJerseyArgb'] = _readInt(row['thirdJerseyArgb']);
+    row['fourthJerseyArgb'] = _readInt(row['fourthJerseyArgb']);
     row['titlesWon'] = _nonNegInt(row['titlesWon']);
     row['titlesJson'] = _sanitizeTitlesJson(row['titlesJson']);
     row['promotionsWon'] = _nonNegInt(row['promotionsWon']);
@@ -250,6 +265,34 @@ void _validateTeams(List<Map<String, dynamic>> rows) {
     row['careerGoalsFor'] = _nonNegInt(row['careerGoalsFor']);
     row['careerGoalsAgainst'] = _nonNegInt(row['careerGoalsAgainst']);
     row['createdAt'] = _requireEpoch(row['createdAt'], 'teams.createdAt');
+  }
+  _assignAccessCodes(rows, 'accessCode', teamCodeLength);
+  _assignAccessCodes(rows, 'coachCode', coachCodeLength);
+}
+
+void _assignAccessCodes(
+  List<Map<String, dynamic>> rows,
+  String key,
+  int length,
+) {
+  final used = <String>{};
+  for (final row in rows) {
+    final id = row['id'] as int;
+    var code = normalizeAccessCode(row[key]?.toString() ?? '');
+    final valid = switch (length) {
+      teamCodeLength => isTeamCode(code),
+      coachCodeLength => isCoachCode(code),
+      refereeCodeLength => isRefereeCode(code),
+      _ => false,
+    };
+    if (!valid || !used.add(code)) {
+      var salt = 0;
+      do {
+        code = fallbackAccessCode(id + salt * 7919, length);
+        salt++;
+      } while (!used.add(code));
+    }
+    row[key] = code;
   }
 }
 
@@ -415,6 +458,11 @@ void _validateMatches(List<Map<String, dynamic>> rows) {
       }
       row['durationMinutes'] = duration;
     }
+    row['homeJerseyArgb'] = _readInt(row['homeJerseyArgb']);
+    row['awayJerseyArgb'] = _readInt(row['awayJerseyArgb']);
+    row['jerseyConflictDismissed'] =
+        row['jerseyConflictDismissed'] == true ||
+        row['jerseyConflictDismissed'] == 1;
     final series = row['seriesJson'];
     if (series != null) {
       if (series is! String) {
@@ -424,6 +472,105 @@ void _validateMatches(List<Map<String, dynamic>> rows) {
         throw BackupException('matches.seriesJson is invalid.');
       }
     }
+  }
+}
+
+void _validateNotifications(List<Map<String, dynamic>> rows) {
+  final ids = <int>{};
+  for (final row in rows) {
+    _requireInt(row, 'id', 'notifications');
+    _requireString(row, 'scope', 'notifications');
+    _requireString(row, 'title', 'notifications');
+    _requireString(row, 'body', 'notifications');
+    _requireString(row, 'createdByRole', 'notifications');
+    if (!ids.add(row['id'] as int)) {
+      throw BackupException('Duplicate notification id ${row['id']}.');
+    }
+    final scope = row['scope'] as String;
+    if (scope != 'league' && scope != 'team') {
+      throw BackupException('notifications.scope must be league or team.');
+    }
+    row['title'] = _clampName(row['title'] as String, max: 120);
+    row['body'] = _clampName(row['body'] as String, max: 2000);
+    row['leagueId'] = _readInt(row['leagueId']);
+    row['teamId'] = _readInt(row['teamId']);
+    row['createdAt'] = _requireEpoch(
+      row['createdAt'],
+      'notifications.createdAt',
+    );
+  }
+}
+
+void _validateReferees(List<Map<String, dynamic>> rows) {
+  final ids = <int>{};
+  for (final row in rows) {
+    _requireInt(row, 'id', 'referees');
+    _requireString(row, 'displayName', 'referees');
+    if (!ids.add(row['id'] as int)) {
+      throw BackupException('Duplicate referee id ${row['id']}.');
+    }
+    row['displayName'] = _clampName(row['displayName'] as String, max: 80);
+    row['phone'] = _sanitizeOptionalText(row['phone'], max: 40);
+    row['email'] = _sanitizeOptionalText(row['email'], max: 120);
+    row['notes'] = _sanitizeOptionalText(row['notes'], max: 500);
+    row['active'] =
+        row['active'] == null || row['active'] == true || row['active'] == 1;
+    row['createdAt'] = _requireEpoch(row['createdAt'], 'referees.createdAt');
+  }
+  _assignAccessCodes(rows, 'accessCode', refereeCodeLength);
+}
+
+void _validateRefereeLeagueLinks(List<Map<String, dynamic>> rows) {
+  for (final row in rows) {
+    _requireInt(row, 'id', 'refereeLeagueLinks');
+    _requireInt(row, 'refereeId', 'refereeLeagueLinks');
+    _requireInt(row, 'leagueId', 'refereeLeagueLinks');
+    row['allDivisions'] =
+        row['allDivisions'] == null ||
+        row['allDivisions'] == true ||
+        row['allDivisions'] == 1;
+    row['divisionIdsJson'] = _sanitizeIdListJson(row['divisionIdsJson']);
+  }
+}
+
+void _validateRefereeAvailability(List<Map<String, dynamic>> rows) {
+  for (final row in rows) {
+    _requireInt(row, 'id', 'refereeAvailability');
+    _requireInt(row, 'refereeId', 'refereeAvailability');
+    _requireInt(row, 'startMinutes', 'refereeAvailability');
+    _requireInt(row, 'endMinutes', 'refereeAvailability');
+    row['weekday'] = _readInt(row['weekday']);
+    row['specificDate'] = _optionalEpoch(row['specificDate']);
+    row['startMinutes'] = _clampInt(
+      row['startMinutes'],
+      0,
+      24 * 60,
+      fallback: 0,
+    );
+    row['endMinutes'] = _clampInt(
+      row['endMinutes'],
+      0,
+      24 * 60,
+      fallback: 24 * 60,
+    );
+  }
+}
+
+void _validateMatchReferees(List<Map<String, dynamic>> rows) {
+  for (final row in rows) {
+    _requireInt(row, 'id', 'matchReferees');
+    _requireInt(row, 'matchId', 'matchReferees');
+    _requireInt(row, 'refereeId', 'matchReferees');
+    _requireString(row, 'role', 'matchReferees');
+    final role = row['role'] as String;
+    if (role != 'center' && role != 'assistant') {
+      throw BackupException('matchReferees.role must be center or assistant.');
+    }
+    final status = (row['status'] as String?) ?? 'assigned';
+    if (status != 'assigned' && status != 'confirmed' && status != 'declined') {
+      throw BackupException('matchReferees.status is invalid.');
+    }
+    row['status'] = status;
   }
 }
 
@@ -453,6 +600,7 @@ void _validateVenues(List<Map<String, dynamic>> rows) {
 /// can still restore. Mutates [tables] in place.
 void _pruneOrphanRows(Map<String, List<Map<String, dynamic>>> tables) {
   final teamIds = {for (final r in tables['teams']!) r['id'] as int};
+  final refereeIds = {for (final r in tables['referees']!) r['id'] as int};
   final listIds = {for (final r in tables['teamLists']!) r['id'] as int};
   final leagueIds = {for (final r in tables['leagues']!) r['id'] as int};
 
@@ -548,6 +696,29 @@ void _pruneOrphanRows(Map<String, List<Map<String, dynamic>>> tables) {
       r['venueId'] = null;
     }
   }
+  final matchIds = {for (final r in tables['matches']!) r['id'] as int};
+  tables['notifications'] = [
+    for (final r in tables['notifications']!)
+      if ((r['leagueId'] == null || leagueIds.contains(r['leagueId'] as int)) &&
+          (r['teamId'] == null || teamIds.contains(r['teamId'] as int)))
+        r,
+  ];
+  tables['refereeLeagueLinks'] = [
+    for (final r in tables['refereeLeagueLinks']!)
+      if (refereeIds.contains(r['refereeId'] as int) &&
+          leagueIds.contains(r['leagueId'] as int))
+        r,
+  ];
+  tables['refereeAvailability'] = [
+    for (final r in tables['refereeAvailability']!)
+      if (refereeIds.contains(r['refereeId'] as int)) r,
+  ];
+  tables['matchReferees'] = [
+    for (final r in tables['matchReferees']!)
+      if (matchIds.contains(r['matchId'] as int) &&
+          refereeIds.contains(r['refereeId'] as int))
+        r,
+  ];
 }
 
 int _asInt(dynamic value, {required int fallback}) {
@@ -607,6 +778,27 @@ String _sanitizeConfigJson(dynamic value) {
     );
   } catch (_) {
     throw BackupException('configJson is not valid JSON.');
+  }
+}
+
+String _sanitizeIdListJson(dynamic value) {
+  if (value == null) return '[]';
+  if (value is List) {
+    return jsonEncode([
+      for (final item in value)
+        if (item is int) item else if (item is num) item.round(),
+    ]);
+  }
+  if (value is! String) return '[]';
+  try {
+    final decoded = jsonDecode(value);
+    if (decoded is! List) return '[]';
+    return jsonEncode([
+      for (final item in decoded)
+        if (item is int) item else if (item is num) item.round(),
+    ]);
+  } catch (_) {
+    return '[]';
   }
 }
 

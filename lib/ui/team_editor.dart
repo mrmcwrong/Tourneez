@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tourneez/data/logo_storage.dart';
+import 'package:tourneez/domain/jersey_colors.dart';
 import 'package:tourneez/domain/match_odds.dart';
 import 'package:tourneez/domain/models.dart';
 import 'package:tourneez/domain/venue_maps.dart';
+import 'package:tourneez/domain/access_codes.dart';
 import 'package:tourneez/providers/providers.dart';
+import 'package:tourneez/ui/access_code_card.dart';
 import 'package:tourneez/ui/hsv_color_picker.dart';
 import 'package:tourneez/ui/venue_editor.dart';
 import 'package:tourneez/ui/widgets.dart';
@@ -39,20 +42,35 @@ class _TeamEditorSheetState extends ConsumerState<TeamEditorSheet> {
   bool _clearLogo = false;
   bool _saving = false;
   late int _colorArgb;
+  late int _homeJersey;
+  late int _awayJersey;
+  int? _thirdJersey;
+  int? _fourthJersey;
   late bool _showLogoCircle;
   late double _power;
   int? _homeVenueId;
   String? _homeVenueLabel;
+  late String _accessCode;
+  late String _coachCode;
 
   @override
   void initState() {
     super.initState();
     _name = TextEditingController(text: widget.team?.name ?? '');
-    _colorArgb = widget.team?.colorArgb ?? presetTeamColors.first;
+    _homeJersey =
+        widget.team?.homeJerseyArgb ??
+        widget.team?.colorArgb ??
+        presetTeamColors.first;
+    _colorArgb = _homeJersey;
+    _awayJersey = widget.team?.awayJerseyArgb ?? defaultAwayKitArgb;
+    _thirdJersey = widget.team?.thirdJerseyArgb;
+    _fourthJersey = widget.team?.fourthJerseyArgb;
     _showLogoCircle = widget.team?.showLogoCircle ?? true;
     _power = (widget.team?.powerRating ?? 50).toDouble();
     _homeVenueId = widget.team?.homeVenueId;
     _homeVenueLabel = widget.team?.homeLocation;
+    _accessCode = widget.team?.accessCode ?? '';
+    _coachCode = widget.team?.coachCode ?? '';
     if (_homeVenueId != null &&
         (_homeVenueLabel == null || _homeVenueLabel!.isEmpty)) {
       _homeVenueLabel = 'Venue #$_homeVenueId';
@@ -63,6 +81,20 @@ class _TeamEditorSheetState extends ConsumerState<TeamEditorSheet> {
   void dispose() {
     _name.dispose();
     super.dispose();
+  }
+
+  int _freshKit() {
+    const candidates = [0xFF111827, 0xFFB91C1C, 0xFFF59E0B, 0xFF2563EB];
+    final used = {
+      _homeJersey & 0xFFFFFF,
+      _awayJersey & 0xFFFFFF,
+      if (_thirdJersey != null) _thirdJersey! & 0xFFFFFF,
+      if (_fourthJersey != null) _fourthJersey! & 0xFFFFFF,
+    };
+    for (final color in candidates) {
+      if (!used.contains(color & 0xFFFFFF)) return color;
+    }
+    return 0xFF111827;
   }
 
   Future<void> _pickLogo() async {
@@ -134,6 +166,10 @@ class _TeamEditorSheetState extends ConsumerState<TeamEditorSheet> {
           name: name,
           sourceLogoPath: _pickedPath,
           colorArgb: _colorArgb,
+          homeJerseyArgb: _homeJersey,
+          awayJerseyArgb: _awayJersey,
+          thirdJerseyArgb: _thirdJersey,
+          fourthJerseyArgb: _fourthJersey,
           powerRating: _power.round(),
           homeVenueId: _homeVenueId,
           showLogoCircle: _showLogoCircle,
@@ -146,6 +182,11 @@ class _TeamEditorSheetState extends ConsumerState<TeamEditorSheet> {
           sourceLogoPath: _pickedPath,
           clearLogo: _clearLogo,
           colorArgb: _colorArgb,
+          homeJerseyArgb: _homeJersey,
+          awayJerseyArgb: _awayJersey,
+          thirdJerseyArgb: _thirdJersey,
+          fourthJerseyArgb: _fourthJersey,
+          setExtraKits: true,
           powerRating: _power.round(),
           homeVenueId: _homeVenueId,
           clearHomeVenue: _homeVenueId == null,
@@ -286,10 +327,6 @@ class _TeamEditorSheetState extends ConsumerState<TeamEditorSheet> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Background circle'),
-              subtitle: const Text(
-                'White disc behind the logo on the parent page. '
-                'Turn off when it clashes with the logo.',
-              ),
               value: _showLogoCircle,
               onChanged: (v) => setState(() => _showLogoCircle = v),
             ),
@@ -312,6 +349,58 @@ class _TeamEditorSheetState extends ConsumerState<TeamEditorSheet> {
               textCapitalization: TextCapitalization.words,
               onChanged: (_) => setState(() {}),
             ),
+            if (widget.team != null) ...[
+              const SizedBox(height: 12),
+              AccessCodeCard(
+                title: 'Parent code',
+                code: _accessCode,
+                length: teamCodeLength,
+                onSubmit: (next) async {
+                  await ref
+                      .read(repositoryProvider)
+                      .setTeamAccessCode(id: widget.team!.id, code: next);
+                  final saved = await ref
+                      .read(repositoryProvider)
+                      .getTeam(widget.team!.id);
+                  if (mounted) {
+                    setState(
+                      () => _accessCode = saved?.accessCode ?? _accessCode,
+                    );
+                  }
+                },
+                onRegenerate: () async {
+                  final code = await ref
+                      .read(repositoryProvider)
+                      .regenerateTeamAccessCode(widget.team!.id);
+                  if (mounted) setState(() => _accessCode = code);
+                  return code;
+                },
+              ),
+              const SizedBox(height: 12),
+              AccessCodeCard(
+                title: 'Coach code',
+                code: _coachCode,
+                length: coachCodeLength,
+                onSubmit: (next) async {
+                  await ref
+                      .read(repositoryProvider)
+                      .setTeamCoachCode(id: widget.team!.id, code: next);
+                  final saved = await ref
+                      .read(repositoryProvider)
+                      .getTeam(widget.team!.id);
+                  if (mounted) {
+                    setState(() => _coachCode = saved?.coachCode ?? _coachCode);
+                  }
+                },
+                onRegenerate: () async {
+                  final code = await ref
+                      .read(repositoryProvider)
+                      .regenerateTeamCoachCode(widget.team!.id);
+                  if (mounted) setState(() => _coachCode = code);
+                  return code;
+                },
+              ),
+            ],
             const SizedBox(height: 8),
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -338,10 +427,76 @@ class _TeamEditorSheetState extends ConsumerState<TeamEditorSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            HsvColorPicker(
-              colorArgb: _colorArgb,
-              onChanged: (argb) => setState(() => _colorArgb = argb),
+            Text(
+              'Home kit is the team color. Away kit defaults to white.',
+              style: Theme.of(context).textTheme.bodySmall,
             ),
+            const SizedBox(height: 8),
+            HsvColorPicker(
+              label: 'Home kit',
+              colorArgb: _homeJersey,
+              onChanged: (argb) => setState(() {
+                _homeJersey = argb;
+                _colorArgb = argb;
+              }),
+            ),
+            const SizedBox(height: 8),
+            HsvColorPicker(
+              label: 'Away kit',
+              colorArgb: _awayJersey,
+              onChanged: (argb) => setState(() => _awayJersey = argb),
+            ),
+            if (_thirdJersey == null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _thirdJersey = _freshKit()),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Add a third kit'),
+                ),
+              )
+            else ...[
+              const SizedBox(height: 8),
+              HsvColorPicker(
+                label: 'Third kit',
+                colorArgb: _thirdJersey!,
+                onChanged: (argb) => setState(() => _thirdJersey = argb),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => setState(() {
+                    _thirdJersey = _fourthJersey;
+                    _fourthJersey = null;
+                  }),
+                  child: const Text('Remove third kit'),
+                ),
+              ),
+            ],
+            if (_thirdJersey != null && _fourthJersey == null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _fourthJersey = _freshKit()),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Add a fourth kit'),
+                ),
+              ),
+            if (_fourthJersey != null) ...[
+              const SizedBox(height: 8),
+              HsvColorPicker(
+                label: 'Fourth kit',
+                colorArgb: _fourthJersey!,
+                onChanged: (argb) => setState(() => _fourthJersey = argb),
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => setState(() => _fourthJersey = null),
+                  child: const Text('Remove fourth kit'),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Row(
               children: [

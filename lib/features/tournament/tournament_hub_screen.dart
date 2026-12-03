@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tourneez/domain/jersey_colors.dart';
 import 'package:tourneez/domain/match_odds.dart';
 import 'package:tourneez/domain/models.dart';
 import 'package:tourneez/domain/schedule_format.dart';
@@ -16,11 +17,48 @@ import 'package:tourneez/providers/providers.dart';
 import 'package:tourneez/providers/viewer_provider.dart';
 import 'package:tourneez/ui/viewer_controls.dart';
 import 'package:tourneez/ui/format_config_editor.dart';
+import 'package:tourneez/ui/manager_alerts.dart';
 import 'package:tourneez/ui/theme.dart';
 import 'package:tourneez/ui/team_editor.dart';
 import 'package:tourneez/ui/venue_editor.dart';
 import 'package:tourneez/ui/venue_overview.dart';
 import 'package:tourneez/ui/widgets.dart';
+
+String matchRoundLabel(Match match, int round) {
+  return switch (match.stage) {
+    MatchStage.group => 'Group stage · Round $round',
+    MatchStage.knockout => 'Knockout · Round $round',
+    MatchStage.winners => 'Winners · Round $round',
+    MatchStage.losers => 'Losers · Round $round',
+    MatchStage.grandFinal => 'Grand final',
+    MatchStage.swiss => 'Swiss · Round $round',
+    MatchStage.roundRobin => 'Round $round',
+  };
+}
+
+class _RoundFilter extends StatefulWidget {
+  const _RoundFilter({required this.keys, required this.builder});
+
+  final List<String> keys;
+  final Widget Function(String? selected, ValueChanged<String?> onChanged)
+  builder;
+
+  @override
+  State<_RoundFilter> createState() => _RoundFilterState();
+}
+
+class _RoundFilterState extends State<_RoundFilter> {
+  String? _selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = widget.keys.contains(_selected) ? _selected : null;
+    return widget.builder(
+      selected,
+      (value) => setState(() => _selected = value),
+    );
+  }
+}
 
 class TournamentHubScreen extends ConsumerStatefulWidget {
   const TournamentHubScreen({super.key, required this.tournamentId});
@@ -960,6 +998,7 @@ class _TournamentHubScreenState extends ConsumerState<TournamentHubScreen> {
               ),
               title: Text(tournament.name),
               actions: [
+                if (manager) ManagerAlertsButton(tournamentId: tournament.id),
                 if ((manager || familyView.showVenues) &&
                     tournament.status != TournamentStatus.draft)
                   IconButton(
@@ -1133,24 +1172,28 @@ class _MatchesTab extends ConsumerWidget {
     final teamsAsync = ref.watch(tournamentTeamsProvider(tournament.id));
 
     if (tournament.status == TournamentStatus.draft) {
+      final manager = ref.watch(viewerProvider).isManager;
       return EmptyState(
         icon: Icons.play_circle_outline,
         title: 'Not started yet',
-        message:
-            'Add teams on the Teams tab, then start the tournament to generate fixtures.',
-        action: FilledButton(
-          onPressed: () async {
-            final err = await ref
-                .read(repositoryProvider)
-                .startTournament(tournament.id);
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(err ?? 'Tournament started')),
-              );
-            }
-          },
-          child: const Text('Start tournament'),
-        ),
+        message: manager
+            ? 'Add teams on the Teams tab, then start the tournament to generate fixtures.'
+            : 'This competition has not started yet.',
+        action: manager
+            ? FilledButton(
+                onPressed: () async {
+                  final err = await ref
+                      .read(repositoryProvider)
+                      .startTournament(tournament.id);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(err ?? 'Tournament started')),
+                    );
+                  }
+                },
+                child: const Text('Start tournament'),
+              )
+            : null,
       );
     }
 
@@ -1178,103 +1221,399 @@ class _MatchesTab extends ConsumerWidget {
             manager &&
             (tournament.status == TournamentStatus.active ||
                 tournament.status == TournamentStatus.completed);
-
-        void openMatch(Match m) {
-          if (m.isBye) return;
-          onEditScore(
-            m,
-            m.homeTeamId == null ? null : teams[m.homeTeamId!],
-            m.awayTeamId == null ? null : teams[m.awayTeamId!],
-          );
+        final roundKeys = <String>[];
+        final roundSample = <String, Match>{};
+        for (final match in matches) {
+          final key = '${match.stage.name}:${match.round}';
+          if (roundSample.containsKey(key)) continue;
+          roundSample[key] = match;
+          roundKeys.add(key);
         }
+        return _RoundFilter(
+          keys: roundKeys,
+          builder: (round, selectRound) {
+            final visible = round == null
+                ? matches
+                : matches
+                      .where((m) => '${m.stage.name}:${m.round}' == round)
+                      .toList();
 
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final narrow = constraints.maxWidth < 360;
-                  final segment = onToggleView == null
-                      ? const SizedBox.shrink()
-                      : SegmentedButton<bool>(
-                          segments: [
-                            ButtonSegment(
-                              value: false,
-                              label: narrow ? null : const Text('List'),
-                              icon: const Icon(Icons.view_list, size: 18),
-                              tooltip: 'List',
+            void openMatch(Match m) {
+              if (m.isBye) return;
+              onEditScore(
+                m,
+                m.homeTeamId == null ? null : teams[m.homeTeamId!],
+                m.awayTeamId == null ? null : teams[m.awayTeamId!],
+              );
+            }
+
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: DropdownButton<String?>(
+                    value: round,
+                    isDense: true,
+                    isExpanded: true,
+                    menuMaxHeight: 320,
+                    items: [
+                      const DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text('All rounds'),
+                      ),
+                      for (final key in roundKeys)
+                        DropdownMenuItem<String?>(
+                          value: key,
+                          child: Text(
+                            matchRoundLabel(
+                              roundSample[key]!,
+                              roundSample[key]!.round,
                             ),
-                            ButtonSegment(
-                              value: true,
-                              label: narrow ? null : const Text('Bracket'),
-                              icon: const Icon(
-                                Icons.account_tree_outlined,
-                                size: 18,
-                              ),
-                              tooltip: 'Bracket',
+                          ),
+                        ),
+                    ],
+                    onChanged: selectRound,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final narrow = constraints.maxWidth < 360;
+                      final segment = onToggleView == null
+                          ? const SizedBox.shrink()
+                          : SegmentedButton<bool>(
+                              segments: [
+                                ButtonSegment(
+                                  value: false,
+                                  label: narrow ? null : const Text('List'),
+                                  icon: const Icon(Icons.view_list, size: 18),
+                                  tooltip: 'List',
+                                ),
+                                ButtonSegment(
+                                  value: true,
+                                  label: narrow ? null : const Text('Bracket'),
+                                  icon: const Icon(
+                                    Icons.account_tree_outlined,
+                                    size: 18,
+                                  ),
+                                  tooltip: 'Bracket',
+                                ),
+                              ],
+                              selected: {showBracket},
+                              onSelectionChanged: (s) => onToggleView!(s.first),
+                            );
+                      final simple = FilterChip(
+                        avatar: Icon(
+                          simplifiedView
+                              ? Icons.image_outlined
+                              : Icons.image_not_supported_outlined,
+                          size: 18,
+                        ),
+                        label: const Text('Simple'),
+                        selected: simplifiedView,
+                        onSelected: onToggleSimplified,
+                        // The avatar already swaps to show state; the extra tick
+                        // just crowds the chip.
+                        showCheckmark: false,
+                        visualDensity: VisualDensity.compact,
+                      );
+                      if (narrow) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (onToggleView != null) segment,
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: simple,
                             ),
                           ],
-                          selected: {showBracket},
-                          onSelectionChanged: (s) => onToggleView!(s.first),
                         );
-                  final simple = FilterChip(
-                    avatar: Icon(
-                      simplifiedView
-                          ? Icons.image_outlined
-                          : Icons.image_not_supported_outlined,
-                      size: 18,
-                    ),
-                    label: const Text('Simple'),
-                    selected: simplifiedView,
-                    onSelected: onToggleSimplified,
-                    // The avatar already swaps to show state; the extra tick
-                    // just crowds the chip.
-                    showCheckmark: false,
-                    visualDensity: VisualDensity.compact,
-                  );
-                  if (narrow) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (onToggleView != null) segment,
-                        const SizedBox(height: 8),
-                        Align(alignment: Alignment.centerRight, child: simple),
-                      ],
-                    );
-                  }
-                  return Row(
-                    children: [
-                      if (onToggleView != null) Expanded(child: segment),
-                      if (onToggleView == null) const Spacer(),
-                      const SizedBox(width: 8),
-                      simple,
-                    ],
-                  );
-                },
-              ),
-            ),
-            Expanded(
-              child: showBracket && onToggleView != null
-                  ? BracketView(
-                      matches: matches,
-                      teamsById: teams,
-                      simplified: simplifiedView,
-                      onMatchTap: openMatch,
-                    )
-                  : _MatchesList(
-                      matches: matches,
-                      teams: teams,
-                      canEdit: canEdit,
-                      simplified: simplifiedView,
-                      onEditScore: onEditScore,
-                      onSimulate: onSimulate,
-                      showPower: showPower,
-                    ),
-            ),
-          ],
+                      }
+                      return Row(
+                        children: [
+                          if (onToggleView != null) Expanded(child: segment),
+                          if (onToggleView == null) const Spacer(),
+                          const SizedBox(width: 8),
+                          simple,
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: showBracket && onToggleView != null
+                      ? BracketView(
+                          matches: visible,
+                          teamsById: teams,
+                          simplified: simplifiedView,
+                          onMatchTap: openMatch,
+                        )
+                      : _MatchesList(
+                          matches: visible,
+                          teams: teams,
+                          canEdit: canEdit,
+                          simplified: simplifiedView,
+                          onEditScore: onEditScore,
+                          onSimulate: onSimulate,
+                          showPower: showPower,
+                          onDismissJersey: manager
+                              ? (m) => ref
+                                    .read(repositoryProvider)
+                                    .dismissJerseyConflict(m.id)
+                              : null,
+                          onAutoFixJersey: manager
+                              ? (m) async {
+                                  final message = await ref
+                                      .read(repositoryProvider)
+                                      .autoFixMatchJerseys(m.id);
+                                  if (message != null && context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(message)),
+                                    );
+                                  }
+                                }
+                              : null,
+                          onEditJersey: manager
+                              ? (m) => _editJerseys(context, ref, m)
+                              : null,
+                          onAssignReferees: manager
+                              ? (m) => _assignReferees(context, ref, m)
+                              : null,
+                        ),
+                ),
+              ],
+            );
+          },
         );
       },
+    );
+  }
+}
+
+Future<void> _editJerseys(
+  BuildContext context,
+  WidgetRef ref,
+  Match match,
+) async {
+  final library =
+      ref.read(teamsProvider).asData?.value ??
+      await ref.read(repositoryProvider).getTeams();
+  Team? findTeam(int? id) => library.where((team) => team.id == id).firstOrNull;
+  final homeTeam = findTeam(match.homeTeamId);
+  final awayTeam = findTeam(match.awayTeamId);
+  List<int> kitsFor(Team? team, int? current) {
+    if (team == null) return [?current];
+    return ownedKits(
+      colorArgb: team.colorArgb,
+      homeJerseyArgb: team.homeJerseyArgb,
+      awayJerseyArgb: team.awayJerseyArgb,
+      thirdJerseyArgb: team.thirdJerseyArgb,
+      fourthJerseyArgb: team.fourthJerseyArgb,
+    );
+  }
+
+  final homeKits = kitsFor(homeTeam, match.homeJerseyArgb);
+  final awayKits = kitsFor(awayTeam, match.awayJerseyArgb);
+  if (homeKits.isEmpty || awayKits.isEmpty || !context.mounted) return;
+  var home = homeKits.firstWhere(
+    (kit) =>
+        match.homeJerseyArgb != null &&
+        (kit & 0xFFFFFF) == (match.homeJerseyArgb! & 0xFFFFFF),
+    orElse: () => homeKits.first,
+  );
+  var away = awayKits.firstWhere(
+    (kit) =>
+        match.awayJerseyArgb != null &&
+        (kit & 0xFFFFFF) == (match.awayJerseyArgb! & 0xFFFFFF),
+    orElse: () => awayKits.first,
+  );
+  final saved = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setLocal) => AlertDialog(
+        title: const Text('Jersey colors'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _KitChoices(
+              label: homeTeam?.name ?? 'Home',
+              kits: homeKits,
+              selected: home,
+              onPick: (kit) => setLocal(() => home = kit),
+            ),
+            const SizedBox(height: 16),
+            _KitChoices(
+              label: awayTeam?.name ?? 'Away',
+              kits: awayKits,
+              selected: away,
+              onPick: (kit) => setLocal(() => away = kit),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (saved != true) return;
+  await ref
+      .read(repositoryProvider)
+      .setMatchJerseys(
+        matchId: match.id,
+        homeJerseyArgb: home,
+        awayJerseyArgb: away,
+      );
+}
+
+class _KitChoices extends StatelessWidget {
+  const _KitChoices({
+    required this.label,
+    required this.kits,
+    required this.selected,
+    required this.onPick,
+  });
+
+  final String label;
+  final List<int> kits;
+  final int selected;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final kit in kits)
+              InkWell(
+                onTap: () => onPick(kit),
+                customBorder: const CircleBorder(),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Color(kit),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: (kit & 0xFFFFFF) == (selected & 0xFFFFFF)
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(
+                              context,
+                            ).colorScheme.outline.withValues(alpha: 0.6),
+                      width: (kit & 0xFFFFFF) == (selected & 0xFFFFFF) ? 3 : 1,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+Future<void> _assignReferees(
+  BuildContext context,
+  WidgetRef ref,
+  Match match,
+) async {
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) => _RefereeAssignSheet(match: match),
+  );
+}
+
+class _RefereeAssignSheet extends ConsumerWidget {
+  const _RefereeAssignSheet({required this.match});
+
+  final Match match;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final referees =
+        ref.watch(refereesProvider).asData?.value ?? const <Referee>[];
+    final assigned =
+        ref.watch(matchRefereesProvider(match.id)).asData?.value ??
+        const <MatchReferee>[];
+    final assignedIds = {for (final row in assigned) row.refereeId};
+    return SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          const ListTile(
+            title: Text('Officials'),
+            subtitle: Text(
+              'Assigning someone who already has a game nearby shows a warning.',
+            ),
+          ),
+          if (referees.isEmpty)
+            const ListTile(
+              title: Text('Add referees from the referees screen.'),
+            ),
+          for (final referee in referees)
+            CheckboxListTile(
+              value: assignedIds.contains(referee.id),
+              title: Text(referee.displayName),
+              subtitle: Text(
+                assigned
+                        .where((row) => row.refereeId == referee.id)
+                        .map((row) => '${row.role.name} · ${row.status.name}')
+                        .firstOrNull ??
+                    (referee.active ? 'Available to assign' : 'Inactive'),
+              ),
+              onChanged: (checked) async {
+                final repo = ref.read(repositoryProvider);
+                if (checked == true) {
+                  if (match.scheduledAt != null) {
+                    final warning = await repo.refereeBookingWarning(
+                      refereeId: referee.id,
+                      kickoff: match.scheduledAt!,
+                      durationMinutes: match.durationMinutes,
+                      ignoreMatchId: match.id,
+                    );
+                    if (warning != null && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('${referee.displayName}: $warning'),
+                        ),
+                      );
+                    }
+                  }
+                  await repo.assignMatchReferee(
+                    matchId: match.id,
+                    refereeId: referee.id,
+                    role: assignedIds.isEmpty
+                        ? RefereeAssignmentRole.center
+                        : RefereeAssignmentRole.assistant,
+                  );
+                } else {
+                  await repo.removeMatchReferee(
+                    matchId: match.id,
+                    refereeId: referee.id,
+                  );
+                }
+              },
+            ),
+        ],
+      ),
     );
   }
 }
@@ -1288,6 +1627,10 @@ class _MatchesList extends StatelessWidget {
     this.simplified = false,
     this.onSimulate,
     this.showPower = true,
+    this.onDismissJersey,
+    this.onAutoFixJersey,
+    this.onEditJersey,
+    this.onAssignReferees,
   });
 
   final List<Match> matches;
@@ -1298,6 +1641,10 @@ class _MatchesList extends StatelessWidget {
   final void Function(Match match, TournamentTeam? home, TournamentTeam? away)
   onEditScore;
   final Future<void> Function(Match match)? onSimulate;
+  final void Function(Match match)? onDismissJersey;
+  final void Function(Match match)? onAutoFixJersey;
+  final void Function(Match match)? onEditJersey;
+  final void Function(Match match)? onAssignReferees;
 
   @override
   Widget build(BuildContext context) {
@@ -1323,7 +1670,7 @@ class _MatchesList extends StatelessWidget {
           final round = item;
           final roundMatches = byRound[round]!;
           return _RoundHeader(
-            label: _stageLabel(roundMatches.first, round),
+            label: matchRoundLabel(roundMatches.first, round),
             first: index == 0,
           );
         }
@@ -1348,22 +1695,20 @@ class _MatchesList extends StatelessWidget {
                     m.awayTeamId != null
                 ? () => onSimulate!(m)
                 : null,
+            onDismissJersey: onDismissJersey == null
+                ? null
+                : () => onDismissJersey!(m),
+            onAutoFixJersey: onAutoFixJersey == null
+                ? null
+                : () => onAutoFixJersey!(m),
+            onEditJersey: onEditJersey == null ? null : () => onEditJersey!(m),
+            onAssignReferees: onAssignReferees == null
+                ? null
+                : () => onAssignReferees!(m),
           ),
         );
       },
     );
-  }
-
-  String _stageLabel(Match match, int round) {
-    return switch (match.stage) {
-      MatchStage.group => 'Group stage · Round $round',
-      MatchStage.knockout => 'Knockout · Round $round',
-      MatchStage.winners => 'Winners · Round $round',
-      MatchStage.losers => 'Losers · Round $round',
-      MatchStage.grandFinal => 'Grand final',
-      MatchStage.swiss => 'Swiss · Round $round',
-      MatchStage.roundRobin => 'Round $round',
-    };
   }
 }
 
@@ -1401,6 +1746,10 @@ class _MatchCard extends StatelessWidget {
     this.simplified = false,
     this.onSimulate,
     this.showPower = true,
+    this.onDismissJersey,
+    this.onAutoFixJersey,
+    this.onEditJersey,
+    this.onAssignReferees,
   });
 
   final Match match;
@@ -1411,6 +1760,10 @@ class _MatchCard extends StatelessWidget {
   final bool showPower;
   final VoidCallback onEdit;
   final VoidCallback? onSimulate;
+  final VoidCallback? onDismissJersey;
+  final VoidCallback? onAutoFixJersey;
+  final VoidCallback? onEditJersey;
+  final VoidCallback? onAssignReferees;
 
   @override
   Widget build(BuildContext context) {
@@ -1443,137 +1796,156 @@ class _MatchCard extends StatelessWidget {
     final place = (match.location != null && match.location!.trim().isNotEmpty)
         ? match.location!.trim()
         : home?.homeLocation?.trim();
-    final meta = [
+    final details = <String>[
       if (!simplified && match.scheduledAt != null)
         formatMatchKickoff(match.scheduledAt!),
-      if (place != null && place.isNotEmpty) place,
+      if (!simplified && place != null && place.isNotEmpty) place,
+      if (!simplified && showPower && odds != null) odds.summary,
+    ];
+
+    Widget cornerButton({
+      required String tooltip,
+      required IconData icon,
+      required VoidCallback onPressed,
+    }) {
+      return IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        visualDensity: VisualDensity.compact,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+        icon: Icon(icon, size: 20),
+      );
+    }
+
+    final actions = <Widget>[
+      if (onSimulate != null)
+        cornerButton(
+          tooltip: 'Simulate this match',
+          icon: Icons.casino_outlined,
+          onPressed: onSimulate!,
+        ),
+      if (onAssignReferees != null)
+        cornerButton(
+          tooltip: 'Add referees',
+          icon: Icons.sports,
+          onPressed: onAssignReferees!,
+        ),
+      if (onEditJersey != null)
+        cornerButton(
+          tooltip: 'Edit jersey colors',
+          icon: Icons.palette_outlined,
+          onPressed: onEditJersey!,
+        ),
     ];
 
     return TourneezCard(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: EdgeInsets.symmetric(
-        horizontal: simplified ? 10 : 14,
-        vertical: simplified ? 16 : 14,
+      padding: EdgeInsets.fromLTRB(
+        simplified ? 12 : 16,
+        simplified ? 12 : 14,
+        simplified ? 6 : 8,
+        simplified ? 6 : 8,
       ),
       color: tint == null
           ? null
           : Color.alphaBlend(tint, Theme.of(context).cardTheme.color!),
-      onTap: match.isBye ? null : onEdit,
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: _TeamSide(
-                  team: home,
-                  placeholder: match.homeTeamId == null ? 'TBD' : null,
-                  alignEnd: false,
-                  simplified: simplified,
-                  // Dim the side that lost so results scan at a glance.
-                  faded: winner != null && winner != match.homeTeamId,
-                  bold: winner != null && winner == match.homeTeamId,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: ScorePill(
-                  text: scoreText,
-                  subtitle: !simplified ? match.groupLabel : null,
-                  emphasis: match.isCompleted,
-                  fontSize: simplified ? 18 : 16,
-                ),
-              ),
-              Expanded(
-                child: _TeamSide(
-                  team: away,
-                  placeholder: match.isBye
-                      ? 'Bye'
-                      : (match.awayTeamId == null ? 'TBD' : null),
-                  alignEnd: true,
-                  simplified: simplified,
-                  faded: winner != null && winner != match.awayTeamId,
-                  bold: winner != null && winner == match.awayTeamId,
-                ),
-              ),
-              if (!simplified && onSimulate != null)
-                IconButton(
-                  tooltip: 'Simulate this match',
-                  onPressed: onSimulate,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.casino_outlined, size: 20),
-                ),
-            ],
-          ),
-          if (meta.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
-                meta.join('  ·  '),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: scheme.onSurface.withValues(alpha: 0.55),
-                ),
-              ),
-            ),
-          if (!simplified && showPower && odds != null) ...[
-            const SizedBox(height: 8),
-            _OddsBar(odds: odds),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Win-probability strip under an unplayed fixture. A bar carries the
-/// matchup's shape faster than the percentages alone.
-class _OddsBar extends StatelessWidget {
-  const _OddsBar({required this.odds});
-
-  final MatchOdds odds;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    // Flex needs whole numbers; thousandths keep thin slivers visible.
-    int share(double v) => (v * 1000).round().clamp(0, 1000);
-
-    return Column(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(TourneezTokens.radiusPill),
-          child: SizedBox(
-            height: 4,
+          InkWell(
+            onTap: match.isBye ? null : onEdit,
             child: Row(
               children: [
                 Expanded(
-                  flex: share(odds.homeWin),
-                  child: ColoredBox(color: scheme.primary),
-                ),
-                if (odds.draw > 0)
-                  Expanded(
-                    flex: share(odds.draw),
-                    child: ColoredBox(
-                      color: scheme.onSurface.withValues(alpha: 0.18),
-                    ),
+                  child: _TeamSide(
+                    team: home,
+                    placeholder: match.homeTeamId == null ? 'TBD' : null,
+                    alignEnd: false,
+                    simplified: simplified,
+                    // Dim the side that lost so results scan at a glance.
+                    faded: winner != null && winner != match.homeTeamId,
+                    bold: winner != null && winner == match.homeTeamId,
                   ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: ScorePill(
+                    text: scoreText,
+                    emphasis: match.isCompleted,
+                    fontSize: simplified ? 20 : 18,
+                  ),
+                ),
                 Expanded(
-                  flex: share(odds.awayWin),
-                  child: ColoredBox(color: scheme.secondary),
+                  child: _TeamSide(
+                    team: away,
+                    placeholder: match.isBye
+                        ? 'Bye'
+                        : (match.awayTeamId == null ? 'TBD' : null),
+                    alignEnd: true,
+                    simplified: simplified,
+                    faded: winner != null && winner != match.awayTeamId,
+                    bold: winner != null && winner == match.awayTeamId,
+                  ),
                 ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          odds.summary,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: scheme.onSurface.withValues(alpha: 0.55),
-          ),
-        ),
-      ],
+          if (details.isNotEmpty || actions.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      details.join('  ·  '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurface.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ),
+                  ...actions,
+                ],
+              ),
+            ),
+          if (canEdit &&
+              match.homeJerseyArgb != null &&
+              match.awayJerseyArgb != null &&
+              !match.jerseyConflictDismissed &&
+              jerseysAreConfusing(match.homeJerseyArgb!, match.awayJerseyArgb!))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Column(
+                children: [
+                  Text(
+                    'Potentially confusing colors',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelMedium?.copyWith(color: scheme.error),
+                  ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
+                      TextButton(
+                        onPressed: onDismissJersey,
+                        child: const Text('Dismiss'),
+                      ),
+                      TextButton(
+                        onPressed: onEditJersey,
+                        child: const Text('Edit colors'),
+                      ),
+                      TextButton(
+                        onPressed: onAutoFixJersey,
+                        child: const Text('Auto-fix'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -1604,7 +1976,7 @@ class _TeamSide extends StatelessWidget {
     final name = team?.displayName ?? placeholder ?? '—';
     if (simplified) {
       final width = MediaQuery.sizeOf(context).width;
-      final logoSize = (width * 0.2).clamp(56.0, 92.0);
+      final logoSize = (width * 0.2).clamp(56.0, 80.0);
       return Center(
         child: Opacity(
           opacity: faded ? 0.42 : 1,
@@ -1625,13 +1997,13 @@ class _TeamSide extends StatelessWidget {
         path: team?.logoPath,
         name: name,
         colorArgb: team?.colorArgb,
-        size: 32,
+        size: 46,
       ),
     );
 
     final children = [
       logo,
-      const SizedBox(width: 10),
+      const SizedBox(width: 12),
       Flexible(
         child: Text(
           name,
@@ -1639,9 +2011,9 @@ class _TeamSide extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-            fontSize: 14,
-            height: 1.25,
+            fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+            fontSize: 17,
+            height: 1.2,
             color: faded
                 ? scheme.onSurface.withValues(alpha: 0.5)
                 : scheme.onSurface,
@@ -2629,14 +3001,6 @@ class _SettingsTabState extends ConsumerState<_SettingsTab> {
             settings: _config.familyView,
             onChanged: (next) =>
                 setState(() => _config = _config.copyWith(familyView: next)),
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              'What families see is set on the league.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
           ),
         const SizedBox(height: 8),
         TextField(

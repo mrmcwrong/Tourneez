@@ -1,3 +1,4 @@
+import 'package:tourneez/app_kind.dart';
 import 'package:tourneez/domain/series_score.dart';
 
 enum TournamentCategory { bracket, league, hybrid }
@@ -480,27 +481,42 @@ class FamilyViewSettings {
   }
 }
 
-enum AppRole { manager, family }
+enum AppRole { manager, coach, parent, referee }
 
 class ViewerSettings {
-  const ViewerSettings({this.role = AppRole.manager, this.familyTeamId});
+  const ViewerSettings({
+    this.role = AppRole.manager,
+    this.familyTeamId,
+    this.refereeId,
+  });
 
   final AppRole role;
   final int? familyTeamId;
+  final int? refereeId;
 
-  bool get isManager => role == AppRole.manager;
-  bool get isFamily => role == AppRole.family;
+  /// League-office powers. Always false in the family app, even if a saved
+  /// role says manager, so that install cannot open league setup.
+  bool get isManager => !AppKind.portal && role == AppRole.manager;
+  bool get isCoach => role == AppRole.coach;
+  bool get isParent => role == AppRole.parent;
+  bool get isReferee => role == AppRole.referee;
+
+  /// Coach and parent share the read-only family schedule.
+  bool get isFamily => isCoach || isParent;
 
   ViewerSettings copyWith({
     AppRole? role,
     int? familyTeamId,
     bool clearFamilyTeam = false,
+    int? refereeId,
+    bool clearReferee = false,
   }) {
     return ViewerSettings(
       role: role ?? this.role,
       familyTeamId: clearFamilyTeam
           ? null
           : (familyTeamId ?? this.familyTeamId),
+      refereeId: clearReferee ? null : (refereeId ?? this.refereeId),
     );
   }
 }
@@ -515,6 +531,10 @@ class Team {
     this.homeLocation,
     this.homeVenueId,
     this.showLogoCircle = true,
+    this.homeJerseyArgb,
+    this.awayJerseyArgb,
+    this.thirdJerseyArgb,
+    this.fourthJerseyArgb,
     this.titles = const [],
     this.promotionsWon = 0,
     this.relegations = 0,
@@ -524,6 +544,8 @@ class Team {
     this.careerLost = 0,
     this.careerGoalsFor = 0,
     this.careerGoalsAgainst = 0,
+    this.accessCode = '',
+    this.coachCode = '',
     required this.createdAt,
   });
 
@@ -542,6 +564,16 @@ class Team {
   /// White disc behind the logo on the parent page.
   final bool showLogoCircle;
 
+  /// Kit when this team is listed as home. Null uses [colorArgb].
+  final int? homeJerseyArgb;
+
+  /// Kit when this team is listed as away. Null uses white.
+  final int? awayJerseyArgb;
+
+  /// Optional extra kits. Null until added in team settings.
+  final int? thirdJerseyArgb;
+  final int? fourthJerseyArgb;
+
   /// Specific tournament/league titles won (newest last).
   final List<String> titles;
   final int promotionsWon;
@@ -552,6 +584,12 @@ class Team {
   final int careerLost;
   final int careerGoalsFor;
   final int careerGoalsAgainst;
+
+  /// 8-letter parent code.
+  final String accessCode;
+
+  /// 9-letter coach code.
+  final String coachCode;
   final DateTime createdAt;
 
   int get titlesWon => titles.length;
@@ -759,6 +797,9 @@ class Match {
     this.venueId,
     this.seriesJson,
     this.series,
+    this.homeJerseyArgb,
+    this.awayJerseyArgb,
+    this.jerseyConflictDismissed = false,
   });
 
   final int id;
@@ -790,6 +831,15 @@ class Match {
 
   /// Parsed series state when [seriesJson] is present.
   final SeriesScore? series;
+
+  /// Jersey the home side wears for this fixture.
+  final int? homeJerseyArgb;
+
+  /// Jersey the away side wears for this fixture.
+  final int? awayJerseyArgb;
+
+  /// True when a manager dismissed the confusing-colors warning.
+  final bool jerseyConflictDismissed;
 
   bool get isBye => status == MatchStatus.bye;
   bool get isCompleted =>
@@ -828,6 +878,116 @@ class Match {
     if (awayScore! > homeScore!) return homeTeamId;
     return null;
   }
+}
+
+enum NotificationScope { league, team }
+
+class AppNotification {
+  const AppNotification({
+    required this.id,
+    required this.scope,
+    this.leagueId,
+    this.teamId,
+    required this.title,
+    required this.body,
+    required this.createdAt,
+    required this.createdByRole,
+  });
+
+  final int id;
+  final NotificationScope scope;
+  final int? leagueId;
+  final int? teamId;
+  final String title;
+  final String body;
+  final DateTime createdAt;
+  final String createdByRole;
+}
+
+class Referee {
+  const Referee({
+    required this.id,
+    required this.displayName,
+    this.phone,
+    this.email,
+    this.notes,
+    this.active = true,
+    this.accessCode = '',
+    required this.createdAt,
+  });
+
+  final int id;
+  final String displayName;
+  final String? phone;
+  final String? email;
+  final String? notes;
+  final bool active;
+
+  /// 10-letter code this official enters in the family app.
+  final String accessCode;
+  final DateTime createdAt;
+}
+
+class RefereeLeagueLink {
+  const RefereeLeagueLink({
+    required this.id,
+    required this.refereeId,
+    required this.leagueId,
+    this.allDivisions = true,
+    this.divisionIds = const [],
+  });
+
+  final int id;
+  final int refereeId;
+  final int leagueId;
+  final bool allDivisions;
+  final List<int> divisionIds;
+
+  bool coversDivision(int? divisionId) {
+    if (allDivisions) return true;
+    if (divisionId == null) return false;
+    return divisionIds.contains(divisionId);
+  }
+}
+
+class RefereeAvailability {
+  const RefereeAvailability({
+    required this.id,
+    required this.refereeId,
+    this.weekday,
+    this.specificDate,
+    required this.startMinutes,
+    required this.endMinutes,
+  });
+
+  final int id;
+  final int refereeId;
+
+  /// 0 = Monday … 6 = Sunday.
+  final int? weekday;
+  final DateTime? specificDate;
+  final int startMinutes;
+  final int endMinutes;
+}
+
+enum RefereeAssignmentRole { center, assistant }
+
+enum RefereeAssignmentStatus { assigned, confirmed, declined }
+
+class MatchReferee {
+  const MatchReferee({
+    required this.id,
+    required this.matchId,
+    required this.refereeId,
+    required this.role,
+    required this.status,
+  });
+
+  final int id;
+  final int matchId;
+  final int refereeId;
+  final RefereeAssignmentRole role;
+  final RefereeAssignmentStatus status;
 }
 
 class StandingRow {

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tourneez/data/backup.dart';
 import 'package:tourneez/domain/models.dart';
+import 'package:tourneez/ui/access_code_card.dart';
 import 'package:tourneez/providers/providers.dart';
 import 'package:tourneez/providers/theme_provider.dart';
 import 'package:tourneez/providers/viewer_provider.dart';
@@ -248,10 +249,7 @@ class AppSettingsScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           const ViewerSwitcherCard(),
-          const SectionHeader(
-            title: 'Appearance',
-            subtitle: 'Follow the system, or lock the app to one look.',
-          ),
+          const SectionHeader(title: 'Appearance'),
           TourneezCard(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
             child: Column(
@@ -283,21 +281,13 @@ class AppSettingsScreen extends ConsumerWidget {
                     ref.read(themeModeProvider.notifier).setMode(s.first);
                   },
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  'Theme preference is separate from tournament settings.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurface.withValues(alpha: 0.62),
-                  ),
-                ),
               ],
             ),
           ),
           if (manager) ...[
-            const SectionHeader(
-              title: 'Data',
-              subtitle: 'Everything lives on this device until you export it.',
-            ),
+            const SectionHeader(title: 'Family app'),
+            const FamilySiteCard(),
+            const SectionHeader(title: 'Data'),
             TourneezCard(
               padding: EdgeInsets.zero,
               child: Column(

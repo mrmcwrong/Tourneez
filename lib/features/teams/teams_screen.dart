@@ -86,6 +86,10 @@ class _TeamLibraryTab extends ConsumerWidget {
             final team = teams[index];
             final manager = ref.watch(viewerProvider).isManager;
             final subtitle = [
+              if (manager && team.accessCode.isNotEmpty)
+                'Parent ${team.accessCode}',
+              if (manager && team.coachCode.isNotEmpty)
+                'Coach ${team.coachCode}',
               if (team.titles.isNotEmpty)
                 '${team.titles.length} '
                     '${team.titles.length == 1 ? 'title' : 'titles'}',

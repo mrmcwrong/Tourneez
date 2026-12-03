@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tourneez/data/database.dart';
 import 'package:tourneez/data/repository.dart';
+import 'package:tourneez/domain/jersey_colors.dart';
 import 'package:tourneez/domain/models.dart';
+import 'package:tourneez/domain/schedule_format.dart';
 import 'package:tourneez/formats/format_registry.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -151,3 +153,150 @@ final canReorderSeedsProvider = Provider.family<bool, int>((ref, tournamentId) {
   if (matches == null) return false;
   return !matches.any((m) => m.status == MatchStatus.completed);
 });
+
+final notificationsProvider = StreamProvider<List<AppNotification>>((ref) {
+  return ref.watch(repositoryProvider).watchNotifications();
+});
+
+final refereesProvider = StreamProvider<List<Referee>>((ref) {
+  return ref.watch(repositoryProvider).watchReferees();
+});
+
+final refereeAvailabilityProvider =
+    StreamProvider.family<List<RefereeAvailability>, int>((ref, refereeId) {
+      return ref.watch(repositoryProvider).watchRefereeAvailability(refereeId);
+    });
+
+final leagueRefereeLinksProvider =
+    StreamProvider.family<List<RefereeLeagueLink>, int>((ref, leagueId) {
+      return ref.watch(repositoryProvider).watchLeagueRefereeLinks(leagueId);
+    });
+
+final refereeLinksProvider =
+    StreamProvider.family<List<RefereeLeagueLink>, int>((ref, refereeId) {
+      return ref.watch(repositoryProvider).watchRefereeLinks(refereeId);
+    });
+
+final matchRefereesProvider = StreamProvider.family<List<MatchReferee>, int>((
+  ref,
+  matchId,
+) {
+  return ref.watch(repositoryProvider).watchMatchReferees(matchId);
+});
+
+final allMatchRefereesProvider = StreamProvider<List<MatchReferee>>((ref) {
+  return ref.watch(repositoryProvider).watchAllMatchReferees();
+});
+
+final allMatchesProvider = StreamProvider<List<Match>>((ref) {
+  return ref.watch(repositoryProvider).watchAllMatches();
+});
+
+class ManagerAlert {
+  const ManagerAlert({
+    required this.title,
+    required this.detail,
+    required this.tournamentId,
+  });
+
+  final String title;
+  final String detail;
+  final int tournamentId;
+}
+
+final managerAlertsProvider = Provider<List<ManagerAlert>>((ref) {
+  final matches =
+      ref.watch(allMatchesProvider).asData?.value ?? const <Match>[];
+  final assignments =
+      ref.watch(allMatchRefereesProvider).asData?.value ??
+      const <MatchReferee>[];
+  final tournaments =
+      ref.watch(tournamentsProvider).asData?.value ?? const <Tournament>[];
+  final teams = ref.watch(teamsProvider).asData?.value ?? const <Team>[];
+  final byTournament = {for (final t in tournaments) t.id: t};
+  final byTeam = {for (final t in teams) t.id: t.name};
+  final activeAssignments = assignments
+      .where((a) => a.status != RefereeAssignmentStatus.declined)
+      .toList();
+  final byMatch = <int, List<MatchReferee>>{};
+  for (final assignment in activeAssignments) {
+    byMatch.putIfAbsent(assignment.matchId, () => []).add(assignment);
+  }
+
+  String names(Match match) {
+    final home = byTeam[match.homeTeamId] ?? 'TBD';
+    final away = byTeam[match.awayTeamId] ?? 'TBD';
+    return '$home vs $away';
+  }
+
+  final alerts = <ManagerAlert>[];
+  final playable = matches.where((m) => !m.isBye && !m.isCompleted);
+  for (final match in playable) {
+    final tournament = byTournament[match.tournamentId];
+    if (tournament == null || tournament.status == TournamentStatus.draft) {
+      continue;
+    }
+    final homeKit = match.homeJerseyArgb;
+    final awayKit = match.awayJerseyArgb;
+    if (homeKit != null &&
+        awayKit != null &&
+        !match.jerseyConflictDismissed &&
+        jerseysAreConfusing(homeKit, awayKit)) {
+      alerts.add(
+        ManagerAlert(
+          title: 'Confusing kit colors',
+          detail: names(match),
+          tournamentId: match.tournamentId,
+        ),
+      );
+    }
+    if (match.scheduledAt != null &&
+        match.homeTeamId != null &&
+        match.awayTeamId != null &&
+        (byMatch[match.id]?.isEmpty ?? true)) {
+      alerts.add(
+        ManagerAlert(
+          title: 'No referee assigned',
+          detail: '${names(match)} · ${formatMatchKickoff(match.scheduledAt!)}',
+          tournamentId: match.tournamentId,
+        ),
+      );
+    }
+  }
+
+  final byReferee = <int, List<Match>>{};
+  final matchById = {for (final match in matches) match.id: match};
+  for (final assignment in activeAssignments) {
+    final match = matchById[assignment.matchId];
+    if (match?.scheduledAt == null) continue;
+    byReferee.putIfAbsent(assignment.refereeId, () => []).add(match!);
+  }
+  for (final entry in byReferee.entries) {
+    final games = entry.value
+      ..sort((a, b) => a.scheduledAt!.compareTo(b.scheduledAt!));
+    for (var i = 0; i < games.length; i++) {
+      final a = games[i];
+      final aEnd = matchEndTime(a);
+      for (var j = i + 1; j < games.length; j++) {
+        final b = games[j];
+        if (!b.scheduledAt!.isBefore(aEnd)) break;
+        alerts.add(
+          ManagerAlert(
+            title: 'Referee double-booked',
+            detail: '${names(a)} overlaps ${names(b)}',
+            tournamentId: a.tournamentId,
+          ),
+        );
+      }
+    }
+  }
+  return alerts;
+});
+
+final refereeDutiesProvider =
+    StreamProvider.family<
+      List<({MatchReferee assignment, Match match, Tournament? tournament})>,
+      int
+    >((ref, refereeId) {
+      return ref.watch(repositoryProvider).watchRefereeDuties(refereeId);
+    });

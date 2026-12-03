@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tourneez/domain/models.dart';
+import 'package:tourneez/features/home/coach_home_screen.dart';
 import 'package:tourneez/features/home/parent_home_screen.dart';
+import 'package:tourneez/features/home/referee_home_screen.dart';
 import 'package:tourneez/providers/providers.dart';
 import 'package:tourneez/providers/viewer_provider.dart';
+import 'package:tourneez/ui/manager_alerts.dart';
 import 'package:tourneez/ui/theme.dart';
 import 'package:tourneez/ui/viewer_controls.dart';
 import 'package:tourneez/ui/widgets.dart';
@@ -16,143 +19,163 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tournamentsAsync = ref.watch(tournamentsProvider);
     final leaguesAsync = ref.watch(leaguesProvider);
-    final manager = ref.watch(viewerProvider).isManager;
-    if (!manager) return const ParentHomeScreen();
+    final viewer = ref.watch(viewerProvider);
+    if (viewer.isReferee) return const RefereeHomeScreen();
+    if (viewer.isCoach) return const CoachHomeScreen();
+    if (viewer.isParent) return const ParentHomeScreen();
+    final manager = viewer.isManager;
     final theme = Theme.of(context);
 
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            pinned: true,
-            backgroundColor: theme.scaffoldBackgroundColor,
-            surfaceTintColor: Colors.transparent,
-            scrolledUnderElevation: 0,
-            titleSpacing: 20,
-            shape: Border(
-              bottom: BorderSide(color: TourneezTokens.of(context).hairline),
-            ),
-            title: const BrandWordmark(),
-            actions: [
-              _RoleButton(manager: manager),
-              IconButton(
-                tooltip: 'Teams',
-                onPressed: () => context.push('/teams'),
-                icon: const Icon(Icons.groups_outlined),
+    return IconButtonTheme(
+      data: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.all(6),
+          minimumSize: const Size(36, 36),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+      ),
+      child: Scaffold(
+        body: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              backgroundColor: theme.scaffoldBackgroundColor,
+              surfaceTintColor: Colors.transparent,
+              scrolledUnderElevation: 0,
+              titleSpacing: 20,
+              shape: Border(
+                bottom: BorderSide(color: TourneezTokens.of(context).hairline),
               ),
-              IconButton(
-                tooltip: 'Venues',
-                onPressed: () => context.push('/venues'),
-                icon: const Icon(Icons.place_outlined),
-              ),
-              IconButton(
-                tooltip: 'App settings',
-                onPressed: () => context.push('/settings'),
-                icon: const Icon(Icons.settings_outlined),
-              ),
-              const SizedBox(width: 6),
-            ],
-          ),
-          SliverToBoxAdapter(
-            child: _Hero(
-              tournaments: tournamentsAsync.value ?? const [],
-              leagues: leaguesAsync.value ?? const [],
-            ),
-          ),
-          leaguesAsync.when(
-            loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
-            error: (_, _) => const SliverToBoxAdapter(child: SizedBox.shrink()),
-            data: (leagues) {
-              if (leagues.isEmpty) {
-                return const SliverToBoxAdapter(child: SizedBox.shrink());
-              }
-              return SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                sliver: SliverList.list(
-                  children: [
-                    SectionHeader(title: 'Leagues', count: leagues.length),
-                    for (var i = 0; i < leagues.length; i++)
-                      EntranceFade(
-                        index: i,
-                        child: _LeagueTile(league: leagues[i]),
-                      ),
-                  ],
+              title: const BrandWordmark(),
+              actions: [
+                const ManagerAlertsButton(),
+                _RoleButton(manager: manager),
+                IconButton(
+                  tooltip: 'Referees',
+                  onPressed: () => context.push('/referees'),
+                  icon: const Icon(Icons.sports),
                 ),
-              );
-            },
-          ),
-          tournamentsAsync.when(
-            loading: () => const SliverToBoxAdapter(child: SkeletonList()),
-            error: (e, _) => SliverFillRemaining(
-              hasScrollBody: false,
-              child: EmptyState(
-                icon: Icons.error_outline,
-                title: 'Could not load tournaments',
-                message: friendlyErrorMessage(e),
+                IconButton(
+                  tooltip: 'Teams',
+                  onPressed: () => context.push('/teams'),
+                  icon: const Icon(Icons.groups_outlined),
+                ),
+                IconButton(
+                  tooltip: 'Venues',
+                  onPressed: () => context.push('/venues'),
+                  icon: const Icon(Icons.place_outlined),
+                ),
+                IconButton(
+                  tooltip: 'App settings',
+                  onPressed: () => context.push('/settings'),
+                  icon: const Icon(Icons.settings_outlined),
+                ),
+                const SizedBox(width: 6),
+              ],
+            ),
+            SliverToBoxAdapter(
+              child: _Hero(
+                tournaments: tournamentsAsync.value ?? const [],
+                leagues: leaguesAsync.value ?? const [],
               ),
             ),
-            data: (tournaments) {
-              final leagues = leaguesAsync.value ?? const <League>[];
-              if (tournaments.isEmpty && leagues.isEmpty) {
-                return SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: EmptyState(
-                    icon: Icons.emoji_events_outlined,
-                    title: 'Ready when you are',
-                    message: manager
-                        ? 'Spin up a knockout bracket or a multi-division league with promotion and relegation.'
-                        : 'When a league is published for families, its schedule and scores show up here.',
+            leaguesAsync.when(
+              loading: () => const SliverToBoxAdapter(child: SizedBox.shrink()),
+              error: (_, _) =>
+                  const SliverToBoxAdapter(child: SizedBox.shrink()),
+              data: (leagues) {
+                if (leagues.isEmpty) {
+                  return const SliverToBoxAdapter(child: SizedBox.shrink());
+                }
+                return SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                  sliver: SliverList.list(
+                    children: [
+                      SectionHeader(title: 'Leagues', count: leagues.length),
+                      for (var i = 0; i < leagues.length; i++)
+                        EntranceFade(
+                          index: i,
+                          child: _LeagueTile(league: leagues[i]),
+                        ),
+                    ],
                   ),
                 );
-              }
-
-              final active = tournaments
-                  .where((t) => t.status == TournamentStatus.active)
-                  .toList();
-              final drafts = manager
-                  ? tournaments
-                        .where((t) => t.status == TournamentStatus.draft)
-                        .toList()
-                  : const <Tournament>[];
-              final done = tournaments
-                  .where((t) => t.status == TournamentStatus.completed)
-                  .toList();
-
-              var row = 0;
-              Widget tile(Tournament t) => EntranceFade(
-                index: row++,
-                child: _TournamentTile(tournament: t),
-              );
-
-              return SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
-                sliver: SliverList.list(
-                  children: [
-                    if (active.isNotEmpty) ...[
-                      SectionHeader(title: 'Active', count: active.length),
-                      ...active.map(tile),
-                    ],
-                    if (drafts.isNotEmpty) ...[
-                      SectionHeader(title: 'Drafts', count: drafts.length),
-                      ...drafts.map(tile),
-                    ],
-                    if (done.isNotEmpty) ...[
-                      SectionHeader(title: 'Completed', count: done.length),
-                      ...done.map(tile),
-                    ],
-                  ],
+              },
+            ),
+            tournamentsAsync.when(
+              loading: () => const SliverToBoxAdapter(child: SkeletonList()),
+              error: (e, _) => SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyState(
+                  icon: Icons.error_outline,
+                  title: 'Could not load tournaments',
+                  message: friendlyErrorMessage(e),
                 ),
-              );
-            },
-          ),
-        ],
+              ),
+              data: (tournaments) {
+                final leagues = leaguesAsync.value ?? const <League>[];
+                if (tournaments.isEmpty && leagues.isEmpty) {
+                  return SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: EmptyState(
+                      icon: Icons.emoji_events_outlined,
+                      title: 'Ready when you are',
+                      message: manager
+                          ? 'Spin up a knockout bracket or a multi-division league with promotion and relegation.'
+                          : 'When a league is published for families, its schedule and scores show up here.',
+                    ),
+                  );
+                }
+
+                final active = tournaments
+                    .where((t) => t.status == TournamentStatus.active)
+                    .toList();
+                final drafts = manager
+                    ? tournaments
+                          .where((t) => t.status == TournamentStatus.draft)
+                          .toList()
+                    : const <Tournament>[];
+                final done = tournaments
+                    .where((t) => t.status == TournamentStatus.completed)
+                    .toList();
+
+                var row = 0;
+                Widget tile(Tournament t) => EntranceFade(
+                  index: row++,
+                  child: _TournamentTile(tournament: t),
+                );
+
+                return SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
+                  sliver: SliverList.list(
+                    children: [
+                      if (active.isNotEmpty) ...[
+                        SectionHeader(title: 'Active', count: active.length),
+                        ...active.map(tile),
+                      ],
+                      if (drafts.isNotEmpty) ...[
+                        SectionHeader(title: 'Drafts', count: drafts.length),
+                        ...drafts.map(tile),
+                      ],
+                      if (done.isNotEmpty) ...[
+                        SectionHeader(title: 'Completed', count: done.length),
+                        ...done.map(tile),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        floatingActionButton: manager
+            ? _CreateSpeedDial(
+                onLeague: () => context.push('/create-league'),
+                onTournament: () => context.push('/create'),
+              )
+            : null,
       ),
-      floatingActionButton: manager
-          ? _CreateSpeedDial(
-              onLeague: () => context.push('/create-league'),
-              onTournament: () => context.push('/create'),
-            )
-          : null,
     );
   }
 }
@@ -275,13 +298,14 @@ class _RoleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return IconButton(
-      tooltip: manager ? 'Viewing as manager' : 'Viewing as coach / parent',
+      tooltip: manager ? 'Viewing as manager' : 'Switch view',
       onPressed: () {
         showModalBottomSheet<void>(
           context: context,
           showDragHandle: true,
+          isScrollControlled: true,
           builder: (ctx) => const SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: ViewerSwitcherCard(),
             ),

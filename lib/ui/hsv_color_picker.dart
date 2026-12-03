@@ -1,117 +1,153 @@
 import 'package:flutter/material.dart';
 
-/// Collapsed color control. Open it for a saturation square, hue slider, and hex.
-class HsvColorPicker extends StatefulWidget {
+/// Swatch button. The editor opens in its own dialog so the parent sheet
+/// does not rebuild (and go blank) while the color is dragged.
+class HsvColorPicker extends StatelessWidget {
   const HsvColorPicker({
     super.key,
     required this.colorArgb,
     required this.onChanged,
+    this.label = 'Color',
   });
 
   final int colorArgb;
   final ValueChanged<int> onChanged;
+  final String label;
 
   @override
-  State<HsvColorPicker> createState() => _HsvColorPickerState();
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: OutlinedButton.icon(
+        onPressed: () async {
+          final picked = await showDialog<int>(
+            context: context,
+            useRootNavigator: true,
+            builder: (ctx) => _KitColorDialog(label: label, initial: colorArgb),
+          );
+          if (picked != null) onChanged(picked);
+        },
+        icon: CircleAvatar(radius: 10, backgroundColor: Color(colorArgb)),
+        label: Text(label),
+      ),
+    );
+  }
 }
 
-class _HsvColorPickerState extends State<HsvColorPicker> {
-  bool _open = false;
+class _KitColorDialog extends StatefulWidget {
+  const _KitColorDialog({required this.label, required this.initial});
+
+  final String label;
+  final int initial;
+
+  @override
+  State<_KitColorDialog> createState() => _KitColorDialogState();
+}
+
+class _KitColorDialogState extends State<_KitColorDialog> {
   late HSVColor _hsv;
   late final TextEditingController _hex;
   final _hexFocus = FocusNode();
+  var _disposed = false;
 
   @override
   void initState() {
     super.initState();
-    _hsv = HSVColor.fromColor(Color(widget.colorArgb));
+    _hsv = HSVColor.fromColor(Color(widget.initial));
     _hex = TextEditingController(text: _hexText(_hsv));
   }
 
   @override
-  void didUpdateWidget(covariant HsvColorPicker oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if ((widget.colorArgb & 0xFFFFFF) == (_argb & 0xFFFFFF)) return;
-    _hsv = HSVColor.fromColor(Color(widget.colorArgb));
-    if (!_hexFocus.hasFocus) _hex.text = _hexText(_hsv);
-  }
-
-  @override
   void dispose() {
+    _disposed = true;
     _hex.dispose();
     _hexFocus.dispose();
     super.dispose();
   }
 
-  int get _argb => _hsv.toColor().toARGB32();
-
   void _commit(HSVColor next) {
+    if (!mounted || _disposed) return;
     setState(() => _hsv = next);
-    if (!_hexFocus.hasFocus) _hex.text = _hexText(next);
-    widget.onChanged(next.toColor().toARGB32());
+    if (_hexFocus.hasFocus) return;
+    final text = _hexText(next);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _disposed || _hexFocus.hasFocus || _hex.text == text) {
+        return;
+      }
+      _hex.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final selected = _hsv.toColor();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: () => setState(() => _open = !_open),
-            icon: CircleAvatar(radius: 10, backgroundColor: selected),
-            label: Text(_open ? 'Hide colors' : 'Choose color'),
-          ),
-        ),
-        if (_open) ...[
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 168,
-            child: Row(
-              children: [
-                Expanded(flex: 2, child: ColoredBox(color: selected)),
-                Expanded(
-                  flex: 5,
-                  child: _SaturationSquare(
-                    hsv: _hsv,
-                    onChanged: (saturation, value) {
-                      _commit(_hsv.withSaturation(saturation).withValue(value));
-                    },
+    return AlertDialog(
+      title: Text(widget.label),
+      content: SizedBox(
+        width: 320,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 168,
+              child: Row(
+                children: [
+                  Expanded(flex: 2, child: ColoredBox(color: selected)),
+                  Expanded(
+                    flex: 5,
+                    child: _SaturationSquare(
+                      hsv: _hsv,
+                      onChanged: (saturation, value) {
+                        _commit(
+                          _hsv.withSaturation(saturation).withValue(value),
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          _HueSlider(
-            hue: _hsv.hue,
-            onChanged: (hue) => _commit(_hsv.withHue(hue)),
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _hex,
-            focusNode: _hexFocus,
-            textAlign: TextAlign.center,
-            textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(
-              labelText: 'HEX',
-              floatingLabelAlignment: FloatingLabelAlignment.center,
-              hintText: '#449441',
-              border: OutlineInputBorder(),
-              isDense: true,
+            const SizedBox(height: 14),
+            _HueSlider(
+              hue: _hsv.hue,
+              onChanged: (hue) => _commit(_hsv.withHue(hue)),
             ),
-            onChanged: (value) {
-              final parsed = _parseHex(value);
-              if (parsed == null) return;
-              setState(() {
-                _hsv = HSVColor.fromColor(Color(parsed));
-              });
-              widget.onChanged(parsed);
-            },
-          ),
-        ],
+            const SizedBox(height: 14),
+            TextField(
+              controller: _hex,
+              focusNode: _hexFocus,
+              textAlign: TextAlign.center,
+              textCapitalization: TextCapitalization.characters,
+              decoration: const InputDecoration(
+                labelText: 'HEX',
+                floatingLabelAlignment: FloatingLabelAlignment.center,
+                hintText: '#449441',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              onChanged: (value) {
+                final parsed = _parseHex(value);
+                if (parsed == null) return;
+                setState(() {
+                  _hsv = HSVColor.fromColor(Color(parsed));
+                });
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _hsv.toColor().toARGB32()),
+          child: const Text('Use color'),
+        ),
       ],
     );
   }
@@ -124,6 +160,7 @@ class _SaturationSquare extends StatelessWidget {
   final void Function(double saturation, double value) onChanged;
 
   void _apply(Offset local, double width, double height) {
+    if (width <= 0 || height <= 0) return;
     final saturation = (local.dx / width).clamp(0.0, 1.0);
     final value = (1 - (local.dy / height)).clamp(0.0, 1.0);
     onChanged(saturation, value);
@@ -136,6 +173,9 @@ class _SaturationSquare extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final height = constraints.maxHeight;
+        if (!width.isFinite || !height.isFinite || width < 24 || height < 24) {
+          return const SizedBox.shrink();
+        }
         final dx = hsv.saturation * width;
         final dy = (1 - hsv.value) * height;
         return GestureDetector(
@@ -162,8 +202,8 @@ class _SaturationSquare extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: (dx - 11).clamp(0, width - 22),
-                top: (dy - 11).clamp(0, height - 22),
+                left: _thumbOffset(dx, width),
+                top: _thumbOffset(dy, height),
                 child: IgnorePointer(
                   child: Container(
                     width: 22,
@@ -192,8 +232,10 @@ class _HueSlider extends StatelessWidget {
   final double hue;
   final ValueChanged<double> onChanged;
 
-  static double _hueFromX(double dx, double width) =>
-      (dx / width).clamp(0.0, 1.0) * 359.999;
+  static double _hueFromX(double dx, double width) {
+    if (width <= 0) return 0;
+    return (dx / width).clamp(0.0, 1.0) * 359.999;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -202,6 +244,7 @@ class _HueSlider extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
+          if (!width.isFinite || width < 24) return const SizedBox.shrink();
           final x = (hue / 360) * width;
           return GestureDetector(
             onPanDown: (d) => onChanged(_hueFromX(d.localPosition.dx, width)),
@@ -227,7 +270,7 @@ class _HueSlider extends StatelessWidget {
                   ),
                 ),
                 Positioned(
-                  left: (x - 12).clamp(0.0, width - 24),
+                  left: _thumbOffset(x, width, thumb: 24),
                   child: Container(
                     width: 24,
                     height: 24,
@@ -248,6 +291,15 @@ class _HueSlider extends StatelessWidget {
       ),
     );
   }
+}
+
+double _thumbOffset(double center, double span, {double thumb = 22}) {
+  if (!span.isFinite || span <= thumb) return 0;
+  final raw = center - thumb / 2;
+  final max = span - thumb;
+  if (raw <= 0) return 0;
+  if (raw >= max) return max;
+  return raw;
 }
 
 String _hexText(HSVColor hsv) =>

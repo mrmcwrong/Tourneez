@@ -1,15 +1,17 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:tourneez/domain/access_codes.dart';
 import 'package:tourneez/domain/models.dart';
 import 'package:tourneez/domain/series_score.dart';
 
 part 'database.g.dart';
 
 /// Keep in sync with [AppDatabase.schemaVersion] and docs/SCHEMA_PLAN.md.
-const tourneezSchemaVersion = 12;
+const tourneezSchemaVersion = 17;
 
 class TeamsTable extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -28,6 +30,18 @@ class TeamsTable extends Table {
   /// White disc behind the logo on the parent page. Off when it clashes.
   BoolColumn get showLogoCircle =>
       boolean().withDefault(const Constant(true))();
+
+  /// Kit worn when this team is home. Falls back to [colorArgb] in the UI.
+  IntColumn get homeJerseyArgb => integer().nullable()();
+
+  /// Kit worn when this team is away. Falls back to white in the UI.
+  IntColumn get awayJerseyArgb => integer().nullable()();
+
+  /// Optional third kit. Null until the manager adds one.
+  IntColumn get thirdJerseyArgb => integer().nullable()();
+
+  /// Optional fourth kit. Null until the manager adds one.
+  IntColumn get fourthJerseyArgb => integer().nullable()();
   IntColumn get titlesWon => integer().withDefault(const Constant(0))();
 
   /// JSON array of title names, e.g. `["Premier League S1","Cup Final"]`.
@@ -41,6 +55,12 @@ class TeamsTable extends Table {
   IntColumn get careerGoalsFor => integer().withDefault(const Constant(0))();
   IntColumn get careerGoalsAgainst =>
       integer().withDefault(const Constant(0))();
+
+  /// 8-letter parent code.
+  TextColumn get accessCode => text().withDefault(const Constant(''))();
+
+  /// 9-letter coach code.
+  TextColumn get coachCode => text().withDefault(const Constant(''))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -162,6 +182,90 @@ class MatchesTable extends Table {
   /// Soft FK to [VenuesTable] — preferred over free-text [location].
   IntColumn get venueId => integer().nullable()();
   TextColumn get seriesJson => text().nullable()();
+
+  /// Jersey actually worn by the home side for this fixture.
+  IntColumn get homeJerseyArgb => integer().nullable()();
+
+  /// Jersey actually worn by the away side for this fixture.
+  IntColumn get awayJerseyArgb => integer().nullable()();
+
+  /// Manager dismissed a "confusing colors" warning for this fixture.
+  BoolColumn get jerseyConflictDismissed =>
+      boolean().withDefault(const Constant(false))();
+}
+
+class NotificationsTable extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// `league` or `team`.
+  TextColumn get scope => text()();
+  IntColumn get leagueId => integer().nullable()();
+  IntColumn get teamId => integer().nullable()();
+  TextColumn get title => text().withLength(min: 1, max: 120)();
+  TextColumn get body => text()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get createdByRole => text()();
+}
+
+class RefereesTable extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get displayName => text().withLength(min: 1, max: 80)();
+  TextColumn get phone => text().nullable()();
+  TextColumn get email => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+
+  /// 10-letter code this official enters in the family app.
+  TextColumn get accessCode => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class RefereeLeagueLinksTable extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get refereeId =>
+      integer().references(RefereesTable, #id, onDelete: KeyAction.cascade)();
+  IntColumn get leagueId =>
+      integer().references(LeaguesTable, #id, onDelete: KeyAction.cascade)();
+  BoolColumn get allDivisions => boolean().withDefault(const Constant(true))();
+
+  /// JSON array of division ids when [allDivisions] is false.
+  TextColumn get divisionIdsJson => text().withDefault(const Constant('[]'))();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {refereeId, leagueId},
+  ];
+}
+
+class RefereeAvailabilityTable extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get refereeId =>
+      integer().references(RefereesTable, #id, onDelete: KeyAction.cascade)();
+
+  /// 0 = Monday … 6 = Sunday. Null when [specificDate] is a one-off window.
+  IntColumn get weekday => integer().nullable()();
+  DateTimeColumn get specificDate => dateTime().nullable()();
+  IntColumn get startMinutes => integer()();
+  IntColumn get endMinutes => integer()();
+}
+
+class MatchRefereesTable extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get matchId =>
+      integer().references(MatchesTable, #id, onDelete: KeyAction.cascade)();
+  IntColumn get refereeId =>
+      integer().references(RefereesTable, #id, onDelete: KeyAction.cascade)();
+
+  /// `center` or `assistant`.
+  TextColumn get role => text()();
+
+  /// `assigned`, `confirmed`, or `declined`.
+  TextColumn get status => text().withDefault(const Constant('assigned'))();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {matchId, refereeId},
+  ];
 }
 
 /// Sites and fields. Top-level rows are standalone venues or complexes;
@@ -191,10 +295,18 @@ class VenuesTable extends Table {
     TournamentTeamsTable,
     MatchesTable,
     VenuesTable,
+    NotificationsTable,
+    RefereesTable,
+    RefereeLeagueLinksTable,
+    RefereeAvailabilityTable,
+    MatchRefereesTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
+
+  /// Separate file from the league app so a family install cannot open it.
+  AppDatabase.portal() : super(_openConnection('tourneez_portal'));
 
   @override
   int get schemaVersion => tourneezSchemaVersion;
@@ -268,11 +380,38 @@ class AppDatabase extends _$AppDatabase {
       if (from < 12) {
         await m.addColumn(teamsTable, teamsTable.showLogoCircle);
       }
+      if (from < 13) {
+        await m.addColumn(teamsTable, teamsTable.homeJerseyArgb);
+        await m.addColumn(teamsTable, teamsTable.awayJerseyArgb);
+        await m.addColumn(matchesTable, matchesTable.homeJerseyArgb);
+        await m.addColumn(matchesTable, matchesTable.awayJerseyArgb);
+        await m.addColumn(matchesTable, matchesTable.jerseyConflictDismissed);
+        await m.createTable(notificationsTable);
+        await m.createTable(refereesTable);
+        await m.createTable(refereeLeagueLinksTable);
+        await m.createTable(refereeAvailabilityTable);
+        await m.createTable(matchRefereesTable);
+      }
+      if (from < 14) {
+        await m.addColumn(teamsTable, teamsTable.thirdJerseyArgb);
+        await m.addColumn(teamsTable, teamsTable.fourthJerseyArgb);
+      }
+      if (from < 15) {
+        await m.addColumn(teamsTable, teamsTable.accessCode);
+      }
+      if (from < 16) {
+        await m.addColumn(teamsTable, teamsTable.coachCode);
+      }
+      if (from < 17) {
+        await m.addColumn(refereesTable, refereesTable.accessCode);
+        await customStatement('DROP INDEX IF EXISTS idx_leagues_referee_code');
+      }
     },
     beforeOpen: (details) async {
       // SQLite keeps FKs off unless enabled per connection.
       await customStatement('PRAGMA foreign_keys = ON');
       await purgeOrphanRows();
+      await _backfillAccessCodes();
     },
   );
 
@@ -330,11 +469,101 @@ class AppDatabase extends _$AppDatabase {
       'WHERE venue_id IS NOT NULL '
       'AND venue_id NOT IN (SELECT id FROM venues_table)',
     );
+    await customStatement(
+      'DELETE FROM notifications_table WHERE league_id IS NOT NULL '
+      'AND league_id NOT IN (SELECT id FROM leagues_table)',
+    );
+    await customStatement(
+      'DELETE FROM notifications_table WHERE team_id IS NOT NULL '
+      'AND team_id NOT IN (SELECT id FROM teams_table)',
+    );
+    await customStatement(
+      'DELETE FROM referee_league_links_table WHERE referee_id NOT IN '
+      '(SELECT id FROM referees_table)',
+    );
+    await customStatement(
+      'DELETE FROM referee_league_links_table WHERE league_id NOT IN '
+      '(SELECT id FROM leagues_table)',
+    );
+    await customStatement(
+      'DELETE FROM referee_availability_table WHERE referee_id NOT IN '
+      '(SELECT id FROM referees_table)',
+    );
+    await customStatement(
+      'DELETE FROM match_referees_table WHERE match_id NOT IN '
+      '(SELECT id FROM matches_table)',
+    );
+    await customStatement(
+      'DELETE FROM match_referees_table WHERE referee_id NOT IN '
+      '(SELECT id FROM referees_table)',
+    );
   }
 
-  static QueryExecutor _openConnection() {
+  Future<void> _backfillAccessCodes() async {
+    final random = Random.secure();
+    final teams = await select(teamsTable).get();
+    final teamCodes = <String>{};
+    final teamsToKeep = <int>{};
+    for (final row in teams) {
+      if (isTeamCode(row.accessCode) && teamCodes.add(row.accessCode)) {
+        teamsToKeep.add(row.id);
+      }
+    }
+    for (final row in teams) {
+      if (teamsToKeep.contains(row.id)) continue;
+      final code = generateAccessCode(teamCodeLength, random, teamCodes);
+      await (update(teamsTable)..where((t) => t.id.equals(row.id))).write(
+        TeamsTableCompanion(accessCode: Value(code)),
+      );
+    }
+    await customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_teams_access_code '
+      'ON teams_table (access_code)',
+    );
+
+    final coachCodes = <String>{};
+    final coachTeamsToKeep = <int>{};
+    for (final row in teams) {
+      if (isCoachCode(row.coachCode) && coachCodes.add(row.coachCode)) {
+        coachTeamsToKeep.add(row.id);
+      }
+    }
+    for (final row in teams) {
+      if (coachTeamsToKeep.contains(row.id)) continue;
+      final code = generateAccessCode(coachCodeLength, random, coachCodes);
+      await (update(teamsTable)..where((t) => t.id.equals(row.id))).write(
+        TeamsTableCompanion(coachCode: Value(code)),
+      );
+    }
+    await customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_teams_coach_code '
+      'ON teams_table (coach_code)',
+    );
+
+    final referees = await select(refereesTable).get();
+    final refereeCodes = <String>{};
+    final refereesToKeep = <int>{};
+    for (final row in referees) {
+      if (isRefereeCode(row.accessCode) && refereeCodes.add(row.accessCode)) {
+        refereesToKeep.add(row.id);
+      }
+    }
+    for (final row in referees) {
+      if (refereesToKeep.contains(row.id)) continue;
+      final code = generateAccessCode(refereeCodeLength, random, refereeCodes);
+      await (update(refereesTable)..where((t) => t.id.equals(row.id))).write(
+        RefereesTableCompanion(accessCode: Value(code)),
+      );
+    }
+    await customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_referees_access_code '
+      'ON referees_table (access_code)',
+    );
+  }
+
+  static QueryExecutor _openConnection([String name = 'tourneez']) {
     return driftDatabase(
-      name: 'tourneez',
+      name: name,
       native: DriftNativeOptions(
         databaseDirectory: getApplicationDocumentsDirectory,
         setup: (db) => db.execute('PRAGMA foreign_keys = ON'),
@@ -429,6 +658,10 @@ Team teamFromRow(TeamsTableData row) => Team(
   homeLocation: row.homeLocation,
   homeVenueId: row.homeVenueId,
   showLogoCircle: row.showLogoCircle,
+  homeJerseyArgb: row.homeJerseyArgb,
+  awayJerseyArgb: row.awayJerseyArgb,
+  thirdJerseyArgb: row.thirdJerseyArgb,
+  fourthJerseyArgb: row.fourthJerseyArgb,
   titles: parseTitlesJson(row.titlesJson, legacyCount: row.titlesWon),
   promotionsWon: row.promotionsWon,
   relegations: row.relegations,
@@ -438,6 +671,8 @@ Team teamFromRow(TeamsTableData row) => Team(
   careerLost: row.careerLost,
   careerGoalsFor: row.careerGoalsFor,
   careerGoalsAgainst: row.careerGoalsAgainst,
+  accessCode: row.accessCode,
+  coachCode: row.coachCode,
   createdAt: row.createdAt,
 );
 
@@ -518,8 +753,96 @@ Match matchFromRow(MatchesTableData row) {
     venueId: row.venueId,
     seriesJson: row.seriesJson,
     series: series,
+    homeJerseyArgb: row.homeJerseyArgb,
+    awayJerseyArgb: row.awayJerseyArgb,
+    jerseyConflictDismissed: row.jerseyConflictDismissed,
   );
 }
+
+NotificationScope parseNotificationScope(String value) {
+  for (final e in NotificationScope.values) {
+    if (e.name == value) return e;
+  }
+  return NotificationScope.league;
+}
+
+RefereeAssignmentRole parseRefereeRole(String value) {
+  for (final e in RefereeAssignmentRole.values) {
+    if (e.name == value) return e;
+  }
+  return RefereeAssignmentRole.center;
+}
+
+RefereeAssignmentStatus parseRefereeStatus(String value) {
+  for (final e in RefereeAssignmentStatus.values) {
+    if (e.name == value) return e;
+  }
+  return RefereeAssignmentStatus.assigned;
+}
+
+List<int> parseIdListJson(String raw) {
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is List) {
+      return [
+        for (final item in decoded)
+          if (item is int) item else if (item is num) item.round(),
+      ];
+    }
+  } catch (_) {}
+  return const [];
+}
+
+AppNotification notificationFromRow(NotificationsTableData row) =>
+    AppNotification(
+      id: row.id,
+      scope: parseNotificationScope(row.scope),
+      leagueId: row.leagueId,
+      teamId: row.teamId,
+      title: row.title,
+      body: row.body,
+      createdAt: row.createdAt,
+      createdByRole: row.createdByRole,
+    );
+
+Referee refereeFromRow(RefereesTableData row) => Referee(
+  id: row.id,
+  displayName: row.displayName,
+  phone: row.phone,
+  email: row.email,
+  notes: row.notes,
+  active: row.active,
+  accessCode: row.accessCode,
+  createdAt: row.createdAt,
+);
+
+RefereeLeagueLink refereeLeagueLinkFromRow(RefereeLeagueLinksTableData row) =>
+    RefereeLeagueLink(
+      id: row.id,
+      refereeId: row.refereeId,
+      leagueId: row.leagueId,
+      allDivisions: row.allDivisions,
+      divisionIds: parseIdListJson(row.divisionIdsJson),
+    );
+
+RefereeAvailability refereeAvailabilityFromRow(
+  RefereeAvailabilityTableData row,
+) => RefereeAvailability(
+  id: row.id,
+  refereeId: row.refereeId,
+  weekday: row.weekday,
+  specificDate: row.specificDate,
+  startMinutes: row.startMinutes,
+  endMinutes: row.endMinutes,
+);
+
+MatchReferee matchRefereeFromRow(MatchRefereesTableData row) => MatchReferee(
+  id: row.id,
+  matchId: row.matchId,
+  refereeId: row.refereeId,
+  role: parseRefereeRole(row.role),
+  status: parseRefereeStatus(row.status),
+);
 
 Venue venueFromRow(VenuesTableData row) => Venue(
   id: row.id,

@@ -1,11 +1,11 @@
 {
-    "name": "tourneez",
-    "short_name": "tourneez",
+    "name": "Tourneez Family",
+    "short_name": "Tourneez",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Schedules for parents, coaches, and referees.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,14 +1,18 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:tourneez/app_kind.dart';
 import 'package:tourneez/data/logo_storage.dart';
+import 'package:tourneez/domain/jersey_colors.dart';
 import 'package:tourneez/domain/models.dart';
 import 'package:tourneez/domain/schedule_format.dart';
 import 'package:tourneez/domain/venue_maps.dart';
 import 'package:tourneez/providers/providers.dart';
 import 'package:tourneez/providers/viewer_provider.dart';
+import 'package:tourneez/ui/calendar_share.dart';
 import 'package:tourneez/ui/match_result_card.dart';
+import 'package:tourneez/ui/notice_stack.dart';
+import 'package:tourneez/ui/notification_sheet.dart';
 import 'package:tourneez/ui/theme.dart';
 import 'package:tourneez/ui/viewer_controls.dart';
 import 'package:tourneez/ui/widgets.dart';
@@ -66,7 +70,9 @@ final parentEventProvider =
     });
 
 class ParentHomeScreen extends ConsumerWidget {
-  const ParentHomeScreen({super.key});
+  const ParentHomeScreen({super.key, this.allowCompose = false});
+
+  final bool allowCompose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,16 +94,17 @@ class ParentHomeScreen extends ConsumerWidget {
         if (team == null) {
           return _TeamPicker(teams: teams);
         }
-        return _ParentKit(team: team);
+        return _ParentKit(team: team, allowCompose: allowCompose);
       },
     );
   }
 }
 
 class _ParentKit extends ConsumerWidget {
-  const _ParentKit({required this.team});
+  const _ParentKit({required this.team, required this.allowCompose});
 
   final Team team;
+  final bool allowCompose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -141,8 +148,13 @@ class _ParentKit extends ConsumerWidget {
                   ),
                 ),
               ),
-              data: (event) =>
-                  _KitBody(team: team, event: event, ink: ink, kit: kit),
+              data: (event) => _KitBody(
+                team: team,
+                event: event,
+                ink: ink,
+                kit: kit,
+                allowCompose: allowCompose,
+              ),
             ),
           ),
         ),
@@ -157,12 +169,14 @@ class _KitBody extends ConsumerWidget {
     required this.event,
     required this.ink,
     required this.kit,
+    required this.allowCompose,
   });
 
   final Team team;
   final ({Tournament tournament, League? league})? event;
   final Color ink;
   final Color kit;
+  final bool allowCompose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -191,16 +205,6 @@ class _KitBody extends ConsumerWidget {
 
     return Column(
       children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: IconButton(
-            tooltip: 'Whole league',
-            onPressed: event == null
-                ? null
-                : () => _confirmFullLeague(context, event!),
-            icon: Icon(Icons.apps_outlined, color: ink),
-          ),
-        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -269,7 +273,78 @@ class _KitBody extends ConsumerWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 28),
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 4,
+                runSpacing: 0,
+                children: [
+                  TextButton.icon(
+                    onPressed: () async {
+                      final events = <CalendarEventDraft>[];
+                      for (final match in mine) {
+                        final home = match.homeTeamId == null
+                            ? 'TBD'
+                            : (byId[match.homeTeamId!]?.displayName ?? 'Team');
+                        final away = match.awayTeamId == null
+                            ? 'TBD'
+                            : (byId[match.awayTeamId!]?.displayName ?? 'Team');
+                        final draft = calendarEventForMatch(
+                          match: match,
+                          summary: '$home vs $away',
+                          calendarName: team.name,
+                        );
+                        if (draft != null) events.add(draft);
+                      }
+                      if (!context.mounted) return;
+                      if (events.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('No scheduled games to export.'),
+                          ),
+                        );
+                        return;
+                      }
+                      final stamp = DateTime.now()
+                          .toUtc()
+                          .toIso8601String()
+                          .replaceAll(':', '-')
+                          .split('.')
+                          .first;
+                      await shareIcsFile(
+                        context,
+                        ics: buildEventsIcs(
+                          calendarName: team.name,
+                          events: events,
+                        ),
+                        fileName: 'tourneez-${team.id}-$stamp.ics',
+                        subject: '${team.name} schedule',
+                      );
+                    },
+                    icon: Icon(Icons.calendar_month_outlined, color: ink),
+                    label: Text(
+                      'Export calendar',
+                      style: TextStyle(color: ink),
+                    ),
+                  ),
+                  if (allowCompose)
+                    TextButton.icon(
+                      onPressed: () => showComposeNotificationSheet(
+                        context,
+                        ref,
+                        scope: NotificationScope.team,
+                        teamId: team.id,
+                        leagueId: event?.tournament.leagueId,
+                        audienceLabel: team.name,
+                        createdByRole: AppRole.coach.name,
+                      ),
+                      icon: Icon(Icons.campaign_outlined, color: ink),
+                      label: Text('Notify team', style: TextStyle(color: ink)),
+                    ),
+                ],
+              ),
+              _NoticeList(team: team, event: event),
+              const SizedBox(height: 16),
               _GlassCard(
                 ink: ink,
                 onTap: next == null || event == null
@@ -367,8 +442,9 @@ class _KitBody extends ConsumerWidget {
                     showModalBottomSheet<void>(
                       context: context,
                       showDragHandle: true,
+                      isScrollControlled: true,
                       builder: (ctx) => const SafeArea(
-                        child: Padding(
+                        child: SingleChildScrollView(
                           padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
                           child: ViewerSwitcherCard(),
                         ),
@@ -376,7 +452,7 @@ class _KitBody extends ConsumerWidget {
                     );
                   },
                   child: Text(
-                    'Switch view',
+                    AppKind.portal ? 'Account' : 'Switch view',
                     style: TextStyle(color: ink.withValues(alpha: 0.7)),
                   ),
                 ),
@@ -386,39 +462,6 @@ class _KitBody extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  Future<void> _confirmFullLeague(
-    BuildContext context,
-    ({Tournament tournament, League? league}) event,
-  ) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('See the whole league?'),
-        content: const Text(
-          'This shows every team’s games, standings, and venues. '
-          'Your page stays focused on your team.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Stay here'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Show everything'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !context.mounted) return;
-    final leagueId = event.league?.id ?? event.tournament.leagueId;
-    if (leagueId != null) {
-      context.push('/league/$leagueId');
-    } else {
-      context.push('/tournament/${event.tournament.id}');
-    }
   }
 }
 
@@ -1148,6 +1191,42 @@ class _ParentGameDetailScreenState
             title: const Text('Kickoff'),
             subtitle: Text(kickoff),
           ),
+          if (widget.home != null || widget.away != null)
+            ListTile(
+              leading: const Icon(Icons.checkroom_outlined),
+              title: const Text('Kits'),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Wrap(
+                  spacing: 16,
+                  runSpacing: 6,
+                  children: [
+                    _KitChip(
+                      name: widget.home?.displayName ?? 'Home',
+                      argb: widget.home == null
+                          ? widget.match.homeJerseyArgb
+                          : widget.match.homeJerseyArgb ??
+                                resolveHomeKit(
+                                  colorArgb: widget.home!.colorArgb,
+                                  homeJerseyArgb:
+                                      widget.home!.team?.homeJerseyArgb,
+                                ),
+                    ),
+                    _KitChip(
+                      name: widget.away?.displayName ?? 'Away',
+                      argb: widget.away == null
+                          ? widget.match.awayJerseyArgb
+                          : widget.match.awayJerseyArgb ??
+                                resolveAwayKit(
+                                  colorArgb: widget.away!.colorArgb,
+                                  awayJerseyArgb:
+                                      widget.away!.team?.awayJerseyArgb,
+                                ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (venue != null) ...[
             ListTile(
               leading: const Icon(Icons.place_outlined),
@@ -1179,6 +1258,33 @@ class _ParentGameDetailScreenState
             ),
         ],
       ),
+    );
+  }
+}
+
+class _KitChip extends StatelessWidget {
+  const _KitChip({required this.name, required this.argb});
+
+  final String name;
+  final int? argb;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 18,
+          height: 18,
+          decoration: BoxDecoration(
+            color: argb == null ? Colors.transparent : Color(argb!),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.black26),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
+      ],
     );
   }
 }
@@ -1279,15 +1385,16 @@ class _TeamPicker extends ConsumerWidget {
                 showModalBottomSheet<void>(
                   context: context,
                   showDragHandle: true,
+                  isScrollControlled: true,
                   builder: (ctx) => const SafeArea(
-                    child: Padding(
+                    child: SingleChildScrollView(
                       padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
                       child: ViewerSwitcherCard(),
                     ),
                   ),
                 );
               },
-              child: const Text('Switch view'),
+              child: Text(AppKind.portal ? 'Account' : 'Switch view'),
             ),
           ],
         ),
@@ -1308,52 +1415,52 @@ class _GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleInk = ink.computeLuminance() > 0.5;
+    final box = Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: paleInk
+              ? [
+                  Colors.white.withValues(alpha: 0.20),
+                  Colors.white.withValues(alpha: 0.11),
+                ]
+              : [
+                  Colors.white.withValues(alpha: 0.30),
+                  Colors.white.withValues(alpha: 0.16),
+                ],
+        ),
+        borderRadius: BorderRadius.circular(TourneezTokens.radiusXl),
+        border: Border.all(color: ink.withValues(alpha: paleInk ? 0.14 : 0.22)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: onTap == null
+          ? child
+          : Row(
+              children: [
+                Expanded(child: child),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: ink.withValues(alpha: 0.5),
+                ),
+              ],
+            ),
+    );
+    if (onTap == null) return box;
     return Pressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(TourneezTokens.radiusXl),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: paleInk
-                ? [
-                    Colors.white.withValues(alpha: 0.20),
-                    Colors.white.withValues(alpha: 0.11),
-                  ]
-                : [
-                    Colors.white.withValues(alpha: 0.30),
-                    Colors.white.withValues(alpha: 0.16),
-                  ],
-          ),
-          borderRadius: BorderRadius.circular(TourneezTokens.radiusXl),
-          border: Border.all(
-            color: ink.withValues(alpha: paleInk ? 0.14 : 0.22),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: onTap == null
-            ? child
-            : Row(
-                children: [
-                  Expanded(child: child),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 20,
-                    color: ink.withValues(alpha: 0.5),
-                  ),
-                ],
-              ),
-      ),
+      child: box,
     );
   }
 }
@@ -1435,4 +1542,48 @@ Color _inkOn(Color kit) =>
 Color _shift(Color color, double delta) {
   final hsl = HSLColor.fromColor(color);
   return hsl.withLightness((hsl.lightness + delta).clamp(0.0, 1.0)).toColor();
+}
+
+class _NoticeList extends ConsumerWidget {
+  const _NoticeList({required this.team, required this.event});
+
+  final Team team;
+  final ({Tournament tournament, League? league})? event;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notes =
+        ref.watch(notificationsProvider).asData?.value ??
+        const <AppNotification>[];
+    final hidden = ref.watch(dismissedNoticesProvider);
+    final leagueId = event?.league?.id ?? event?.tournament.leagueId;
+    final leagueNotes = notes
+        .where(
+          (note) =>
+              note.scope == NotificationScope.league &&
+              note.leagueId != null &&
+              note.leagueId == leagueId &&
+              !hidden.contains(note.id),
+        )
+        .toList();
+    final teamNotes = notes
+        .where(
+          (note) =>
+              note.scope == NotificationScope.team &&
+              note.teamId == team.id &&
+              !hidden.contains(note.id),
+        )
+        .toList();
+    if (leagueNotes.isEmpty && teamNotes.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (leagueNotes.isNotEmpty)
+          NoticeStack(label: 'League', notes: leagueNotes),
+        if (teamNotes.isNotEmpty) NoticeStack(label: 'Coach', notes: teamNotes),
+      ],
+    );
+  }
 }

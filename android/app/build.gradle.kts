@@ -20,8 +20,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.tourneez.tourneez"
+        // The family app is a separate install so it cannot open the league database.
+        val familyApp = System.getenv("TOURNEEZ_PORTAL") == "true"
+        applicationId = if (familyApp) "com.tourneez.portal" else "com.tourneez.tourneez"
+        resValue("string", "app_name", if (familyApp) "Tourneez Family" else "Tourneez")
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

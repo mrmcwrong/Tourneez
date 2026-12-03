@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tourneez/app_kind.dart';
+import 'package:tourneez/data/family_site.dart';
 import 'package:tourneez/providers/providers.dart';
 import 'package:tourneez/providers/theme_provider.dart';
 import 'package:tourneez/router.dart';
@@ -33,6 +35,7 @@ class _TourneezAppState extends ConsumerState<TourneezApp> {
 
   @override
   Widget build(BuildContext context) {
+    if (!AppKind.portal) ref.watch(familySiteProvider);
     final themeMode = ref.watch(themeModeProvider);
     return MaterialApp.router(
       title: 'Tourneez',

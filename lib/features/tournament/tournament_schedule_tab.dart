@@ -206,6 +206,23 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
         final allScheduled = playable
             .where((m) => m.scheduledAt != null)
             .toList();
+        final assignments =
+            ref.watch(allMatchRefereesProvider).asData?.value ??
+            const <MatchReferee>[];
+        final assignedIds = {
+          for (final assignment in assignments)
+            if (assignment.status != RefereeAssignmentStatus.declined)
+              assignment.matchId,
+        };
+        final unassignedRefs = playable
+            .where(
+              (m) =>
+                  m.scheduledAt != null &&
+                  m.homeTeamId != null &&
+                  m.awayTeamId != null &&
+                  !assignedIds.contains(m.id),
+            )
+            .length;
 
         return Column(
           children: [
@@ -249,6 +266,14 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
                 ],
               ),
             ),
+            if (manager && unassignedRefs > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Text(
+                  '$unassignedRefs scheduled game${unassignedRefs == 1 ? '' : 's'} still need a referee.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
               child: TextField(
@@ -514,6 +539,7 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
     var duration = defaultMatchDurationMinutes;
     var gap = 0;
     var useHomeVenue = true;
+    var refsToAssign = 1;
     final durationCtrl = TextEditingController(
       text: '$defaultMatchDurationMinutes',
     );
@@ -672,6 +698,18 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
                       value: useHomeVenue,
                       onChanged: (v) => setLocal(() => useHomeVenue = v),
                     ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      initialValue: '$refsToAssign',
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Referees to assign',
+                        helperText: '0 skips officials. Default is 1.',
+                      ),
+                      onChanged: (v) {
+                        refsToAssign = int.tryParse(v.trim()) ?? 1;
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -728,6 +766,7 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
         gapMinutes: gap.clamp(0, 24 * 60),
         durationMinutes: duration.clamp(1, 24 * 60),
         useHomeTeamVenue: useHomeVenue,
+        refereesToAssign: refsToAssign.clamp(0, 4),
       );
       success = cadence == _RoundCadence.daily
           ? 'All rounds scheduled daily'
@@ -740,6 +779,7 @@ class _TournamentScheduleTabState extends ConsumerState<TournamentScheduleTab> {
         gapMinutes: gap.clamp(0, 24 * 60),
         durationMinutes: duration.clamp(1, 24 * 60),
         useHomeTeamVenue: useHomeVenue,
+        refereesToAssign: refsToAssign.clamp(0, 4),
       );
       success = 'Round $selectedRound scheduled';
     }

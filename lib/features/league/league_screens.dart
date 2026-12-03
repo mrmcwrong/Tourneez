@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tourneez/domain/models.dart';
+import 'package:tourneez/ui/access_code_card.dart';
 import 'package:tourneez/providers/providers.dart';
 import 'package:tourneez/providers/viewer_provider.dart';
+import 'package:tourneez/ui/manager_alerts.dart';
+import 'package:tourneez/ui/notification_sheet.dart';
 import 'package:tourneez/ui/viewer_controls.dart';
 import 'package:tourneez/ui/format_config_editor.dart';
 import 'package:tourneez/ui/int_number_field.dart';
@@ -359,6 +362,7 @@ class LeagueHubScreen extends ConsumerWidget {
             // names are routinely too long for an app bar beside the chip.
             title: const Text('League'),
             actions: [
+              if (manager) ManagerAlertsButton(leagueId: league.id),
               if (showVenues)
                 IconButton(
                   tooltip: 'League venues map',
@@ -483,12 +487,28 @@ class LeagueHubScreen extends ConsumerWidget {
                     label: const Text('Past seasons'),
                   ),
                   if (manager) ...[
+                    const SizedBox(height: 8),
+                    FilledButton.tonalIcon(
+                      onPressed: () => showComposeNotificationSheet(
+                        context,
+                        ref,
+                        scope: NotificationScope.league,
+                        leagueId: league.id,
+                        audienceLabel: league.name,
+                        createdByRole: AppRole.manager.name,
+                      ),
+                      icon: const Icon(Icons.campaign_outlined),
+                      label: const Text('Notify league'),
+                    ),
+                    const SizedBox(height: 12),
+                    _LeagueReferees(leagueId: league.id),
+                    const SectionHeader(title: 'Family site'),
+                    const FamilySiteCard(),
                     const SectionHeader(title: 'Family view'),
                     // Collapsed by default: it is a set-once preference, and
                     // open switches crowded out the divisions.
                     _CollapsibleSection(
                       title: 'What families see',
-                      subtitle: 'Choose which sections coaches and parents get',
                       icon: Icons.visibility_outlined,
                       child: FamilyViewSettingsCard(
                         embedded: true,
@@ -684,13 +704,11 @@ class _LeagueFacts extends StatelessWidget {
 class _CollapsibleSection extends StatefulWidget {
   const _CollapsibleSection({
     required this.title,
-    required this.subtitle,
     required this.icon,
     required this.child,
   });
 
   final String title;
-  final String subtitle;
   final IconData icon;
   final Widget child;
 
@@ -728,14 +746,6 @@ class _CollapsibleSectionState extends State<_CollapsibleSection> {
                         Text(
                           widget.title,
                           style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          widget.subtitle,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: scheme.onSurface.withValues(alpha: 0.58),
-                              ),
                         ),
                       ],
                     ),
@@ -1133,6 +1143,174 @@ class LeagueArchiveScreen extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _LeagueReferees extends ConsumerWidget {
+  const _LeagueReferees({required this.leagueId});
+
+  final int leagueId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final referees =
+        ref.watch(refereesProvider).asData?.value ?? const <Referee>[];
+    final links =
+        ref.watch(leagueRefereeLinksProvider(leagueId)).asData?.value ??
+        const <RefereeLeagueLink>[];
+    final divisions =
+        ref.watch(divisionsProvider(leagueId)).asData?.value ??
+        const <Division>[];
+    final linked = links.length;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.sports),
+      title: const Text('Officials'),
+      subtitle: Text(
+        referees.isEmpty
+            ? 'Add referees from the referees screen'
+            : '$linked of ${referees.length} can work this league',
+      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: referees.isEmpty
+          ? null
+          : () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              showDragHandle: true,
+              builder: (ctx) =>
+                  _LeagueRefereeSheet(leagueId: leagueId, divisions: divisions),
+            ),
+    );
+  }
+}
+
+class _LeagueRefereeSheet extends ConsumerStatefulWidget {
+  const _LeagueRefereeSheet({required this.leagueId, required this.divisions});
+
+  final int leagueId;
+  final List<Division> divisions;
+
+  @override
+  ConsumerState<_LeagueRefereeSheet> createState() =>
+      _LeagueRefereeSheetState();
+}
+
+class _LeagueRefereeSheetState extends ConsumerState<_LeagueRefereeSheet> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final referees =
+        ref.watch(refereesProvider).asData?.value ?? const <Referee>[];
+    final links =
+        ref.watch(leagueRefereeLinksProvider(widget.leagueId)).asData?.value ??
+        const <RefereeLeagueLink>[];
+    final linkByRef = {for (final link in links) link.refereeId: link};
+    final shown = referees
+        .where(
+          (referee) => referee.displayName.toLowerCase().contains(
+            _query.trim().toLowerCase(),
+          ),
+        )
+        .toList();
+    final height = MediaQuery.sizeOf(context).height * 0.72;
+    return SizedBox(
+      height: height,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: TextField(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Search officials',
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              children: [
+                for (final referee in shown)
+                  _RefereeLinkTile(
+                    referee: referee,
+                    link: linkByRef[referee.id],
+                    divisions: widget.divisions,
+                    onChanged: (linked, all, ids) {
+                      ref
+                          .read(repositoryProvider)
+                          .setLeagueReferee(
+                            leagueId: widget.leagueId,
+                            refereeId: referee.id,
+                            linked: linked,
+                            allDivisions: all,
+                            divisionIds: ids,
+                          );
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RefereeLinkTile extends StatelessWidget {
+  const _RefereeLinkTile({
+    required this.referee,
+    required this.link,
+    required this.divisions,
+    required this.onChanged,
+  });
+
+  final Referee referee;
+  final RefereeLeagueLink? link;
+  final List<Division> divisions;
+  final void Function(bool linked, bool allDivisions, List<int> divisionIds)
+  onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final linked = link != null;
+    final all = link?.allDivisions ?? true;
+    return Column(
+      children: [
+        SwitchListTile(
+          title: Text(referee.displayName),
+          subtitle: Text(referee.active ? 'Can be scheduled' : 'Inactive'),
+          value: linked,
+          onChanged: (v) => onChanged(v, true, const []),
+        ),
+        if (linked && divisions.length > 1)
+          SwitchListTile(
+            title: const Text('All divisions'),
+            value: all,
+            onChanged: (v) => onChanged(
+              true,
+              v,
+              v ? const [] : [for (final d in divisions) d.id],
+            ),
+          ),
+        if (linked && !all)
+          for (final division in divisions)
+            CheckboxListTile(
+              title: Text(division.name),
+              value: link!.divisionIds.contains(division.id),
+              onChanged: (checked) {
+                final ids = [...link!.divisionIds];
+                if (checked == true) {
+                  ids.add(division.id);
+                } else {
+                  ids.remove(division.id);
+                }
+                onChanged(true, false, ids);
+              },
+            ),
+      ],
     );
   }
 }

@@ -85,6 +85,8 @@ class TourneezCard extends StatelessWidget {
       );
     }
 
+    // Material sits inside the painted card so ListTile ink is not covered by
+    // the DecoratedBox background (Flutter asserts when that happens).
     Widget body = DecoratedBox(
       decoration: BoxDecoration(
         color: surface,
@@ -92,7 +94,12 @@ class TourneezCard extends StatelessWidget {
         border: Border.all(color: borderColor ?? tokens.hairline),
         boxShadow: lifted ? tokens.liftedShadow : tokens.cardShadow,
       ),
-      child: clip ? ClipRRect(borderRadius: shape, child: content) : content,
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: shape,
+        clipBehavior: clip ? Clip.antiAlias : Clip.none,
+        child: content,
+      ),
     );
 
     if (onTap != null || onLongPress != null) {
@@ -863,7 +870,7 @@ class EmptyState extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.message,
+    this.message = '',
     this.action,
   });
 
@@ -915,17 +922,19 @@ class EmptyState extends StatelessWidget {
             style: TourneezText.heading.copyWith(color: scheme.onSurface),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurface.withValues(alpha: 0.6),
-              height: 1.5,
+          if (message.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              message,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurface.withValues(alpha: 0.6),
+                height: 1.5,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 6,
+              overflow: TextOverflow.ellipsis,
             ),
-            textAlign: TextAlign.center,
-            maxLines: 6,
-            overflow: TextOverflow.ellipsis,
-          ),
+          ],
           if (action != null) ...[const SizedBox(height: 24), action!],
         ],
       ),
@@ -1015,20 +1024,24 @@ class _SkeletonState extends State<Skeleton> {
     final highlight = scheme.onSurface.withValues(alpha: 0.11);
 
     final t = _ShimmerClock.instance.value;
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: widget.shape,
-          borderRadius: widget.shape == BoxShape.rectangle
-              ? BorderRadius.circular(widget.radius)
-              : null,
-          gradient: LinearGradient(
-            begin: Alignment(-1 - 2 * (1 - t), 0),
-            end: Alignment(1 - 2 * (1 - t), 0),
-            colors: [base, highlight, base],
-            stops: const [0.0, 0.5, 1.0],
+    // Keep placeholders out of the accessibility tree. On Windows their
+    // continuous rebuilds otherwise spam AXTree update failures.
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: widget.shape,
+            borderRadius: widget.shape == BoxShape.rectangle
+                ? BorderRadius.circular(widget.radius)
+                : null,
+            gradient: LinearGradient(
+              begin: Alignment(-1 - 2 * (1 - t), 0),
+              end: Alignment(1 - 2 * (1 - t), 0),
+              colors: [base, highlight, base],
+              stops: const [0.0, 0.5, 1.0],
+            ),
           ),
         ),
       ),
@@ -1053,42 +1066,51 @@ class SkeletonList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = TourneezTokens.of(context);
+    // A Column (not ListView) so this works inside SliverToBoxAdapter and
+    // other parents that leave height unbounded.
     return IgnorePointer(
-      child: ListView.separated(
+      child: Padding(
         padding: padding,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: itemCount,
-        separatorBuilder: (_, _) => const SizedBox(height: 10),
-        itemBuilder: (context, index) => Opacity(
-          // Fade the tail so the list reads as continuing past the fold.
-          opacity: 1 - (index / (itemCount + 2)),
-          child: Container(
-            height: itemHeight,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color,
-              borderRadius: BorderRadius.circular(TourneezTokens.radiusLg),
-              border: Border.all(color: tokens.hairline),
-            ),
-            child: Row(
-              children: [
-                const Skeleton(width: 40, height: 40, shape: BoxShape.circle),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var index = 0; index < itemCount; index++) ...[
+              if (index > 0) const SizedBox(height: 10),
+              Opacity(
+                // Fade the tail so the list reads as continuing past the fold.
+                opacity: 1 - (index / (itemCount + 2)),
+                child: Container(
+                  height: itemHeight,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardTheme.color,
+                    borderRadius: BorderRadius.circular(
+                      TourneezTokens.radiusLg,
+                    ),
+                    border: Border.all(color: tokens.hairline),
+                  ),
+                  child: const Row(
                     children: [
-                      const Skeleton(width: 150, height: 13),
-                      const SizedBox(height: 8),
-                      Skeleton(width: 90, height: 11),
+                      Skeleton(width: 40, height: 40, shape: BoxShape.circle),
+                      SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Skeleton(width: 150, height: 13),
+                            SizedBox(height: 8),
+                            Skeleton(width: 90, height: 11),
+                          ],
+                        ),
+                      ),
+                      Skeleton(width: 58, height: 22, radius: 999),
                     ],
                   ),
                 ),
-                const Skeleton(width: 58, height: 22, radius: 999),
-              ],
-            ),
-          ),
+              ),
+            ],
+          ],
         ),
       ),
     );

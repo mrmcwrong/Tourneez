@@ -6,6 +6,8 @@ import 'package:drift/drift.dart';
 import 'package:tourneez/data/backup.dart';
 import 'package:tourneez/data/database.dart';
 import 'package:tourneez/data/logo_storage.dart';
+import 'package:tourneez/domain/access_codes.dart';
+import 'package:tourneez/domain/jersey_colors.dart';
 import 'package:tourneez/domain/match_odds.dart';
 import 'package:tourneez/domain/models.dart';
 import 'package:tourneez/domain/schedule_format.dart';
@@ -20,6 +22,132 @@ class TourneezRepository {
 
   final AppDatabase _db;
   final _random = Random();
+
+  Future<String> _allocateTeamCode() async {
+    final rows = await _db.select(_db.teamsTable).get();
+    final used = rows.map((row) => row.accessCode).toSet();
+    return generateAccessCode(teamCodeLength, Random.secure(), used);
+  }
+
+  Future<String> _allocateCoachCode() async {
+    final rows = await _db.select(_db.teamsTable).get();
+    final used = rows.map((row) => row.coachCode).toSet();
+    return generateAccessCode(coachCodeLength, Random.secure(), used);
+  }
+
+  Future<String> _allocateRefereeCode() async {
+    final rows = await _db.select(_db.refereesTable).get();
+    final used = rows.map((row) => row.accessCode).toSet();
+    return generateAccessCode(refereeCodeLength, Random.secure(), used);
+  }
+
+  Future<void> setTeamAccessCode({
+    required int id,
+    required String code,
+  }) async {
+    final normalized = normalizeAccessCode(code);
+    if (!isTeamCode(normalized)) {
+      throw AccessCodeException('A parent code is 8 letters, A through Z.');
+    }
+    final clash =
+        await (_db.select(_db.teamsTable)..where(
+              (t) => t.accessCode.equals(normalized) & t.id.equals(id).not(),
+            ))
+            .getSingleOrNull();
+    if (clash != null) {
+      throw AccessCodeException('Another team already uses $normalized.');
+    }
+    await (_db.update(_db.teamsTable)..where((t) => t.id.equals(id))).write(
+      TeamsTableCompanion(accessCode: Value(normalized)),
+    );
+  }
+
+  Future<String> regenerateTeamAccessCode(int id) async {
+    final code = await _allocateTeamCode();
+    await (_db.update(_db.teamsTable)..where((t) => t.id.equals(id))).write(
+      TeamsTableCompanion(accessCode: Value(code)),
+    );
+    return code;
+  }
+
+  Future<Team?> teamByAccessCode(String code) async {
+    final normalized = normalizeAccessCode(code);
+    final row = await (_db.select(
+      _db.teamsTable,
+    )..where((t) => t.accessCode.equals(normalized))).getSingleOrNull();
+    return row == null ? null : teamFromRow(row);
+  }
+
+  Future<void> setTeamCoachCode({required int id, required String code}) async {
+    final normalized = normalizeAccessCode(code);
+    if (!isCoachCode(normalized)) {
+      throw AccessCodeException('A coach code is 9 letters, A through Z.');
+    }
+    final clash =
+        await (_db.select(_db.teamsTable)..where(
+              (t) => t.coachCode.equals(normalized) & t.id.equals(id).not(),
+            ))
+            .getSingleOrNull();
+    if (clash != null) {
+      throw AccessCodeException('Another team already uses $normalized.');
+    }
+    await (_db.update(_db.teamsTable)..where((t) => t.id.equals(id))).write(
+      TeamsTableCompanion(coachCode: Value(normalized)),
+    );
+  }
+
+  Future<String> regenerateTeamCoachCode(int id) async {
+    final code = await _allocateCoachCode();
+    await (_db.update(_db.teamsTable)..where((t) => t.id.equals(id))).write(
+      TeamsTableCompanion(coachCode: Value(code)),
+    );
+    return code;
+  }
+
+  Future<Team?> teamByCoachCode(String code) async {
+    final normalized = normalizeAccessCode(code);
+    final row = await (_db.select(
+      _db.teamsTable,
+    )..where((t) => t.coachCode.equals(normalized))).getSingleOrNull();
+    return row == null ? null : teamFromRow(row);
+  }
+
+  Future<void> setRefereeAccessCode({
+    required int id,
+    required String code,
+  }) async {
+    final normalized = normalizeAccessCode(code);
+    if (!isRefereeCode(normalized)) {
+      throw AccessCodeException('A referee code is 10 letters, A through Z.');
+    }
+    final clash =
+        await (_db.select(_db.refereesTable)..where(
+              (t) => t.accessCode.equals(normalized) & t.id.equals(id).not(),
+            ))
+            .getSingleOrNull();
+    if (clash != null) {
+      throw AccessCodeException('Another referee already uses $normalized.');
+    }
+    await (_db.update(_db.refereesTable)..where((t) => t.id.equals(id))).write(
+      RefereesTableCompanion(accessCode: Value(normalized)),
+    );
+  }
+
+  Future<String> regenerateRefereeAccessCode(int id) async {
+    final code = await _allocateRefereeCode();
+    await (_db.update(_db.refereesTable)..where((t) => t.id.equals(id))).write(
+      RefereesTableCompanion(accessCode: Value(code)),
+    );
+    return code;
+  }
+
+  Future<Referee?> refereeByAccessCode(String code) async {
+    final normalized = normalizeAccessCode(code);
+    final row = await (_db.select(
+      _db.refereesTable,
+    )..where((t) => t.accessCode.equals(normalized))).getSingleOrNull();
+    return row == null ? null : refereeFromRow(row);
+  }
 
   // --- Teams ---
 
@@ -48,6 +176,10 @@ class TourneezRepository {
     required String name,
     String? sourceLogoPath,
     int? colorArgb,
+    int? homeJerseyArgb,
+    int? awayJerseyArgb,
+    int? thirdJerseyArgb,
+    int? fourthJerseyArgb,
     int? powerRating,
     int? homeVenueId,
     bool showLogoCircle = true,
@@ -66,13 +198,21 @@ class TourneezRepository {
       resolvedVenueId = homeVenueId;
       homeLocation = await _locationTextForVenue(homeVenueId);
     }
+    final accessCode = await _allocateTeamCode();
+    final coachCode = await _allocateCoachCode();
     return _db
         .into(_db.teamsTable)
         .insert(
           TeamsTableCompanion.insert(
             name: safeName,
+            accessCode: Value(accessCode),
+            coachCode: Value(coachCode),
             logoPath: Value(logoPath),
             colorArgb: Value(colorArgb ?? pickPresetTeamColor(_random)),
+            homeJerseyArgb: Value(homeJerseyArgb),
+            awayJerseyArgb: Value(awayJerseyArgb),
+            thirdJerseyArgb: Value(thirdJerseyArgb),
+            fourthJerseyArgb: Value(fourthJerseyArgb),
             powerRating: Value((powerRating ?? 50).clamp(1, 100)),
             homeLocation: Value(homeLocation),
             homeVenueId: Value(resolvedVenueId),
@@ -125,6 +265,8 @@ class TourneezRepository {
         .insert(
           TeamsTableCompanion.insert(
             name: template.name,
+            accessCode: Value(await _allocateTeamCode()),
+            coachCode: Value(await _allocateCoachCode()),
             logoPath: Value(logoPath),
             colorArgb: Value(template.colorArgb),
             powerRating: Value(template.powerRating.clamp(1, 100)),
@@ -151,6 +293,8 @@ class TourneezRepository {
         .insert(
           TeamsTableCompanion.insert(
             name: name,
+            accessCode: Value(await _allocateTeamCode()),
+            coachCode: Value(await _allocateCoachCode()),
             logoPath: Value(logoPath),
             colorArgb: Value(template.colorArgb),
             powerRating: Value(template.powerRating.clamp(1, 100)),
@@ -201,6 +345,11 @@ class TourneezRepository {
   /// Wipes every table so the app looks freshly installed.
   Future<void> resetApp() async {
     await _db.transaction(() async {
+      await _db.delete(_db.matchRefereesTable).go();
+      await _db.delete(_db.refereeAvailabilityTable).go();
+      await _db.delete(_db.refereeLeagueLinksTable).go();
+      await _db.delete(_db.notificationsTable).go();
+      await _db.delete(_db.refereesTable).go();
       await _db.delete(_db.matchesTable).go();
       await _db.delete(_db.tournamentTeamsTable).go();
       await _db.delete(_db.tournamentsTable).go();
@@ -229,6 +378,11 @@ class TourneezRepository {
     final tournamentTeams = await _db.select(_db.tournamentTeamsTable).get();
     final matches = await _db.select(_db.matchesTable).get();
     final venues = await _db.select(_db.venuesTable).get();
+    final notifications = await _db.select(_db.notificationsTable).get();
+    final referees = await _db.select(_db.refereesTable).get();
+    final refereeLinks = await _db.select(_db.refereeLeagueLinksTable).get();
+    final availability = await _db.select(_db.refereeAvailabilityTable).get();
+    final matchReferees = await _db.select(_db.matchRefereesTable).get();
 
     final envelope = buildBackupEnvelope(
       schemaVersion: tourneezSchemaVersion,
@@ -244,6 +398,11 @@ class TourneezRepository {
         'tournamentTeams': [for (final r in tournamentTeams) r.toJson()],
         'matches': [for (final r in matches) r.toJson()],
         'venues': [for (final r in venues) r.toJson()],
+        'notifications': [for (final r in notifications) r.toJson()],
+        'referees': [for (final r in referees) r.toJson()],
+        'refereeLeagueLinks': [for (final r in refereeLinks) r.toJson()],
+        'refereeAvailability': [for (final r in availability) r.toJson()],
+        'matchReferees': [for (final r in matchReferees) r.toJson()],
       },
     );
     return const JsonEncoder.withIndent('  ').convert(envelope);
@@ -253,6 +412,11 @@ class TourneezRepository {
   Future<void> restoreBackupJson(String raw) async {
     final backup = parseAndValidateBackup(raw);
     await _db.transaction(() async {
+      await _db.delete(_db.matchRefereesTable).go();
+      await _db.delete(_db.refereeAvailabilityTable).go();
+      await _db.delete(_db.refereeLeagueLinksTable).go();
+      await _db.delete(_db.notificationsTable).go();
+      await _db.delete(_db.refereesTable).go();
       await _db.delete(_db.matchesTable).go();
       await _db.delete(_db.tournamentTeamsTable).go();
       await _db.delete(_db.tournamentsTable).go();
@@ -320,6 +484,38 @@ class TourneezRepository {
       for (final row in backup.tables['matches']!) {
         await _db.into(_db.matchesTable).insert(MatchesTableData.fromJson(row));
       }
+      for (final row
+          in backup.tables['referees'] ?? const <Map<String, dynamic>>[]) {
+        await _db
+            .into(_db.refereesTable)
+            .insert(RefereesTableData.fromJson(row));
+      }
+      for (final row
+          in backup.tables['notifications'] ?? const <Map<String, dynamic>>[]) {
+        await _db
+            .into(_db.notificationsTable)
+            .insert(NotificationsTableData.fromJson(row));
+      }
+      for (final row
+          in backup.tables['refereeLeagueLinks'] ??
+              const <Map<String, dynamic>>[]) {
+        await _db
+            .into(_db.refereeLeagueLinksTable)
+            .insert(RefereeLeagueLinksTableData.fromJson(row));
+      }
+      for (final row
+          in backup.tables['refereeAvailability'] ??
+              const <Map<String, dynamic>>[]) {
+        await _db
+            .into(_db.refereeAvailabilityTable)
+            .insert(RefereeAvailabilityTableData.fromJson(row));
+      }
+      for (final row
+          in backup.tables['matchReferees'] ?? const <Map<String, dynamic>>[]) {
+        await _db
+            .into(_db.matchRefereesTable)
+            .insert(MatchRefereesTableData.fromJson(row));
+      }
     });
     clearLogoCache();
   }
@@ -337,6 +533,13 @@ class TourneezRepository {
     String? sourceLogoPath,
     bool clearLogo = false,
     int? colorArgb,
+    int? homeJerseyArgb,
+    int? awayJerseyArgb,
+    int? thirdJerseyArgb,
+    int? fourthJerseyArgb,
+    bool setExtraKits = false,
+    bool clearHomeJersey = false,
+    bool clearAwayJersey = false,
     int? powerRating,
     int? homeVenueId,
     bool clearHomeVenue = false,
@@ -372,6 +575,22 @@ class TourneezRepository {
             ? const Value(null)
             : (logoPath != null ? Value(logoPath) : const Value.absent()),
         colorArgb: colorArgb != null ? Value(colorArgb) : const Value.absent(),
+        homeJerseyArgb: clearHomeJersey
+            ? const Value(null)
+            : (homeJerseyArgb != null
+                  ? Value(homeJerseyArgb)
+                  : const Value.absent()),
+        awayJerseyArgb: clearAwayJersey
+            ? const Value(null)
+            : (awayJerseyArgb != null
+                  ? Value(awayJerseyArgb)
+                  : const Value.absent()),
+        thirdJerseyArgb: setExtraKits
+            ? Value(thirdJerseyArgb)
+            : const Value.absent(),
+        fourthJerseyArgb: setExtraKits
+            ? Value(fourthJerseyArgb)
+            : const Value.absent(),
         powerRating: powerRating != null
             ? Value(powerRating.clamp(1, 100))
             : const Value.absent(),
@@ -698,6 +917,19 @@ class TourneezRepository {
           ..orderBy([
             (m) => OrderingTerm.asc(m.round),
             (m) => OrderingTerm.asc(m.bracketSlot),
+            (m) => OrderingTerm.asc(m.id),
+          ]))
+        .watch()
+        .map((rows) => rows.map(matchFromRow).toList());
+  }
+
+  /// Pending fixtures only. Alert checks ignore finished games, and watching
+  /// the whole match table rebuilt the shell on every completed result.
+  Stream<List<Match>> watchAllMatches() {
+    return (_db.select(_db.matchesTable)
+          ..where((m) => m.status.equals(MatchStatus.pending.name))
+          ..orderBy([
+            (m) => OrderingTerm.asc(m.scheduledAt),
             (m) => OrderingTerm.asc(m.id),
           ]))
         .watch()
@@ -1119,6 +1351,7 @@ class TourneezRepository {
     int gapMinutes = 0,
     int? durationMinutes,
     bool useHomeTeamVenue = false,
+    int refereesToAssign = 0,
   }) async {
     if (gapMinutes < 0) return 'Gap cannot be negative.';
     final duration = (durationMinutes ?? 90).clamp(1, 24 * 60);
@@ -1153,6 +1386,13 @@ class TourneezRepository {
         useHomeTeamVenue: useHomeTeamVenue,
       );
     });
+    if (refereesToAssign > 0) {
+      await _autoAssignReferees(
+        matchIds: playable.map((m) => m.id).toList(),
+        count: refereesToAssign,
+        tournamentId: tournamentId,
+      );
+    }
     return null;
   }
 
@@ -1165,6 +1405,7 @@ class TourneezRepository {
     int gapMinutes = 0,
     int? durationMinutes,
     bool useHomeTeamVenue = false,
+    int refereesToAssign = 0,
   }) async {
     if (gapMinutes < 0) return 'Gap cannot be negative.';
     if (daysBetweenRounds < 1) return 'Days between rounds must be at least 1.';
@@ -1206,6 +1447,13 @@ class TourneezRepository {
         );
       }
     });
+    if (refereesToAssign > 0) {
+      await _autoAssignReferees(
+        matchIds: playable.map((m) => m.id).toList(),
+        count: refereesToAssign,
+        tournamentId: tournamentId,
+      );
+    }
     return null;
   }
 
@@ -1245,6 +1493,7 @@ class TourneezRepository {
           location = await _locationTextForVenue(venueId);
         }
       }
+      final kits = await _kitsForTeams(row.homeTeamId, row.awayTeamId);
       await (_db.update(
         _db.matchesTable,
       )..where((m) => m.id.equals(row.id))).write(
@@ -1253,6 +1502,9 @@ class TourneezRepository {
           durationMinutes: Value(duration),
           venueId: venueId != null ? Value(venueId) : const Value.absent(),
           location: location != null ? Value(location) : const Value.absent(),
+          homeJerseyArgb: Value(kits.home),
+          awayJerseyArgb: Value(kits.away),
+          jerseyConflictDismissed: Value(kits.dismissed),
         ),
       );
       kickoff = kickoff.add(Duration(minutes: duration + gapMinutes));
@@ -1917,6 +2169,7 @@ class TourneezRepository {
                 : const Value.absent(),
           ),
         );
+        if (bothFilled) await _applyDefaultJerseysIfMissing(m.id);
       }
 
       // Auto-complete byes only when one side is filled AND no unfinished
@@ -2913,6 +3166,637 @@ class TourneezRepository {
       _db.venuesTable,
     )..where((v) => v.id.isIn(ids.toList()))).get();
     return rows.map(venueFromRow).toList();
+  }
+
+  // --- Jerseys ---
+
+  Future<({int? home, int? away, bool dismissed})> _kitsForTeams(
+    int? homeId,
+    int? awayId,
+  ) async {
+    if (homeId == null || awayId == null) {
+      return (home: null, away: null, dismissed: false);
+    }
+    final home = await getTeam(homeId);
+    final away = await getTeam(awayId);
+    if (home == null || away == null) {
+      return (home: null, away: null, dismissed: false);
+    }
+    final homeKit = resolveHomeKit(
+      colorArgb: home.colorArgb,
+      homeJerseyArgb: home.homeJerseyArgb,
+    );
+    final awayKit = resolveAwayKit(
+      colorArgb: away.colorArgb,
+      awayJerseyArgb: away.awayJerseyArgb,
+    );
+    return (
+      home: homeKit,
+      away: awayKit,
+      dismissed: !jerseysAreConfusing(homeKit, awayKit),
+    );
+  }
+
+  Future<void> _applyDefaultJerseysIfMissing(int matchId) async {
+    final row = await (_db.select(
+      _db.matchesTable,
+    )..where((m) => m.id.equals(matchId))).getSingleOrNull();
+    if (row == null) return;
+    if (row.homeTeamId == null || row.awayTeamId == null) return;
+    if (row.homeJerseyArgb != null && row.awayJerseyArgb != null) return;
+    final kits = await _kitsForTeams(row.homeTeamId, row.awayTeamId);
+    await (_db.update(
+      _db.matchesTable,
+    )..where((m) => m.id.equals(matchId))).write(
+      MatchesTableCompanion(
+        homeJerseyArgb: Value(kits.home),
+        awayJerseyArgb: Value(kits.away),
+        jerseyConflictDismissed: Value(kits.dismissed),
+      ),
+    );
+  }
+
+  Future<String?> setMatchJerseys({
+    required int matchId,
+    required int homeJerseyArgb,
+    required int awayJerseyArgb,
+  }) async {
+    final conflict = jerseysAreConfusing(homeJerseyArgb, awayJerseyArgb);
+    await (_db.update(
+      _db.matchesTable,
+    )..where((m) => m.id.equals(matchId))).write(
+      MatchesTableCompanion(
+        homeJerseyArgb: Value(homeJerseyArgb),
+        awayJerseyArgb: Value(awayJerseyArgb),
+        jerseyConflictDismissed: Value(!conflict),
+      ),
+    );
+    return null;
+  }
+
+  Future<void> dismissJerseyConflict(int matchId) async {
+    await (_db.update(
+      _db.matchesTable,
+    )..where((m) => m.id.equals(matchId))).write(
+      const MatchesTableCompanion(jerseyConflictDismissed: Value(true)),
+    );
+  }
+
+  Future<String?> autoFixMatchJerseys(int matchId) async {
+    final row = await (_db.select(
+      _db.matchesTable,
+    )..where((m) => m.id.equals(matchId))).getSingleOrNull();
+    if (row == null) return 'Match not found.';
+    if (row.homeTeamId == null || row.awayTeamId == null) {
+      return 'Both teams are needed.';
+    }
+    final homeTeam = await getTeam(row.homeTeamId!);
+    final awayTeam = await getTeam(row.awayTeamId!);
+    if (homeTeam == null || awayTeam == null) {
+      return 'Both teams are needed.';
+    }
+    final picked = pickContrastingKits(
+      homeKits: ownedKits(
+        colorArgb: homeTeam.colorArgb,
+        homeJerseyArgb: homeTeam.homeJerseyArgb,
+        awayJerseyArgb: homeTeam.awayJerseyArgb,
+        thirdJerseyArgb: homeTeam.thirdJerseyArgb,
+        fourthJerseyArgb: homeTeam.fourthJerseyArgb,
+      ),
+      awayKits: ownedKits(
+        colorArgb: awayTeam.colorArgb,
+        homeJerseyArgb: awayTeam.homeJerseyArgb,
+        awayJerseyArgb: awayTeam.awayJerseyArgb,
+        thirdJerseyArgb: awayTeam.thirdJerseyArgb,
+        fourthJerseyArgb: awayTeam.fourthJerseyArgb,
+      ),
+      preferHome: row.homeJerseyArgb,
+      preferAway: row.awayJerseyArgb,
+    );
+    if (picked == null) {
+      return 'No saved kit contrasts. Add a third or fourth kit on one of the teams.';
+    }
+    await setMatchJerseys(
+      matchId: matchId,
+      homeJerseyArgb: picked.home,
+      awayJerseyArgb: picked.away,
+    );
+    return null;
+  }
+
+  // --- Notifications ---
+
+  Stream<List<AppNotification>> watchNotifications() {
+    return (_db.select(_db.notificationsTable)
+          ..orderBy([(n) => OrderingTerm.desc(n.createdAt)]))
+        .watch()
+        .map((rows) => rows.map(notificationFromRow).toList());
+  }
+
+  Future<int> createNotification({
+    required NotificationScope scope,
+    int? leagueId,
+    int? teamId,
+    required String title,
+    required String body,
+    required String createdByRole,
+  }) {
+    return _db
+        .into(_db.notificationsTable)
+        .insert(
+          NotificationsTableCompanion.insert(
+            scope: scope.name,
+            leagueId: Value(leagueId),
+            teamId: Value(teamId),
+            title: _clampText(title, max: 120),
+            body: _clampText(body, max: 2000),
+            createdByRole: createdByRole,
+          ),
+        );
+  }
+
+  Future<void> deleteNotification(int id) async {
+    await (_db.delete(
+      _db.notificationsTable,
+    )..where((n) => n.id.equals(id))).go();
+  }
+
+  // --- Referees ---
+
+  Stream<List<Referee>> watchReferees() {
+    return (_db.select(_db.refereesTable)
+          ..orderBy([(r) => OrderingTerm.asc(r.displayName)]))
+        .watch()
+        .map((rows) => rows.map(refereeFromRow).toList());
+  }
+
+  Future<Referee?> getReferee(int id) async {
+    final row = await (_db.select(
+      _db.refereesTable,
+    )..where((r) => r.id.equals(id))).getSingleOrNull();
+    return row == null ? null : refereeFromRow(row);
+  }
+
+  Future<int> createReferee({
+    required String displayName,
+    String? phone,
+    String? email,
+    String? notes,
+  }) async {
+    final code = await _allocateRefereeCode();
+    return _db
+        .into(_db.refereesTable)
+        .insert(
+          RefereesTableCompanion.insert(
+            displayName: _clampText(displayName, max: 80),
+            phone: Value(_blankToNull(phone)),
+            email: Value(_blankToNull(email)),
+            notes: Value(_blankToNull(notes)),
+            accessCode: Value(code),
+          ),
+        );
+  }
+
+  Future<void> updateReferee({
+    required int id,
+    required String displayName,
+    String? phone,
+    String? email,
+    String? notes,
+    bool? active,
+  }) async {
+    await (_db.update(_db.refereesTable)..where((r) => r.id.equals(id))).write(
+      RefereesTableCompanion(
+        displayName: Value(_clampText(displayName, max: 80)),
+        phone: Value(_blankToNull(phone)),
+        email: Value(_blankToNull(email)),
+        notes: Value(_blankToNull(notes)),
+        active: active == null ? const Value.absent() : Value(active),
+      ),
+    );
+  }
+
+  Future<void> deleteReferee(int id) async {
+    await (_db.delete(_db.refereesTable)..where((r) => r.id.equals(id))).go();
+  }
+
+  Stream<List<RefereeAvailability>> watchRefereeAvailability(int refereeId) {
+    return (_db.select(_db.refereeAvailabilityTable)
+          ..where((a) => a.refereeId.equals(refereeId))
+          ..orderBy([(a) => OrderingTerm.asc(a.weekday)]))
+        .watch()
+        .map((rows) => rows.map(refereeAvailabilityFromRow).toList());
+  }
+
+  Future<void> replaceRefereeAvailability({
+    required int refereeId,
+    required List<({int? weekday, DateTime? date, int start, int end})> windows,
+  }) async {
+    await _db.transaction(() async {
+      await (_db.delete(
+        _db.refereeAvailabilityTable,
+      )..where((a) => a.refereeId.equals(refereeId))).go();
+      for (final window in windows) {
+        await _db
+            .into(_db.refereeAvailabilityTable)
+            .insert(
+              RefereeAvailabilityTableCompanion.insert(
+                refereeId: refereeId,
+                weekday: Value(window.weekday),
+                specificDate: Value(window.date),
+                startMinutes: window.start.clamp(0, 24 * 60),
+                endMinutes: window.end.clamp(0, 24 * 60),
+              ),
+            );
+      }
+    });
+  }
+
+  Stream<List<RefereeLeagueLink>> watchLeagueRefereeLinks(int leagueId) {
+    return (_db.select(_db.refereeLeagueLinksTable)
+          ..where((l) => l.leagueId.equals(leagueId)))
+        .watch()
+        .map((rows) => rows.map(refereeLeagueLinkFromRow).toList());
+  }
+
+  Stream<List<RefereeLeagueLink>> watchRefereeLinks(int refereeId) {
+    return (_db.select(_db.refereeLeagueLinksTable)
+          ..where((l) => l.refereeId.equals(refereeId)))
+        .watch()
+        .map((rows) => rows.map(refereeLeagueLinkFromRow).toList());
+  }
+
+  Future<void> setLeagueReferee({
+    required int leagueId,
+    required int refereeId,
+    required bool linked,
+    bool allDivisions = true,
+    List<int> divisionIds = const [],
+  }) async {
+    final existing =
+        await (_db.select(_db.refereeLeagueLinksTable)..where(
+              (l) =>
+                  l.leagueId.equals(leagueId) & l.refereeId.equals(refereeId),
+            ))
+            .getSingleOrNull();
+    if (!linked) {
+      if (existing != null) {
+        await (_db.delete(
+          _db.refereeLeagueLinksTable,
+        )..where((l) => l.id.equals(existing.id))).go();
+      }
+      return;
+    }
+    final jsonIds = jsonEncode(divisionIds);
+    if (existing == null) {
+      await _db
+          .into(_db.refereeLeagueLinksTable)
+          .insert(
+            RefereeLeagueLinksTableCompanion.insert(
+              refereeId: refereeId,
+              leagueId: leagueId,
+              allDivisions: Value(allDivisions),
+              divisionIdsJson: Value(jsonIds),
+            ),
+          );
+    } else {
+      await (_db.update(
+        _db.refereeLeagueLinksTable,
+      )..where((l) => l.id.equals(existing.id))).write(
+        RefereeLeagueLinksTableCompanion(
+          allDivisions: Value(allDivisions),
+          divisionIdsJson: Value(jsonIds),
+        ),
+      );
+    }
+  }
+
+  Stream<List<MatchReferee>> watchMatchReferees(int matchId) {
+    return (_db.select(_db.matchRefereesTable)
+          ..where((m) => m.matchId.equals(matchId)))
+        .watch()
+        .map((rows) => rows.map(matchRefereeFromRow).toList());
+  }
+
+  Stream<List<MatchReferee>> watchAllMatchReferees() {
+    return _db
+        .select(_db.matchRefereesTable)
+        .watch()
+        .map((rows) => rows.map(matchRefereeFromRow).toList());
+  }
+
+  Stream<List<({MatchReferee assignment, Match match, Tournament? tournament})>>
+  watchRefereeDuties(int refereeId) {
+    return (_db.select(
+      _db.matchRefereesTable,
+    )..where((m) => m.refereeId.equals(refereeId))).watch().asyncMap((
+      rows,
+    ) async {
+      final duties =
+          <({MatchReferee assignment, Match match, Tournament? tournament})>[];
+      if (rows.isEmpty) return duties;
+      final matchIds = rows.map((row) => row.matchId).toSet().toList();
+      final matchRows = await (_db.select(
+        _db.matchesTable,
+      )..where((m) => m.id.isIn(matchIds))).get();
+      final matchById = {for (final row in matchRows) row.id: row};
+      final tournamentIds = matchRows
+          .map((row) => row.tournamentId)
+          .toSet()
+          .toList();
+      final tournamentRows = tournamentIds.isEmpty
+          ? const <TournamentsTableData>[]
+          : await (_db.select(
+              _db.tournamentsTable,
+            )..where((t) => t.id.isIn(tournamentIds))).get();
+      final tournamentById = {
+        for (final row in tournamentRows) row.id: tournamentFromRow(row),
+      };
+      for (final row in rows) {
+        final matchRow = matchById[row.matchId];
+        if (matchRow == null) continue;
+        duties.add((
+          assignment: matchRefereeFromRow(row),
+          match: matchFromRow(matchRow),
+          tournament: tournamentById[matchRow.tournamentId],
+        ));
+      }
+      duties.sort((a, b) {
+        final as = a.match.scheduledAt;
+        final bs = b.match.scheduledAt;
+        if (as == null && bs == null) return 0;
+        if (as == null) return 1;
+        if (bs == null) return -1;
+        return as.compareTo(bs);
+      });
+      return duties;
+    });
+  }
+
+  Future<String?> assignMatchReferee({
+    required int matchId,
+    required int refereeId,
+    RefereeAssignmentRole role = RefereeAssignmentRole.center,
+  }) async {
+    final existing =
+        await (_db.select(_db.matchRefereesTable)..where(
+              (m) => m.matchId.equals(matchId) & m.refereeId.equals(refereeId),
+            ))
+            .getSingleOrNull();
+    if (existing != null) {
+      await (_db.update(_db.matchRefereesTable)
+            ..where((m) => m.id.equals(existing.id)))
+          .write(MatchRefereesTableCompanion(role: Value(role.name)));
+      return null;
+    }
+    await _db
+        .into(_db.matchRefereesTable)
+        .insert(
+          MatchRefereesTableCompanion.insert(
+            matchId: matchId,
+            refereeId: refereeId,
+            role: role.name,
+          ),
+        );
+    return null;
+  }
+
+  Future<void> removeMatchReferee({
+    required int matchId,
+    required int refereeId,
+  }) async {
+    await (_db.delete(_db.matchRefereesTable)..where(
+          (m) => m.matchId.equals(matchId) & m.refereeId.equals(refereeId),
+        ))
+        .go();
+  }
+
+  Future<void> setMatchRefereeStatus({
+    required int matchId,
+    required int refereeId,
+    required RefereeAssignmentStatus status,
+  }) async {
+    await (_db.update(_db.matchRefereesTable)..where(
+          (m) => m.matchId.equals(matchId) & m.refereeId.equals(refereeId),
+        ))
+        .write(MatchRefereesTableCompanion(status: Value(status.name)));
+  }
+
+  /// Warning when [refereeId] already works a game that overlaps [kickoff].
+  Future<String?> refereeBookingWarning({
+    required int refereeId,
+    required DateTime kickoff,
+    int? durationMinutes,
+    int? ignoreMatchId,
+  }) async {
+    final assignments = await (_db.select(
+      _db.matchRefereesTable,
+    )..where((m) => m.refereeId.equals(refereeId))).get();
+    final duration = durationMinutes ?? defaultMatchDurationMinutes;
+    final start = kickoff.subtract(const Duration(minutes: 60));
+    final end = kickoff.add(Duration(minutes: duration + 60));
+    for (final assignment in assignments) {
+      if (assignment.status == RefereeAssignmentStatus.declined.name) continue;
+      if (ignoreMatchId != null && assignment.matchId == ignoreMatchId) {
+        continue;
+      }
+      final match = await (_db.select(
+        _db.matchesTable,
+      )..where((m) => m.id.equals(assignment.matchId))).getSingleOrNull();
+      final other = match?.scheduledAt;
+      if (other == null) continue;
+      final otherDuration =
+          match!.durationMinutes ?? defaultMatchDurationMinutes;
+      final otherEnd = other.add(Duration(minutes: otherDuration));
+      final overlaps = start.isBefore(otherEnd) && end.isAfter(other);
+      if (overlaps) {
+        return 'Already scheduled around ${formatMatchKickoff(other)}.';
+      }
+    }
+    return null;
+  }
+
+  Future<void> _autoAssignReferees({
+    required List<int> matchIds,
+    required int count,
+    required int tournamentId,
+  }) async {
+    if (count <= 0 || matchIds.isEmpty) return;
+    final tournament = await getTournament(tournamentId);
+    if (tournament == null) return;
+    final leagueId = tournament.leagueId;
+    final divisionId = tournament.divisionId;
+
+    final refs = (await (_db.select(
+      _db.refereesTable,
+    )..where((r) => r.active.equals(true))).get()).map(refereeFromRow).toList();
+    if (refs.isEmpty) return;
+
+    final links = leagueId == null
+        ? const <RefereeLeagueLink>[]
+        : (await (_db.select(
+                _db.refereeLeagueLinksTable,
+              )..where((l) => l.leagueId.equals(leagueId))).get())
+              .map(refereeLeagueLinkFromRow)
+              .toList();
+    final linkByRef = {for (final link in links) link.refereeId: link};
+
+    final windows = (await _db.select(_db.refereeAvailabilityTable).get())
+        .map(refereeAvailabilityFromRow)
+        .toList();
+    final windowsByRef = <int, List<RefereeAvailability>>{};
+    for (final window in windows) {
+      windowsByRef.putIfAbsent(window.refereeId, () => []).add(window);
+    }
+
+    final existing = (await _db.select(_db.matchRefereesTable).get())
+        .map(matchRefereeFromRow)
+        .toList();
+    final workload = <int, int>{for (final ref in refs) ref.id: 0};
+    for (final assignment in existing) {
+      if (assignment.status == RefereeAssignmentStatus.declined) continue;
+      workload[assignment.refereeId] =
+          (workload[assignment.refereeId] ?? 0) + 1;
+    }
+
+    final matches = await (_db.select(
+      _db.matchesTable,
+    )..where((m) => m.id.isIn(matchIds))).get();
+    matches.sort((a, b) {
+      final as = a.scheduledAt;
+      final bs = b.scheduledAt;
+      if (as == null && bs == null) return a.id.compareTo(b.id);
+      if (as == null) return 1;
+      if (bs == null) return -1;
+      return as.compareTo(bs);
+    });
+
+    final taken = <int, List<({DateTime start, DateTime end})>>{};
+    for (final assignment in existing) {
+      if (assignment.status == RefereeAssignmentStatus.declined) continue;
+      final row = await (_db.select(
+        _db.matchesTable,
+      )..where((m) => m.id.equals(assignment.matchId))).getSingleOrNull();
+      final start = row?.scheduledAt;
+      if (start == null) continue;
+      final minutes = row!.durationMinutes ?? defaultMatchDurationMinutes;
+      taken.putIfAbsent(assignment.refereeId, () => []).add((
+        start: start.subtract(const Duration(minutes: 60)),
+        end: start.add(Duration(minutes: minutes + 60)),
+      ));
+    }
+
+    for (final match in matches) {
+      if (match.status == MatchStatus.bye.name) continue;
+      if (match.scheduledAt == null) continue;
+      final already = existing
+          .where(
+            (a) =>
+                a.matchId == match.id &&
+                a.status != RefereeAssignmentStatus.declined,
+          )
+          .length;
+      var needed = count - already;
+      if (needed <= 0) continue;
+      final kickoff = match.scheduledAt!;
+      final minutes = match.durationMinutes ?? defaultMatchDurationMinutes;
+      final windowStart = kickoff.subtract(const Duration(minutes: 60));
+      final windowEnd = kickoff.add(Duration(minutes: minutes + 60));
+
+      final eligible =
+          refs.where((ref) {
+            if (leagueId != null) {
+              final link = linkByRef[ref.id];
+              if (link == null || !link.coversDivision(divisionId)) {
+                return false;
+              }
+            }
+            if (!_refereeAvailable(
+              windowsByRef[ref.id] ?? const [],
+              kickoff,
+              minutes,
+            )) {
+              return false;
+            }
+            final blocks = taken[ref.id] ?? const [];
+            for (final block in blocks) {
+              if (windowStart.isBefore(block.end) &&
+                  windowEnd.isAfter(block.start)) {
+                return false;
+              }
+            }
+            return true;
+          }).toList()..sort(
+            (a, b) => (workload[a.id] ?? 0).compareTo(workload[b.id] ?? 0),
+          );
+
+      var slot = already;
+      for (final ref in eligible) {
+        if (needed <= 0) break;
+        final role = slot == 0
+            ? RefereeAssignmentRole.center
+            : RefereeAssignmentRole.assistant;
+        await assignMatchReferee(
+          matchId: match.id,
+          refereeId: ref.id,
+          role: role,
+        );
+        workload[ref.id] = (workload[ref.id] ?? 0) + 1;
+        taken.putIfAbsent(ref.id, () => []).add((
+          start: windowStart,
+          end: windowEnd,
+        ));
+        existing.add(
+          MatchReferee(
+            id: 0,
+            matchId: match.id,
+            refereeId: ref.id,
+            role: role,
+            status: RefereeAssignmentStatus.assigned,
+          ),
+        );
+        slot++;
+        needed--;
+      }
+    }
+  }
+
+  bool _refereeAvailable(
+    List<RefereeAvailability> windows,
+    DateTime kickoff,
+    int durationMinutes,
+  ) {
+    if (windows.isEmpty) return true;
+    final local = kickoff.toLocal();
+    final start = local.hour * 60 + local.minute;
+    final end = start + durationMinutes;
+    final dated = windows.where((w) {
+      final specific = w.specificDate?.toLocal();
+      if (specific == null) return false;
+      return specific.year == local.year &&
+          specific.month == local.month &&
+          specific.day == local.day;
+    }).toList();
+    final pool = dated.isNotEmpty
+        ? dated
+        : windows
+              .where(
+                (w) => w.specificDate == null && w.weekday == local.weekday - 1,
+              )
+              .toList();
+    if (pool.isEmpty) return false;
+    for (final window in pool) {
+      if (start >= window.startMinutes && end <= window.endMinutes) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static String? _blankToNull(String? value) {
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed;
   }
 
   static String _clampText(String value, {required int max}) {

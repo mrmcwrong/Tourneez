@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:tourneez/domain/models.dart';
 import 'package:tourneez/domain/schedule_format.dart';
+import 'package:tourneez/ui/calendar_share.dart';
 import 'package:tourneez/ui/widgets.dart';
 
 /// Match row used on the parent games list. Simple shows logos and the score;
@@ -41,7 +42,7 @@ class MatchResultCard extends StatelessWidget {
         ? teamRowTint(home!.colorArgb, alpha: 0.10)
         : scheme.surface;
 
-    return TourneezCard(
+    final card = TourneezCard(
       margin: const EdgeInsets.only(bottom: 10),
       color: Color.alphaBlend(
         tint,
@@ -49,9 +50,11 @@ class MatchResultCard extends StatelessWidget {
       ),
       accent: home?.colorArgb != null ? Color(home!.colorArgb) : null,
       onTap: onTap,
-      padding: EdgeInsets.symmetric(
-        horizontal: simplified ? 10 : 14,
-        vertical: simplified ? 16 : 12,
+      padding: EdgeInsets.fromLTRB(
+        simplified ? 12 : 16,
+        simplified ? 14 : 14,
+        simplified ? 12 : 8,
+        simplified ? 14 : 8,
       ),
       child: Column(
         children: [
@@ -66,12 +69,11 @@ class MatchResultCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: ScorePill(
                   text: scoreText,
                   emphasis: match.isCompleted,
-                  fontSize: simplified ? 18 : 16,
-                  subtitle: !simplified ? match.groupLabel : null,
+                  fontSize: simplified ? 20 : 18,
                 ),
               ),
               Expanded(
@@ -86,35 +88,101 @@ class MatchResultCard extends StatelessWidget {
               ),
             ],
           ),
-          Builder(
-            builder: (context) {
-              final place =
-                  (venueLabel != null && venueLabel!.trim().isNotEmpty)
-                  ? venueLabel!.trim()
-                  : (match.location != null &&
-                        match.location!.trim().isNotEmpty)
-                  ? match.location!.trim()
-                  : home?.homeLocation?.trim();
-              final meta = [
-                if (!simplified && match.scheduledAt != null)
-                  formatMatchKickoff(match.scheduledAt!),
-                if (place != null && place.isNotEmpty) place,
-              ];
-              if (meta.isEmpty) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  meta.join(' · '),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurface.withValues(alpha: 0.55),
+          if (simplified && match.scheduledAt != null && !match.isBye)
+            Align(
+              alignment: Alignment.centerRight,
+              child: _CalendarButton(
+                match: match,
+                home: home,
+                away: away,
+                venueLabel: venueLabel,
+              ),
+            ),
+          if (!simplified)
+            Builder(
+              builder: (context) {
+                final place =
+                    (venueLabel != null && venueLabel!.trim().isNotEmpty)
+                    ? venueLabel!.trim()
+                    : (match.location != null &&
+                          match.location!.trim().isNotEmpty)
+                    ? match.location!.trim()
+                    : home?.homeLocation?.trim();
+                final meta = [
+                  if (match.scheduledAt != null)
+                    formatMatchKickoff(match.scheduledAt!),
+                  if (place != null && place.isNotEmpty) place,
+                ];
+                final canCalendar = match.scheduledAt != null && !match.isBye;
+                if (meta.isEmpty && !canCalendar) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          meta.join('  ·  '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: scheme.onSurface.withValues(alpha: 0.55),
+                              ),
+                        ),
+                      ),
+                      if (canCalendar)
+                        _CalendarButton(
+                          match: match,
+                          home: home,
+                          away: away,
+                          venueLabel: venueLabel,
+                        ),
+                    ],
                   ),
-                ),
-              );
-            },
-          ),
+                );
+              },
+            ),
         ],
       ),
+    );
+    return card;
+  }
+}
+
+class _CalendarButton extends StatelessWidget {
+  const _CalendarButton({
+    required this.match,
+    required this.home,
+    required this.away,
+    required this.venueLabel,
+  });
+
+  final Match match;
+  final TournamentTeam? home;
+  final TournamentTeam? away;
+  final String? venueLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final homeName = home?.displayName ?? 'TBD';
+    final awayName = away?.displayName ?? 'TBD';
+    return IconButton(
+      tooltip: 'Add to Google Calendar',
+      visualDensity: VisualDensity.compact,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+      onPressed: () => openGoogleCalendar(
+        googleCalendarTemplateUrl(
+          title: '$homeName vs $awayName',
+          start: match.scheduledAt!,
+          end: matchEndTime(match),
+          details: match.groupLabel,
+          location: venueLabel ?? match.location,
+        ),
+      ),
+      icon: const Icon(Icons.event_available_outlined, size: 20),
     );
   }
 }
@@ -137,7 +205,7 @@ class _Side extends StatelessWidget {
     final name = team?.displayName ?? placeholder ?? '—';
     if (simplified) {
       final width = MediaQuery.sizeOf(context).width;
-      final logoSize = (width * 0.2).clamp(56.0, 92.0);
+      final logoSize = (width * 0.2).clamp(56.0, 80.0);
       return Center(
         child: TeamLogo(
           path: team?.logoPath,
@@ -151,18 +219,18 @@ class _Side extends StatelessWidget {
       path: team?.logoPath,
       name: name,
       colorArgb: team?.colorArgb,
-      size: 32,
+      size: 46,
     );
     final children = [
       logo,
-      const SizedBox(width: 8),
+      const SizedBox(width: 12),
       Flexible(
         child: Text(
           name,
           textAlign: alignEnd ? TextAlign.right : TextAlign.left,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w500),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17),
         ),
       ),
     ];

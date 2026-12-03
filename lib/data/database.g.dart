@@ -107,6 +107,50 @@ class $TeamsTableTable extends TeamsTable
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _homeJerseyArgbMeta = const VerificationMeta(
+    'homeJerseyArgb',
+  );
+  @override
+  late final GeneratedColumn<int> homeJerseyArgb = GeneratedColumn<int>(
+    'home_jersey_argb',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _awayJerseyArgbMeta = const VerificationMeta(
+    'awayJerseyArgb',
+  );
+  @override
+  late final GeneratedColumn<int> awayJerseyArgb = GeneratedColumn<int>(
+    'away_jersey_argb',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _thirdJerseyArgbMeta = const VerificationMeta(
+    'thirdJerseyArgb',
+  );
+  @override
+  late final GeneratedColumn<int> thirdJerseyArgb = GeneratedColumn<int>(
+    'third_jersey_argb',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fourthJerseyArgbMeta = const VerificationMeta(
+    'fourthJerseyArgb',
+  );
+  @override
+  late final GeneratedColumn<int> fourthJerseyArgb = GeneratedColumn<int>(
+    'fourth_jersey_argb',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _titlesWonMeta = const VerificationMeta(
     'titlesWon',
   );
@@ -226,6 +270,30 @@ class $TeamsTableTable extends TeamsTable
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _accessCodeMeta = const VerificationMeta(
+    'accessCode',
+  );
+  @override
+  late final GeneratedColumn<String> accessCode = GeneratedColumn<String>(
+    'access_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _coachCodeMeta = const VerificationMeta(
+    'coachCode',
+  );
+  @override
+  late final GeneratedColumn<String> coachCode = GeneratedColumn<String>(
+    'coach_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -248,6 +316,10 @@ class $TeamsTableTable extends TeamsTable
     homeLocation,
     homeVenueId,
     showLogoCircle,
+    homeJerseyArgb,
+    awayJerseyArgb,
+    thirdJerseyArgb,
+    fourthJerseyArgb,
     titlesWon,
     titlesJson,
     promotionsWon,
@@ -258,6 +330,8 @@ class $TeamsTableTable extends TeamsTable
     careerLost,
     careerGoalsFor,
     careerGoalsAgainst,
+    accessCode,
+    coachCode,
     createdAt,
   ];
   @override
@@ -328,6 +402,42 @@ class $TeamsTableTable extends TeamsTable
         showLogoCircle.isAcceptableOrUnknown(
           data['show_logo_circle']!,
           _showLogoCircleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('home_jersey_argb')) {
+      context.handle(
+        _homeJerseyArgbMeta,
+        homeJerseyArgb.isAcceptableOrUnknown(
+          data['home_jersey_argb']!,
+          _homeJerseyArgbMeta,
+        ),
+      );
+    }
+    if (data.containsKey('away_jersey_argb')) {
+      context.handle(
+        _awayJerseyArgbMeta,
+        awayJerseyArgb.isAcceptableOrUnknown(
+          data['away_jersey_argb']!,
+          _awayJerseyArgbMeta,
+        ),
+      );
+    }
+    if (data.containsKey('third_jersey_argb')) {
+      context.handle(
+        _thirdJerseyArgbMeta,
+        thirdJerseyArgb.isAcceptableOrUnknown(
+          data['third_jersey_argb']!,
+          _thirdJerseyArgbMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fourth_jersey_argb')) {
+      context.handle(
+        _fourthJerseyArgbMeta,
+        fourthJerseyArgb.isAcceptableOrUnknown(
+          data['fourth_jersey_argb']!,
+          _fourthJerseyArgbMeta,
         ),
       );
     }
@@ -409,6 +519,18 @@ class $TeamsTableTable extends TeamsTable
         ),
       );
     }
+    if (data.containsKey('access_code')) {
+      context.handle(
+        _accessCodeMeta,
+        accessCode.isAcceptableOrUnknown(data['access_code']!, _accessCodeMeta),
+      );
+    }
+    if (data.containsKey('coach_code')) {
+      context.handle(
+        _coachCodeMeta,
+        coachCode.isAcceptableOrUnknown(data['coach_code']!, _coachCodeMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -456,6 +578,22 @@ class $TeamsTableTable extends TeamsTable
         DriftSqlType.bool,
         data['${effectivePrefix}show_logo_circle'],
       )!,
+      homeJerseyArgb: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}home_jersey_argb'],
+      ),
+      awayJerseyArgb: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}away_jersey_argb'],
+      ),
+      thirdJerseyArgb: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}third_jersey_argb'],
+      ),
+      fourthJerseyArgb: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fourth_jersey_argb'],
+      ),
       titlesWon: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}titles_won'],
@@ -496,6 +634,14 @@ class $TeamsTableTable extends TeamsTable
         DriftSqlType.int,
         data['${effectivePrefix}career_goals_against'],
       )!,
+      accessCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}access_code'],
+      )!,
+      coachCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}coach_code'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -524,6 +670,18 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
 
   /// White disc behind the logo on the parent page. Off when it clashes.
   final bool showLogoCircle;
+
+  /// Kit worn when this team is home. Falls back to [colorArgb] in the UI.
+  final int? homeJerseyArgb;
+
+  /// Kit worn when this team is away. Falls back to white in the UI.
+  final int? awayJerseyArgb;
+
+  /// Optional third kit. Null until the manager adds one.
+  final int? thirdJerseyArgb;
+
+  /// Optional fourth kit. Null until the manager adds one.
+  final int? fourthJerseyArgb;
   final int titlesWon;
 
   /// JSON array of title names, e.g. `["Premier League S1","Cup Final"]`.
@@ -536,6 +694,12 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
   final int careerLost;
   final int careerGoalsFor;
   final int careerGoalsAgainst;
+
+  /// 8-letter parent code.
+  final String accessCode;
+
+  /// 9-letter coach code.
+  final String coachCode;
   final DateTime createdAt;
   const TeamsTableData({
     required this.id,
@@ -546,6 +710,10 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
     this.homeLocation,
     this.homeVenueId,
     required this.showLogoCircle,
+    this.homeJerseyArgb,
+    this.awayJerseyArgb,
+    this.thirdJerseyArgb,
+    this.fourthJerseyArgb,
     required this.titlesWon,
     required this.titlesJson,
     required this.promotionsWon,
@@ -556,6 +724,8 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
     required this.careerLost,
     required this.careerGoalsFor,
     required this.careerGoalsAgainst,
+    required this.accessCode,
+    required this.coachCode,
     required this.createdAt,
   });
   @override
@@ -575,6 +745,18 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
       map['home_venue_id'] = Variable<int>(homeVenueId);
     }
     map['show_logo_circle'] = Variable<bool>(showLogoCircle);
+    if (!nullToAbsent || homeJerseyArgb != null) {
+      map['home_jersey_argb'] = Variable<int>(homeJerseyArgb);
+    }
+    if (!nullToAbsent || awayJerseyArgb != null) {
+      map['away_jersey_argb'] = Variable<int>(awayJerseyArgb);
+    }
+    if (!nullToAbsent || thirdJerseyArgb != null) {
+      map['third_jersey_argb'] = Variable<int>(thirdJerseyArgb);
+    }
+    if (!nullToAbsent || fourthJerseyArgb != null) {
+      map['fourth_jersey_argb'] = Variable<int>(fourthJerseyArgb);
+    }
     map['titles_won'] = Variable<int>(titlesWon);
     map['titles_json'] = Variable<String>(titlesJson);
     map['promotions_won'] = Variable<int>(promotionsWon);
@@ -585,6 +767,8 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
     map['career_lost'] = Variable<int>(careerLost);
     map['career_goals_for'] = Variable<int>(careerGoalsFor);
     map['career_goals_against'] = Variable<int>(careerGoalsAgainst);
+    map['access_code'] = Variable<String>(accessCode);
+    map['coach_code'] = Variable<String>(coachCode);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -605,6 +789,18 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
           ? const Value.absent()
           : Value(homeVenueId),
       showLogoCircle: Value(showLogoCircle),
+      homeJerseyArgb: homeJerseyArgb == null && nullToAbsent
+          ? const Value.absent()
+          : Value(homeJerseyArgb),
+      awayJerseyArgb: awayJerseyArgb == null && nullToAbsent
+          ? const Value.absent()
+          : Value(awayJerseyArgb),
+      thirdJerseyArgb: thirdJerseyArgb == null && nullToAbsent
+          ? const Value.absent()
+          : Value(thirdJerseyArgb),
+      fourthJerseyArgb: fourthJerseyArgb == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fourthJerseyArgb),
       titlesWon: Value(titlesWon),
       titlesJson: Value(titlesJson),
       promotionsWon: Value(promotionsWon),
@@ -615,6 +811,8 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
       careerLost: Value(careerLost),
       careerGoalsFor: Value(careerGoalsFor),
       careerGoalsAgainst: Value(careerGoalsAgainst),
+      accessCode: Value(accessCode),
+      coachCode: Value(coachCode),
       createdAt: Value(createdAt),
     );
   }
@@ -633,6 +831,10 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
       homeLocation: serializer.fromJson<String?>(json['homeLocation']),
       homeVenueId: serializer.fromJson<int?>(json['homeVenueId']),
       showLogoCircle: serializer.fromJson<bool>(json['showLogoCircle']),
+      homeJerseyArgb: serializer.fromJson<int?>(json['homeJerseyArgb']),
+      awayJerseyArgb: serializer.fromJson<int?>(json['awayJerseyArgb']),
+      thirdJerseyArgb: serializer.fromJson<int?>(json['thirdJerseyArgb']),
+      fourthJerseyArgb: serializer.fromJson<int?>(json['fourthJerseyArgb']),
       titlesWon: serializer.fromJson<int>(json['titlesWon']),
       titlesJson: serializer.fromJson<String>(json['titlesJson']),
       promotionsWon: serializer.fromJson<int>(json['promotionsWon']),
@@ -643,6 +845,8 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
       careerLost: serializer.fromJson<int>(json['careerLost']),
       careerGoalsFor: serializer.fromJson<int>(json['careerGoalsFor']),
       careerGoalsAgainst: serializer.fromJson<int>(json['careerGoalsAgainst']),
+      accessCode: serializer.fromJson<String>(json['accessCode']),
+      coachCode: serializer.fromJson<String>(json['coachCode']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -658,6 +862,10 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
       'homeLocation': serializer.toJson<String?>(homeLocation),
       'homeVenueId': serializer.toJson<int?>(homeVenueId),
       'showLogoCircle': serializer.toJson<bool>(showLogoCircle),
+      'homeJerseyArgb': serializer.toJson<int?>(homeJerseyArgb),
+      'awayJerseyArgb': serializer.toJson<int?>(awayJerseyArgb),
+      'thirdJerseyArgb': serializer.toJson<int?>(thirdJerseyArgb),
+      'fourthJerseyArgb': serializer.toJson<int?>(fourthJerseyArgb),
       'titlesWon': serializer.toJson<int>(titlesWon),
       'titlesJson': serializer.toJson<String>(titlesJson),
       'promotionsWon': serializer.toJson<int>(promotionsWon),
@@ -668,6 +876,8 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
       'careerLost': serializer.toJson<int>(careerLost),
       'careerGoalsFor': serializer.toJson<int>(careerGoalsFor),
       'careerGoalsAgainst': serializer.toJson<int>(careerGoalsAgainst),
+      'accessCode': serializer.toJson<String>(accessCode),
+      'coachCode': serializer.toJson<String>(coachCode),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -681,6 +891,10 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
     Value<String?> homeLocation = const Value.absent(),
     Value<int?> homeVenueId = const Value.absent(),
     bool? showLogoCircle,
+    Value<int?> homeJerseyArgb = const Value.absent(),
+    Value<int?> awayJerseyArgb = const Value.absent(),
+    Value<int?> thirdJerseyArgb = const Value.absent(),
+    Value<int?> fourthJerseyArgb = const Value.absent(),
     int? titlesWon,
     String? titlesJson,
     int? promotionsWon,
@@ -691,6 +905,8 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
     int? careerLost,
     int? careerGoalsFor,
     int? careerGoalsAgainst,
+    String? accessCode,
+    String? coachCode,
     DateTime? createdAt,
   }) => TeamsTableData(
     id: id ?? this.id,
@@ -701,6 +917,18 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
     homeLocation: homeLocation.present ? homeLocation.value : this.homeLocation,
     homeVenueId: homeVenueId.present ? homeVenueId.value : this.homeVenueId,
     showLogoCircle: showLogoCircle ?? this.showLogoCircle,
+    homeJerseyArgb: homeJerseyArgb.present
+        ? homeJerseyArgb.value
+        : this.homeJerseyArgb,
+    awayJerseyArgb: awayJerseyArgb.present
+        ? awayJerseyArgb.value
+        : this.awayJerseyArgb,
+    thirdJerseyArgb: thirdJerseyArgb.present
+        ? thirdJerseyArgb.value
+        : this.thirdJerseyArgb,
+    fourthJerseyArgb: fourthJerseyArgb.present
+        ? fourthJerseyArgb.value
+        : this.fourthJerseyArgb,
     titlesWon: titlesWon ?? this.titlesWon,
     titlesJson: titlesJson ?? this.titlesJson,
     promotionsWon: promotionsWon ?? this.promotionsWon,
@@ -711,6 +939,8 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
     careerLost: careerLost ?? this.careerLost,
     careerGoalsFor: careerGoalsFor ?? this.careerGoalsFor,
     careerGoalsAgainst: careerGoalsAgainst ?? this.careerGoalsAgainst,
+    accessCode: accessCode ?? this.accessCode,
+    coachCode: coachCode ?? this.coachCode,
     createdAt: createdAt ?? this.createdAt,
   );
   TeamsTableData copyWithCompanion(TeamsTableCompanion data) {
@@ -731,6 +961,18 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
       showLogoCircle: data.showLogoCircle.present
           ? data.showLogoCircle.value
           : this.showLogoCircle,
+      homeJerseyArgb: data.homeJerseyArgb.present
+          ? data.homeJerseyArgb.value
+          : this.homeJerseyArgb,
+      awayJerseyArgb: data.awayJerseyArgb.present
+          ? data.awayJerseyArgb.value
+          : this.awayJerseyArgb,
+      thirdJerseyArgb: data.thirdJerseyArgb.present
+          ? data.thirdJerseyArgb.value
+          : this.thirdJerseyArgb,
+      fourthJerseyArgb: data.fourthJerseyArgb.present
+          ? data.fourthJerseyArgb.value
+          : this.fourthJerseyArgb,
       titlesWon: data.titlesWon.present ? data.titlesWon.value : this.titlesWon,
       titlesJson: data.titlesJson.present
           ? data.titlesJson.value
@@ -757,6 +999,10 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
       careerGoalsAgainst: data.careerGoalsAgainst.present
           ? data.careerGoalsAgainst.value
           : this.careerGoalsAgainst,
+      accessCode: data.accessCode.present
+          ? data.accessCode.value
+          : this.accessCode,
+      coachCode: data.coachCode.present ? data.coachCode.value : this.coachCode,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -772,6 +1018,10 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
           ..write('homeLocation: $homeLocation, ')
           ..write('homeVenueId: $homeVenueId, ')
           ..write('showLogoCircle: $showLogoCircle, ')
+          ..write('homeJerseyArgb: $homeJerseyArgb, ')
+          ..write('awayJerseyArgb: $awayJerseyArgb, ')
+          ..write('thirdJerseyArgb: $thirdJerseyArgb, ')
+          ..write('fourthJerseyArgb: $fourthJerseyArgb, ')
           ..write('titlesWon: $titlesWon, ')
           ..write('titlesJson: $titlesJson, ')
           ..write('promotionsWon: $promotionsWon, ')
@@ -782,13 +1032,15 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
           ..write('careerLost: $careerLost, ')
           ..write('careerGoalsFor: $careerGoalsFor, ')
           ..write('careerGoalsAgainst: $careerGoalsAgainst, ')
+          ..write('accessCode: $accessCode, ')
+          ..write('coachCode: $coachCode, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     name,
     logoPath,
@@ -797,6 +1049,10 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
     homeLocation,
     homeVenueId,
     showLogoCircle,
+    homeJerseyArgb,
+    awayJerseyArgb,
+    thirdJerseyArgb,
+    fourthJerseyArgb,
     titlesWon,
     titlesJson,
     promotionsWon,
@@ -807,8 +1063,10 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
     careerLost,
     careerGoalsFor,
     careerGoalsAgainst,
+    accessCode,
+    coachCode,
     createdAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -821,6 +1079,10 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
           other.homeLocation == this.homeLocation &&
           other.homeVenueId == this.homeVenueId &&
           other.showLogoCircle == this.showLogoCircle &&
+          other.homeJerseyArgb == this.homeJerseyArgb &&
+          other.awayJerseyArgb == this.awayJerseyArgb &&
+          other.thirdJerseyArgb == this.thirdJerseyArgb &&
+          other.fourthJerseyArgb == this.fourthJerseyArgb &&
           other.titlesWon == this.titlesWon &&
           other.titlesJson == this.titlesJson &&
           other.promotionsWon == this.promotionsWon &&
@@ -831,6 +1093,8 @@ class TeamsTableData extends DataClass implements Insertable<TeamsTableData> {
           other.careerLost == this.careerLost &&
           other.careerGoalsFor == this.careerGoalsFor &&
           other.careerGoalsAgainst == this.careerGoalsAgainst &&
+          other.accessCode == this.accessCode &&
+          other.coachCode == this.coachCode &&
           other.createdAt == this.createdAt);
 }
 
@@ -843,6 +1107,10 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
   final Value<String?> homeLocation;
   final Value<int?> homeVenueId;
   final Value<bool> showLogoCircle;
+  final Value<int?> homeJerseyArgb;
+  final Value<int?> awayJerseyArgb;
+  final Value<int?> thirdJerseyArgb;
+  final Value<int?> fourthJerseyArgb;
   final Value<int> titlesWon;
   final Value<String> titlesJson;
   final Value<int> promotionsWon;
@@ -853,6 +1121,8 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
   final Value<int> careerLost;
   final Value<int> careerGoalsFor;
   final Value<int> careerGoalsAgainst;
+  final Value<String> accessCode;
+  final Value<String> coachCode;
   final Value<DateTime> createdAt;
   const TeamsTableCompanion({
     this.id = const Value.absent(),
@@ -863,6 +1133,10 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
     this.homeLocation = const Value.absent(),
     this.homeVenueId = const Value.absent(),
     this.showLogoCircle = const Value.absent(),
+    this.homeJerseyArgb = const Value.absent(),
+    this.awayJerseyArgb = const Value.absent(),
+    this.thirdJerseyArgb = const Value.absent(),
+    this.fourthJerseyArgb = const Value.absent(),
     this.titlesWon = const Value.absent(),
     this.titlesJson = const Value.absent(),
     this.promotionsWon = const Value.absent(),
@@ -873,6 +1147,8 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
     this.careerLost = const Value.absent(),
     this.careerGoalsFor = const Value.absent(),
     this.careerGoalsAgainst = const Value.absent(),
+    this.accessCode = const Value.absent(),
+    this.coachCode = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   TeamsTableCompanion.insert({
@@ -884,6 +1160,10 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
     this.homeLocation = const Value.absent(),
     this.homeVenueId = const Value.absent(),
     this.showLogoCircle = const Value.absent(),
+    this.homeJerseyArgb = const Value.absent(),
+    this.awayJerseyArgb = const Value.absent(),
+    this.thirdJerseyArgb = const Value.absent(),
+    this.fourthJerseyArgb = const Value.absent(),
     this.titlesWon = const Value.absent(),
     this.titlesJson = const Value.absent(),
     this.promotionsWon = const Value.absent(),
@@ -894,6 +1174,8 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
     this.careerLost = const Value.absent(),
     this.careerGoalsFor = const Value.absent(),
     this.careerGoalsAgainst = const Value.absent(),
+    this.accessCode = const Value.absent(),
+    this.coachCode = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : name = Value(name);
   static Insertable<TeamsTableData> custom({
@@ -905,6 +1187,10 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
     Expression<String>? homeLocation,
     Expression<int>? homeVenueId,
     Expression<bool>? showLogoCircle,
+    Expression<int>? homeJerseyArgb,
+    Expression<int>? awayJerseyArgb,
+    Expression<int>? thirdJerseyArgb,
+    Expression<int>? fourthJerseyArgb,
     Expression<int>? titlesWon,
     Expression<String>? titlesJson,
     Expression<int>? promotionsWon,
@@ -915,6 +1201,8 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
     Expression<int>? careerLost,
     Expression<int>? careerGoalsFor,
     Expression<int>? careerGoalsAgainst,
+    Expression<String>? accessCode,
+    Expression<String>? coachCode,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -926,6 +1214,10 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
       if (homeLocation != null) 'home_location': homeLocation,
       if (homeVenueId != null) 'home_venue_id': homeVenueId,
       if (showLogoCircle != null) 'show_logo_circle': showLogoCircle,
+      if (homeJerseyArgb != null) 'home_jersey_argb': homeJerseyArgb,
+      if (awayJerseyArgb != null) 'away_jersey_argb': awayJerseyArgb,
+      if (thirdJerseyArgb != null) 'third_jersey_argb': thirdJerseyArgb,
+      if (fourthJerseyArgb != null) 'fourth_jersey_argb': fourthJerseyArgb,
       if (titlesWon != null) 'titles_won': titlesWon,
       if (titlesJson != null) 'titles_json': titlesJson,
       if (promotionsWon != null) 'promotions_won': promotionsWon,
@@ -937,6 +1229,8 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
       if (careerGoalsFor != null) 'career_goals_for': careerGoalsFor,
       if (careerGoalsAgainst != null)
         'career_goals_against': careerGoalsAgainst,
+      if (accessCode != null) 'access_code': accessCode,
+      if (coachCode != null) 'coach_code': coachCode,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -950,6 +1244,10 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
     Value<String?>? homeLocation,
     Value<int?>? homeVenueId,
     Value<bool>? showLogoCircle,
+    Value<int?>? homeJerseyArgb,
+    Value<int?>? awayJerseyArgb,
+    Value<int?>? thirdJerseyArgb,
+    Value<int?>? fourthJerseyArgb,
     Value<int>? titlesWon,
     Value<String>? titlesJson,
     Value<int>? promotionsWon,
@@ -960,6 +1258,8 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
     Value<int>? careerLost,
     Value<int>? careerGoalsFor,
     Value<int>? careerGoalsAgainst,
+    Value<String>? accessCode,
+    Value<String>? coachCode,
     Value<DateTime>? createdAt,
   }) {
     return TeamsTableCompanion(
@@ -971,6 +1271,10 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
       homeLocation: homeLocation ?? this.homeLocation,
       homeVenueId: homeVenueId ?? this.homeVenueId,
       showLogoCircle: showLogoCircle ?? this.showLogoCircle,
+      homeJerseyArgb: homeJerseyArgb ?? this.homeJerseyArgb,
+      awayJerseyArgb: awayJerseyArgb ?? this.awayJerseyArgb,
+      thirdJerseyArgb: thirdJerseyArgb ?? this.thirdJerseyArgb,
+      fourthJerseyArgb: fourthJerseyArgb ?? this.fourthJerseyArgb,
       titlesWon: titlesWon ?? this.titlesWon,
       titlesJson: titlesJson ?? this.titlesJson,
       promotionsWon: promotionsWon ?? this.promotionsWon,
@@ -981,6 +1285,8 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
       careerLost: careerLost ?? this.careerLost,
       careerGoalsFor: careerGoalsFor ?? this.careerGoalsFor,
       careerGoalsAgainst: careerGoalsAgainst ?? this.careerGoalsAgainst,
+      accessCode: accessCode ?? this.accessCode,
+      coachCode: coachCode ?? this.coachCode,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1012,6 +1318,18 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
     if (showLogoCircle.present) {
       map['show_logo_circle'] = Variable<bool>(showLogoCircle.value);
     }
+    if (homeJerseyArgb.present) {
+      map['home_jersey_argb'] = Variable<int>(homeJerseyArgb.value);
+    }
+    if (awayJerseyArgb.present) {
+      map['away_jersey_argb'] = Variable<int>(awayJerseyArgb.value);
+    }
+    if (thirdJerseyArgb.present) {
+      map['third_jersey_argb'] = Variable<int>(thirdJerseyArgb.value);
+    }
+    if (fourthJerseyArgb.present) {
+      map['fourth_jersey_argb'] = Variable<int>(fourthJerseyArgb.value);
+    }
     if (titlesWon.present) {
       map['titles_won'] = Variable<int>(titlesWon.value);
     }
@@ -1042,6 +1360,12 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
     if (careerGoalsAgainst.present) {
       map['career_goals_against'] = Variable<int>(careerGoalsAgainst.value);
     }
+    if (accessCode.present) {
+      map['access_code'] = Variable<String>(accessCode.value);
+    }
+    if (coachCode.present) {
+      map['coach_code'] = Variable<String>(coachCode.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1059,6 +1383,10 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
           ..write('homeLocation: $homeLocation, ')
           ..write('homeVenueId: $homeVenueId, ')
           ..write('showLogoCircle: $showLogoCircle, ')
+          ..write('homeJerseyArgb: $homeJerseyArgb, ')
+          ..write('awayJerseyArgb: $awayJerseyArgb, ')
+          ..write('thirdJerseyArgb: $thirdJerseyArgb, ')
+          ..write('fourthJerseyArgb: $fourthJerseyArgb, ')
           ..write('titlesWon: $titlesWon, ')
           ..write('titlesJson: $titlesJson, ')
           ..write('promotionsWon: $promotionsWon, ')
@@ -1069,6 +1397,8 @@ class TeamsTableCompanion extends UpdateCompanion<TeamsTableData> {
           ..write('careerLost: $careerLost, ')
           ..write('careerGoalsFor: $careerGoalsFor, ')
           ..write('careerGoalsAgainst: $careerGoalsAgainst, ')
+          ..write('accessCode: $accessCode, ')
+          ..write('coachCode: $coachCode, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -4162,6 +4492,43 @@ class $MatchesTableTable extends MatchesTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _homeJerseyArgbMeta = const VerificationMeta(
+    'homeJerseyArgb',
+  );
+  @override
+  late final GeneratedColumn<int> homeJerseyArgb = GeneratedColumn<int>(
+    'home_jersey_argb',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _awayJerseyArgbMeta = const VerificationMeta(
+    'awayJerseyArgb',
+  );
+  @override
+  late final GeneratedColumn<int> awayJerseyArgb = GeneratedColumn<int>(
+    'away_jersey_argb',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _jerseyConflictDismissedMeta =
+      const VerificationMeta('jerseyConflictDismissed');
+  @override
+  late final GeneratedColumn<bool> jerseyConflictDismissed =
+      GeneratedColumn<bool>(
+        'jersey_conflict_dismissed',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("jersey_conflict_dismissed" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4182,6 +4549,9 @@ class $MatchesTableTable extends MatchesTable
     durationMinutes,
     venueId,
     seriesJson,
+    homeJerseyArgb,
+    awayJerseyArgb,
+    jerseyConflictDismissed,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4332,6 +4702,33 @@ class $MatchesTableTable extends MatchesTable
         seriesJson.isAcceptableOrUnknown(data['series_json']!, _seriesJsonMeta),
       );
     }
+    if (data.containsKey('home_jersey_argb')) {
+      context.handle(
+        _homeJerseyArgbMeta,
+        homeJerseyArgb.isAcceptableOrUnknown(
+          data['home_jersey_argb']!,
+          _homeJerseyArgbMeta,
+        ),
+      );
+    }
+    if (data.containsKey('away_jersey_argb')) {
+      context.handle(
+        _awayJerseyArgbMeta,
+        awayJerseyArgb.isAcceptableOrUnknown(
+          data['away_jersey_argb']!,
+          _awayJerseyArgbMeta,
+        ),
+      );
+    }
+    if (data.containsKey('jersey_conflict_dismissed')) {
+      context.handle(
+        _jerseyConflictDismissedMeta,
+        jerseyConflictDismissed.isAcceptableOrUnknown(
+          data['jersey_conflict_dismissed']!,
+          _jerseyConflictDismissedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4413,6 +4810,18 @@ class $MatchesTableTable extends MatchesTable
         DriftSqlType.string,
         data['${effectivePrefix}series_json'],
       ),
+      homeJerseyArgb: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}home_jersey_argb'],
+      ),
+      awayJerseyArgb: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}away_jersey_argb'],
+      ),
+      jerseyConflictDismissed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}jersey_conflict_dismissed'],
+      )!,
     );
   }
 
@@ -4448,6 +4857,15 @@ class MatchesTableData extends DataClass
   /// Soft FK to [VenuesTable] — preferred over free-text [location].
   final int? venueId;
   final String? seriesJson;
+
+  /// Jersey actually worn by the home side for this fixture.
+  final int? homeJerseyArgb;
+
+  /// Jersey actually worn by the away side for this fixture.
+  final int? awayJerseyArgb;
+
+  /// Manager dismissed a "confusing colors" warning for this fixture.
+  final bool jerseyConflictDismissed;
   const MatchesTableData({
     required this.id,
     required this.tournamentId,
@@ -4467,6 +4885,9 @@ class MatchesTableData extends DataClass
     this.durationMinutes,
     this.venueId,
     this.seriesJson,
+    this.homeJerseyArgb,
+    this.awayJerseyArgb,
+    required this.jerseyConflictDismissed,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4515,6 +4936,13 @@ class MatchesTableData extends DataClass
     if (!nullToAbsent || seriesJson != null) {
       map['series_json'] = Variable<String>(seriesJson);
     }
+    if (!nullToAbsent || homeJerseyArgb != null) {
+      map['home_jersey_argb'] = Variable<int>(homeJerseyArgb);
+    }
+    if (!nullToAbsent || awayJerseyArgb != null) {
+      map['away_jersey_argb'] = Variable<int>(awayJerseyArgb);
+    }
+    map['jersey_conflict_dismissed'] = Variable<bool>(jerseyConflictDismissed);
     return map;
   }
 
@@ -4564,6 +4992,13 @@ class MatchesTableData extends DataClass
       seriesJson: seriesJson == null && nullToAbsent
           ? const Value.absent()
           : Value(seriesJson),
+      homeJerseyArgb: homeJerseyArgb == null && nullToAbsent
+          ? const Value.absent()
+          : Value(homeJerseyArgb),
+      awayJerseyArgb: awayJerseyArgb == null && nullToAbsent
+          ? const Value.absent()
+          : Value(awayJerseyArgb),
+      jerseyConflictDismissed: Value(jerseyConflictDismissed),
     );
   }
 
@@ -4591,6 +5026,11 @@ class MatchesTableData extends DataClass
       durationMinutes: serializer.fromJson<int?>(json['durationMinutes']),
       venueId: serializer.fromJson<int?>(json['venueId']),
       seriesJson: serializer.fromJson<String?>(json['seriesJson']),
+      homeJerseyArgb: serializer.fromJson<int?>(json['homeJerseyArgb']),
+      awayJerseyArgb: serializer.fromJson<int?>(json['awayJerseyArgb']),
+      jerseyConflictDismissed: serializer.fromJson<bool>(
+        json['jerseyConflictDismissed'],
+      ),
     );
   }
   @override
@@ -4615,6 +5055,11 @@ class MatchesTableData extends DataClass
       'durationMinutes': serializer.toJson<int?>(durationMinutes),
       'venueId': serializer.toJson<int?>(venueId),
       'seriesJson': serializer.toJson<String?>(seriesJson),
+      'homeJerseyArgb': serializer.toJson<int?>(homeJerseyArgb),
+      'awayJerseyArgb': serializer.toJson<int?>(awayJerseyArgb),
+      'jerseyConflictDismissed': serializer.toJson<bool>(
+        jerseyConflictDismissed,
+      ),
     };
   }
 
@@ -4637,6 +5082,9 @@ class MatchesTableData extends DataClass
     Value<int?> durationMinutes = const Value.absent(),
     Value<int?> venueId = const Value.absent(),
     Value<String?> seriesJson = const Value.absent(),
+    Value<int?> homeJerseyArgb = const Value.absent(),
+    Value<int?> awayJerseyArgb = const Value.absent(),
+    bool? jerseyConflictDismissed,
   }) => MatchesTableData(
     id: id ?? this.id,
     tournamentId: tournamentId ?? this.tournamentId,
@@ -4662,6 +5110,14 @@ class MatchesTableData extends DataClass
         : this.durationMinutes,
     venueId: venueId.present ? venueId.value : this.venueId,
     seriesJson: seriesJson.present ? seriesJson.value : this.seriesJson,
+    homeJerseyArgb: homeJerseyArgb.present
+        ? homeJerseyArgb.value
+        : this.homeJerseyArgb,
+    awayJerseyArgb: awayJerseyArgb.present
+        ? awayJerseyArgb.value
+        : this.awayJerseyArgb,
+    jerseyConflictDismissed:
+        jerseyConflictDismissed ?? this.jerseyConflictDismissed,
   );
   MatchesTableData copyWithCompanion(MatchesTableCompanion data) {
     return MatchesTableData(
@@ -4703,6 +5159,15 @@ class MatchesTableData extends DataClass
       seriesJson: data.seriesJson.present
           ? data.seriesJson.value
           : this.seriesJson,
+      homeJerseyArgb: data.homeJerseyArgb.present
+          ? data.homeJerseyArgb.value
+          : this.homeJerseyArgb,
+      awayJerseyArgb: data.awayJerseyArgb.present
+          ? data.awayJerseyArgb.value
+          : this.awayJerseyArgb,
+      jerseyConflictDismissed: data.jerseyConflictDismissed.present
+          ? data.jerseyConflictDismissed.value
+          : this.jerseyConflictDismissed,
     );
   }
 
@@ -4726,13 +5191,16 @@ class MatchesTableData extends DataClass
           ..write('scheduledAt: $scheduledAt, ')
           ..write('durationMinutes: $durationMinutes, ')
           ..write('venueId: $venueId, ')
-          ..write('seriesJson: $seriesJson')
+          ..write('seriesJson: $seriesJson, ')
+          ..write('homeJerseyArgb: $homeJerseyArgb, ')
+          ..write('awayJerseyArgb: $awayJerseyArgb, ')
+          ..write('jerseyConflictDismissed: $jerseyConflictDismissed')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     tournamentId,
     round,
@@ -4751,7 +5219,10 @@ class MatchesTableData extends DataClass
     durationMinutes,
     venueId,
     seriesJson,
-  );
+    homeJerseyArgb,
+    awayJerseyArgb,
+    jerseyConflictDismissed,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4773,7 +5244,10 @@ class MatchesTableData extends DataClass
           other.scheduledAt == this.scheduledAt &&
           other.durationMinutes == this.durationMinutes &&
           other.venueId == this.venueId &&
-          other.seriesJson == this.seriesJson);
+          other.seriesJson == this.seriesJson &&
+          other.homeJerseyArgb == this.homeJerseyArgb &&
+          other.awayJerseyArgb == this.awayJerseyArgb &&
+          other.jerseyConflictDismissed == this.jerseyConflictDismissed);
 }
 
 class MatchesTableCompanion extends UpdateCompanion<MatchesTableData> {
@@ -4795,6 +5269,9 @@ class MatchesTableCompanion extends UpdateCompanion<MatchesTableData> {
   final Value<int?> durationMinutes;
   final Value<int?> venueId;
   final Value<String?> seriesJson;
+  final Value<int?> homeJerseyArgb;
+  final Value<int?> awayJerseyArgb;
+  final Value<bool> jerseyConflictDismissed;
   const MatchesTableCompanion({
     this.id = const Value.absent(),
     this.tournamentId = const Value.absent(),
@@ -4814,6 +5291,9 @@ class MatchesTableCompanion extends UpdateCompanion<MatchesTableData> {
     this.durationMinutes = const Value.absent(),
     this.venueId = const Value.absent(),
     this.seriesJson = const Value.absent(),
+    this.homeJerseyArgb = const Value.absent(),
+    this.awayJerseyArgb = const Value.absent(),
+    this.jerseyConflictDismissed = const Value.absent(),
   });
   MatchesTableCompanion.insert({
     this.id = const Value.absent(),
@@ -4834,6 +5314,9 @@ class MatchesTableCompanion extends UpdateCompanion<MatchesTableData> {
     this.durationMinutes = const Value.absent(),
     this.venueId = const Value.absent(),
     this.seriesJson = const Value.absent(),
+    this.homeJerseyArgb = const Value.absent(),
+    this.awayJerseyArgb = const Value.absent(),
+    this.jerseyConflictDismissed = const Value.absent(),
   }) : tournamentId = Value(tournamentId),
        round = Value(round),
        stage = Value(stage),
@@ -4857,6 +5340,9 @@ class MatchesTableCompanion extends UpdateCompanion<MatchesTableData> {
     Expression<int>? durationMinutes,
     Expression<int>? venueId,
     Expression<String>? seriesJson,
+    Expression<int>? homeJerseyArgb,
+    Expression<int>? awayJerseyArgb,
+    Expression<bool>? jerseyConflictDismissed,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4877,6 +5363,10 @@ class MatchesTableCompanion extends UpdateCompanion<MatchesTableData> {
       if (durationMinutes != null) 'duration_minutes': durationMinutes,
       if (venueId != null) 'venue_id': venueId,
       if (seriesJson != null) 'series_json': seriesJson,
+      if (homeJerseyArgb != null) 'home_jersey_argb': homeJerseyArgb,
+      if (awayJerseyArgb != null) 'away_jersey_argb': awayJerseyArgb,
+      if (jerseyConflictDismissed != null)
+        'jersey_conflict_dismissed': jerseyConflictDismissed,
     });
   }
 
@@ -4899,6 +5389,9 @@ class MatchesTableCompanion extends UpdateCompanion<MatchesTableData> {
     Value<int?>? durationMinutes,
     Value<int?>? venueId,
     Value<String?>? seriesJson,
+    Value<int?>? homeJerseyArgb,
+    Value<int?>? awayJerseyArgb,
+    Value<bool>? jerseyConflictDismissed,
   }) {
     return MatchesTableCompanion(
       id: id ?? this.id,
@@ -4919,6 +5412,10 @@ class MatchesTableCompanion extends UpdateCompanion<MatchesTableData> {
       durationMinutes: durationMinutes ?? this.durationMinutes,
       venueId: venueId ?? this.venueId,
       seriesJson: seriesJson ?? this.seriesJson,
+      homeJerseyArgb: homeJerseyArgb ?? this.homeJerseyArgb,
+      awayJerseyArgb: awayJerseyArgb ?? this.awayJerseyArgb,
+      jerseyConflictDismissed:
+          jerseyConflictDismissed ?? this.jerseyConflictDismissed,
     );
   }
 
@@ -4979,6 +5476,17 @@ class MatchesTableCompanion extends UpdateCompanion<MatchesTableData> {
     if (seriesJson.present) {
       map['series_json'] = Variable<String>(seriesJson.value);
     }
+    if (homeJerseyArgb.present) {
+      map['home_jersey_argb'] = Variable<int>(homeJerseyArgb.value);
+    }
+    if (awayJerseyArgb.present) {
+      map['away_jersey_argb'] = Variable<int>(awayJerseyArgb.value);
+    }
+    if (jerseyConflictDismissed.present) {
+      map['jersey_conflict_dismissed'] = Variable<bool>(
+        jerseyConflictDismissed.value,
+      );
+    }
     return map;
   }
 
@@ -5002,7 +5510,10 @@ class MatchesTableCompanion extends UpdateCompanion<MatchesTableData> {
           ..write('scheduledAt: $scheduledAt, ')
           ..write('durationMinutes: $durationMinutes, ')
           ..write('venueId: $venueId, ')
-          ..write('seriesJson: $seriesJson')
+          ..write('seriesJson: $seriesJson, ')
+          ..write('homeJerseyArgb: $homeJerseyArgb, ')
+          ..write('awayJerseyArgb: $awayJerseyArgb, ')
+          ..write('jerseyConflictDismissed: $jerseyConflictDismissed')
           ..write(')'))
         .toString();
   }
@@ -5527,6 +6038,2194 @@ class VenuesTableCompanion extends UpdateCompanion<VenuesTableData> {
   }
 }
 
+class $NotificationsTableTable extends NotificationsTable
+    with TableInfo<$NotificationsTableTable, NotificationsTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NotificationsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _leagueIdMeta = const VerificationMeta(
+    'leagueId',
+  );
+  @override
+  late final GeneratedColumn<int> leagueId = GeneratedColumn<int>(
+    'league_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _teamIdMeta = const VerificationMeta('teamId');
+  @override
+  late final GeneratedColumn<int> teamId = GeneratedColumn<int>(
+    'team_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 120,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _createdByRoleMeta = const VerificationMeta(
+    'createdByRole',
+  );
+  @override
+  late final GeneratedColumn<String> createdByRole = GeneratedColumn<String>(
+    'created_by_role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    scope,
+    leagueId,
+    teamId,
+    title,
+    body,
+    createdAt,
+    createdByRole,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'notifications_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NotificationsTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('league_id')) {
+      context.handle(
+        _leagueIdMeta,
+        leagueId.isAcceptableOrUnknown(data['league_id']!, _leagueIdMeta),
+      );
+    }
+    if (data.containsKey('team_id')) {
+      context.handle(
+        _teamIdMeta,
+        teamId.isAcceptableOrUnknown(data['team_id']!, _teamIdMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('created_by_role')) {
+      context.handle(
+        _createdByRoleMeta,
+        createdByRole.isAcceptableOrUnknown(
+          data['created_by_role']!,
+          _createdByRoleMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByRoleMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NotificationsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NotificationsTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      leagueId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}league_id'],
+      ),
+      teamId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}team_id'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdByRole: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_role'],
+      )!,
+    );
+  }
+
+  @override
+  $NotificationsTableTable createAlias(String alias) {
+    return $NotificationsTableTable(attachedDatabase, alias);
+  }
+}
+
+class NotificationsTableData extends DataClass
+    implements Insertable<NotificationsTableData> {
+  final int id;
+
+  /// `league` or `team`.
+  final String scope;
+  final int? leagueId;
+  final int? teamId;
+  final String title;
+  final String body;
+  final DateTime createdAt;
+  final String createdByRole;
+  const NotificationsTableData({
+    required this.id,
+    required this.scope,
+    this.leagueId,
+    this.teamId,
+    required this.title,
+    required this.body,
+    required this.createdAt,
+    required this.createdByRole,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['scope'] = Variable<String>(scope);
+    if (!nullToAbsent || leagueId != null) {
+      map['league_id'] = Variable<int>(leagueId);
+    }
+    if (!nullToAbsent || teamId != null) {
+      map['team_id'] = Variable<int>(teamId);
+    }
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_by_role'] = Variable<String>(createdByRole);
+    return map;
+  }
+
+  NotificationsTableCompanion toCompanion(bool nullToAbsent) {
+    return NotificationsTableCompanion(
+      id: Value(id),
+      scope: Value(scope),
+      leagueId: leagueId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leagueId),
+      teamId: teamId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(teamId),
+      title: Value(title),
+      body: Value(body),
+      createdAt: Value(createdAt),
+      createdByRole: Value(createdByRole),
+    );
+  }
+
+  factory NotificationsTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NotificationsTableData(
+      id: serializer.fromJson<int>(json['id']),
+      scope: serializer.fromJson<String>(json['scope']),
+      leagueId: serializer.fromJson<int?>(json['leagueId']),
+      teamId: serializer.fromJson<int?>(json['teamId']),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdByRole: serializer.fromJson<String>(json['createdByRole']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'scope': serializer.toJson<String>(scope),
+      'leagueId': serializer.toJson<int?>(leagueId),
+      'teamId': serializer.toJson<int?>(teamId),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdByRole': serializer.toJson<String>(createdByRole),
+    };
+  }
+
+  NotificationsTableData copyWith({
+    int? id,
+    String? scope,
+    Value<int?> leagueId = const Value.absent(),
+    Value<int?> teamId = const Value.absent(),
+    String? title,
+    String? body,
+    DateTime? createdAt,
+    String? createdByRole,
+  }) => NotificationsTableData(
+    id: id ?? this.id,
+    scope: scope ?? this.scope,
+    leagueId: leagueId.present ? leagueId.value : this.leagueId,
+    teamId: teamId.present ? teamId.value : this.teamId,
+    title: title ?? this.title,
+    body: body ?? this.body,
+    createdAt: createdAt ?? this.createdAt,
+    createdByRole: createdByRole ?? this.createdByRole,
+  );
+  NotificationsTableData copyWithCompanion(NotificationsTableCompanion data) {
+    return NotificationsTableData(
+      id: data.id.present ? data.id.value : this.id,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      leagueId: data.leagueId.present ? data.leagueId.value : this.leagueId,
+      teamId: data.teamId.present ? data.teamId.value : this.teamId,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdByRole: data.createdByRole.present
+          ? data.createdByRole.value
+          : this.createdByRole,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationsTableData(')
+          ..write('id: $id, ')
+          ..write('scope: $scope, ')
+          ..write('leagueId: $leagueId, ')
+          ..write('teamId: $teamId, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdByRole: $createdByRole')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    scope,
+    leagueId,
+    teamId,
+    title,
+    body,
+    createdAt,
+    createdByRole,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NotificationsTableData &&
+          other.id == this.id &&
+          other.scope == this.scope &&
+          other.leagueId == this.leagueId &&
+          other.teamId == this.teamId &&
+          other.title == this.title &&
+          other.body == this.body &&
+          other.createdAt == this.createdAt &&
+          other.createdByRole == this.createdByRole);
+}
+
+class NotificationsTableCompanion
+    extends UpdateCompanion<NotificationsTableData> {
+  final Value<int> id;
+  final Value<String> scope;
+  final Value<int?> leagueId;
+  final Value<int?> teamId;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<DateTime> createdAt;
+  final Value<String> createdByRole;
+  const NotificationsTableCompanion({
+    this.id = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.leagueId = const Value.absent(),
+    this.teamId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdByRole = const Value.absent(),
+  });
+  NotificationsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String scope,
+    this.leagueId = const Value.absent(),
+    this.teamId = const Value.absent(),
+    required String title,
+    required String body,
+    this.createdAt = const Value.absent(),
+    required String createdByRole,
+  }) : scope = Value(scope),
+       title = Value(title),
+       body = Value(body),
+       createdByRole = Value(createdByRole);
+  static Insertable<NotificationsTableData> custom({
+    Expression<int>? id,
+    Expression<String>? scope,
+    Expression<int>? leagueId,
+    Expression<int>? teamId,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdByRole,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (scope != null) 'scope': scope,
+      if (leagueId != null) 'league_id': leagueId,
+      if (teamId != null) 'team_id': teamId,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdByRole != null) 'created_by_role': createdByRole,
+    });
+  }
+
+  NotificationsTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? scope,
+    Value<int?>? leagueId,
+    Value<int?>? teamId,
+    Value<String>? title,
+    Value<String>? body,
+    Value<DateTime>? createdAt,
+    Value<String>? createdByRole,
+  }) {
+    return NotificationsTableCompanion(
+      id: id ?? this.id,
+      scope: scope ?? this.scope,
+      leagueId: leagueId ?? this.leagueId,
+      teamId: teamId ?? this.teamId,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      createdAt: createdAt ?? this.createdAt,
+      createdByRole: createdByRole ?? this.createdByRole,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (leagueId.present) {
+      map['league_id'] = Variable<int>(leagueId.value);
+    }
+    if (teamId.present) {
+      map['team_id'] = Variable<int>(teamId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdByRole.present) {
+      map['created_by_role'] = Variable<String>(createdByRole.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NotificationsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('scope: $scope, ')
+          ..write('leagueId: $leagueId, ')
+          ..write('teamId: $teamId, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdByRole: $createdByRole')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RefereesTableTable extends RefereesTable
+    with TableInfo<$RefereesTableTable, RefereesTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RefereesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 80,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _accessCodeMeta = const VerificationMeta(
+    'accessCode',
+  );
+  @override
+  late final GeneratedColumn<String> accessCode = GeneratedColumn<String>(
+    'access_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    displayName,
+    phone,
+    email,
+    notes,
+    active,
+    accessCode,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'referees_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RefereesTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('access_code')) {
+      context.handle(
+        _accessCodeMeta,
+        accessCode.isAcceptableOrUnknown(data['access_code']!, _accessCodeMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RefereesTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RefereesTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      accessCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}access_code'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $RefereesTableTable createAlias(String alias) {
+    return $RefereesTableTable(attachedDatabase, alias);
+  }
+}
+
+class RefereesTableData extends DataClass
+    implements Insertable<RefereesTableData> {
+  final int id;
+  final String displayName;
+  final String? phone;
+  final String? email;
+  final String? notes;
+  final bool active;
+
+  /// 10-letter code this official enters in the family app.
+  final String accessCode;
+  final DateTime createdAt;
+  const RefereesTableData({
+    required this.id,
+    required this.displayName,
+    this.phone,
+    this.email,
+    this.notes,
+    required this.active,
+    required this.accessCode,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['display_name'] = Variable<String>(displayName);
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['active'] = Variable<bool>(active);
+    map['access_code'] = Variable<String>(accessCode);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  RefereesTableCompanion toCompanion(bool nullToAbsent) {
+    return RefereesTableCompanion(
+      id: Value(id),
+      displayName: Value(displayName),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      active: Value(active),
+      accessCode: Value(accessCode),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory RefereesTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RefereesTableData(
+      id: serializer.fromJson<int>(json['id']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      email: serializer.fromJson<String?>(json['email']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      active: serializer.fromJson<bool>(json['active']),
+      accessCode: serializer.fromJson<String>(json['accessCode']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'displayName': serializer.toJson<String>(displayName),
+      'phone': serializer.toJson<String?>(phone),
+      'email': serializer.toJson<String?>(email),
+      'notes': serializer.toJson<String?>(notes),
+      'active': serializer.toJson<bool>(active),
+      'accessCode': serializer.toJson<String>(accessCode),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  RefereesTableData copyWith({
+    int? id,
+    String? displayName,
+    Value<String?> phone = const Value.absent(),
+    Value<String?> email = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    bool? active,
+    String? accessCode,
+    DateTime? createdAt,
+  }) => RefereesTableData(
+    id: id ?? this.id,
+    displayName: displayName ?? this.displayName,
+    phone: phone.present ? phone.value : this.phone,
+    email: email.present ? email.value : this.email,
+    notes: notes.present ? notes.value : this.notes,
+    active: active ?? this.active,
+    accessCode: accessCode ?? this.accessCode,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  RefereesTableData copyWithCompanion(RefereesTableCompanion data) {
+    return RefereesTableData(
+      id: data.id.present ? data.id.value : this.id,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      email: data.email.present ? data.email.value : this.email,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      active: data.active.present ? data.active.value : this.active,
+      accessCode: data.accessCode.present
+          ? data.accessCode.value
+          : this.accessCode,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RefereesTableData(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('notes: $notes, ')
+          ..write('active: $active, ')
+          ..write('accessCode: $accessCode, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    displayName,
+    phone,
+    email,
+    notes,
+    active,
+    accessCode,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RefereesTableData &&
+          other.id == this.id &&
+          other.displayName == this.displayName &&
+          other.phone == this.phone &&
+          other.email == this.email &&
+          other.notes == this.notes &&
+          other.active == this.active &&
+          other.accessCode == this.accessCode &&
+          other.createdAt == this.createdAt);
+}
+
+class RefereesTableCompanion extends UpdateCompanion<RefereesTableData> {
+  final Value<int> id;
+  final Value<String> displayName;
+  final Value<String?> phone;
+  final Value<String?> email;
+  final Value<String?> notes;
+  final Value<bool> active;
+  final Value<String> accessCode;
+  final Value<DateTime> createdAt;
+  const RefereesTableCompanion({
+    this.id = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.active = const Value.absent(),
+    this.accessCode = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  RefereesTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String displayName,
+    this.phone = const Value.absent(),
+    this.email = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.active = const Value.absent(),
+    this.accessCode = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : displayName = Value(displayName);
+  static Insertable<RefereesTableData> custom({
+    Expression<int>? id,
+    Expression<String>? displayName,
+    Expression<String>? phone,
+    Expression<String>? email,
+    Expression<String>? notes,
+    Expression<bool>? active,
+    Expression<String>? accessCode,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (displayName != null) 'display_name': displayName,
+      if (phone != null) 'phone': phone,
+      if (email != null) 'email': email,
+      if (notes != null) 'notes': notes,
+      if (active != null) 'active': active,
+      if (accessCode != null) 'access_code': accessCode,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  RefereesTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? displayName,
+    Value<String?>? phone,
+    Value<String?>? email,
+    Value<String?>? notes,
+    Value<bool>? active,
+    Value<String>? accessCode,
+    Value<DateTime>? createdAt,
+  }) {
+    return RefereesTableCompanion(
+      id: id ?? this.id,
+      displayName: displayName ?? this.displayName,
+      phone: phone ?? this.phone,
+      email: email ?? this.email,
+      notes: notes ?? this.notes,
+      active: active ?? this.active,
+      accessCode: accessCode ?? this.accessCode,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (accessCode.present) {
+      map['access_code'] = Variable<String>(accessCode.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RefereesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('phone: $phone, ')
+          ..write('email: $email, ')
+          ..write('notes: $notes, ')
+          ..write('active: $active, ')
+          ..write('accessCode: $accessCode, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RefereeLeagueLinksTableTable extends RefereeLeagueLinksTable
+    with TableInfo<$RefereeLeagueLinksTableTable, RefereeLeagueLinksTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RefereeLeagueLinksTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _refereeIdMeta = const VerificationMeta(
+    'refereeId',
+  );
+  @override
+  late final GeneratedColumn<int> refereeId = GeneratedColumn<int>(
+    'referee_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES referees_table (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _leagueIdMeta = const VerificationMeta(
+    'leagueId',
+  );
+  @override
+  late final GeneratedColumn<int> leagueId = GeneratedColumn<int>(
+    'league_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES leagues_table (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _allDivisionsMeta = const VerificationMeta(
+    'allDivisions',
+  );
+  @override
+  late final GeneratedColumn<bool> allDivisions = GeneratedColumn<bool>(
+    'all_divisions',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("all_divisions" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _divisionIdsJsonMeta = const VerificationMeta(
+    'divisionIdsJson',
+  );
+  @override
+  late final GeneratedColumn<String> divisionIdsJson = GeneratedColumn<String>(
+    'division_ids_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    refereeId,
+    leagueId,
+    allDivisions,
+    divisionIdsJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'referee_league_links_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RefereeLeagueLinksTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('referee_id')) {
+      context.handle(
+        _refereeIdMeta,
+        refereeId.isAcceptableOrUnknown(data['referee_id']!, _refereeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refereeIdMeta);
+    }
+    if (data.containsKey('league_id')) {
+      context.handle(
+        _leagueIdMeta,
+        leagueId.isAcceptableOrUnknown(data['league_id']!, _leagueIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_leagueIdMeta);
+    }
+    if (data.containsKey('all_divisions')) {
+      context.handle(
+        _allDivisionsMeta,
+        allDivisions.isAcceptableOrUnknown(
+          data['all_divisions']!,
+          _allDivisionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('division_ids_json')) {
+      context.handle(
+        _divisionIdsJsonMeta,
+        divisionIdsJson.isAcceptableOrUnknown(
+          data['division_ids_json']!,
+          _divisionIdsJsonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {refereeId, leagueId},
+  ];
+  @override
+  RefereeLeagueLinksTableData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RefereeLeagueLinksTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      refereeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}referee_id'],
+      )!,
+      leagueId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}league_id'],
+      )!,
+      allDivisions: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}all_divisions'],
+      )!,
+      divisionIdsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}division_ids_json'],
+      )!,
+    );
+  }
+
+  @override
+  $RefereeLeagueLinksTableTable createAlias(String alias) {
+    return $RefereeLeagueLinksTableTable(attachedDatabase, alias);
+  }
+}
+
+class RefereeLeagueLinksTableData extends DataClass
+    implements Insertable<RefereeLeagueLinksTableData> {
+  final int id;
+  final int refereeId;
+  final int leagueId;
+  final bool allDivisions;
+
+  /// JSON array of division ids when [allDivisions] is false.
+  final String divisionIdsJson;
+  const RefereeLeagueLinksTableData({
+    required this.id,
+    required this.refereeId,
+    required this.leagueId,
+    required this.allDivisions,
+    required this.divisionIdsJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['referee_id'] = Variable<int>(refereeId);
+    map['league_id'] = Variable<int>(leagueId);
+    map['all_divisions'] = Variable<bool>(allDivisions);
+    map['division_ids_json'] = Variable<String>(divisionIdsJson);
+    return map;
+  }
+
+  RefereeLeagueLinksTableCompanion toCompanion(bool nullToAbsent) {
+    return RefereeLeagueLinksTableCompanion(
+      id: Value(id),
+      refereeId: Value(refereeId),
+      leagueId: Value(leagueId),
+      allDivisions: Value(allDivisions),
+      divisionIdsJson: Value(divisionIdsJson),
+    );
+  }
+
+  factory RefereeLeagueLinksTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RefereeLeagueLinksTableData(
+      id: serializer.fromJson<int>(json['id']),
+      refereeId: serializer.fromJson<int>(json['refereeId']),
+      leagueId: serializer.fromJson<int>(json['leagueId']),
+      allDivisions: serializer.fromJson<bool>(json['allDivisions']),
+      divisionIdsJson: serializer.fromJson<String>(json['divisionIdsJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'refereeId': serializer.toJson<int>(refereeId),
+      'leagueId': serializer.toJson<int>(leagueId),
+      'allDivisions': serializer.toJson<bool>(allDivisions),
+      'divisionIdsJson': serializer.toJson<String>(divisionIdsJson),
+    };
+  }
+
+  RefereeLeagueLinksTableData copyWith({
+    int? id,
+    int? refereeId,
+    int? leagueId,
+    bool? allDivisions,
+    String? divisionIdsJson,
+  }) => RefereeLeagueLinksTableData(
+    id: id ?? this.id,
+    refereeId: refereeId ?? this.refereeId,
+    leagueId: leagueId ?? this.leagueId,
+    allDivisions: allDivisions ?? this.allDivisions,
+    divisionIdsJson: divisionIdsJson ?? this.divisionIdsJson,
+  );
+  RefereeLeagueLinksTableData copyWithCompanion(
+    RefereeLeagueLinksTableCompanion data,
+  ) {
+    return RefereeLeagueLinksTableData(
+      id: data.id.present ? data.id.value : this.id,
+      refereeId: data.refereeId.present ? data.refereeId.value : this.refereeId,
+      leagueId: data.leagueId.present ? data.leagueId.value : this.leagueId,
+      allDivisions: data.allDivisions.present
+          ? data.allDivisions.value
+          : this.allDivisions,
+      divisionIdsJson: data.divisionIdsJson.present
+          ? data.divisionIdsJson.value
+          : this.divisionIdsJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RefereeLeagueLinksTableData(')
+          ..write('id: $id, ')
+          ..write('refereeId: $refereeId, ')
+          ..write('leagueId: $leagueId, ')
+          ..write('allDivisions: $allDivisions, ')
+          ..write('divisionIdsJson: $divisionIdsJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, refereeId, leagueId, allDivisions, divisionIdsJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RefereeLeagueLinksTableData &&
+          other.id == this.id &&
+          other.refereeId == this.refereeId &&
+          other.leagueId == this.leagueId &&
+          other.allDivisions == this.allDivisions &&
+          other.divisionIdsJson == this.divisionIdsJson);
+}
+
+class RefereeLeagueLinksTableCompanion
+    extends UpdateCompanion<RefereeLeagueLinksTableData> {
+  final Value<int> id;
+  final Value<int> refereeId;
+  final Value<int> leagueId;
+  final Value<bool> allDivisions;
+  final Value<String> divisionIdsJson;
+  const RefereeLeagueLinksTableCompanion({
+    this.id = const Value.absent(),
+    this.refereeId = const Value.absent(),
+    this.leagueId = const Value.absent(),
+    this.allDivisions = const Value.absent(),
+    this.divisionIdsJson = const Value.absent(),
+  });
+  RefereeLeagueLinksTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int refereeId,
+    required int leagueId,
+    this.allDivisions = const Value.absent(),
+    this.divisionIdsJson = const Value.absent(),
+  }) : refereeId = Value(refereeId),
+       leagueId = Value(leagueId);
+  static Insertable<RefereeLeagueLinksTableData> custom({
+    Expression<int>? id,
+    Expression<int>? refereeId,
+    Expression<int>? leagueId,
+    Expression<bool>? allDivisions,
+    Expression<String>? divisionIdsJson,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (refereeId != null) 'referee_id': refereeId,
+      if (leagueId != null) 'league_id': leagueId,
+      if (allDivisions != null) 'all_divisions': allDivisions,
+      if (divisionIdsJson != null) 'division_ids_json': divisionIdsJson,
+    });
+  }
+
+  RefereeLeagueLinksTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? refereeId,
+    Value<int>? leagueId,
+    Value<bool>? allDivisions,
+    Value<String>? divisionIdsJson,
+  }) {
+    return RefereeLeagueLinksTableCompanion(
+      id: id ?? this.id,
+      refereeId: refereeId ?? this.refereeId,
+      leagueId: leagueId ?? this.leagueId,
+      allDivisions: allDivisions ?? this.allDivisions,
+      divisionIdsJson: divisionIdsJson ?? this.divisionIdsJson,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (refereeId.present) {
+      map['referee_id'] = Variable<int>(refereeId.value);
+    }
+    if (leagueId.present) {
+      map['league_id'] = Variable<int>(leagueId.value);
+    }
+    if (allDivisions.present) {
+      map['all_divisions'] = Variable<bool>(allDivisions.value);
+    }
+    if (divisionIdsJson.present) {
+      map['division_ids_json'] = Variable<String>(divisionIdsJson.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RefereeLeagueLinksTableCompanion(')
+          ..write('id: $id, ')
+          ..write('refereeId: $refereeId, ')
+          ..write('leagueId: $leagueId, ')
+          ..write('allDivisions: $allDivisions, ')
+          ..write('divisionIdsJson: $divisionIdsJson')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RefereeAvailabilityTableTable extends RefereeAvailabilityTable
+    with
+        TableInfo<
+          $RefereeAvailabilityTableTable,
+          RefereeAvailabilityTableData
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RefereeAvailabilityTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _refereeIdMeta = const VerificationMeta(
+    'refereeId',
+  );
+  @override
+  late final GeneratedColumn<int> refereeId = GeneratedColumn<int>(
+    'referee_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES referees_table (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _weekdayMeta = const VerificationMeta(
+    'weekday',
+  );
+  @override
+  late final GeneratedColumn<int> weekday = GeneratedColumn<int>(
+    'weekday',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _specificDateMeta = const VerificationMeta(
+    'specificDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> specificDate = GeneratedColumn<DateTime>(
+    'specific_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startMinutesMeta = const VerificationMeta(
+    'startMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> startMinutes = GeneratedColumn<int>(
+    'start_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endMinutesMeta = const VerificationMeta(
+    'endMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> endMinutes = GeneratedColumn<int>(
+    'end_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    refereeId,
+    weekday,
+    specificDate,
+    startMinutes,
+    endMinutes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'referee_availability_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RefereeAvailabilityTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('referee_id')) {
+      context.handle(
+        _refereeIdMeta,
+        refereeId.isAcceptableOrUnknown(data['referee_id']!, _refereeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refereeIdMeta);
+    }
+    if (data.containsKey('weekday')) {
+      context.handle(
+        _weekdayMeta,
+        weekday.isAcceptableOrUnknown(data['weekday']!, _weekdayMeta),
+      );
+    }
+    if (data.containsKey('specific_date')) {
+      context.handle(
+        _specificDateMeta,
+        specificDate.isAcceptableOrUnknown(
+          data['specific_date']!,
+          _specificDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('start_minutes')) {
+      context.handle(
+        _startMinutesMeta,
+        startMinutes.isAcceptableOrUnknown(
+          data['start_minutes']!,
+          _startMinutesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startMinutesMeta);
+    }
+    if (data.containsKey('end_minutes')) {
+      context.handle(
+        _endMinutesMeta,
+        endMinutes.isAcceptableOrUnknown(data['end_minutes']!, _endMinutesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endMinutesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RefereeAvailabilityTableData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RefereeAvailabilityTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      refereeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}referee_id'],
+      )!,
+      weekday: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekday'],
+      ),
+      specificDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}specific_date'],
+      ),
+      startMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_minutes'],
+      )!,
+      endMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_minutes'],
+      )!,
+    );
+  }
+
+  @override
+  $RefereeAvailabilityTableTable createAlias(String alias) {
+    return $RefereeAvailabilityTableTable(attachedDatabase, alias);
+  }
+}
+
+class RefereeAvailabilityTableData extends DataClass
+    implements Insertable<RefereeAvailabilityTableData> {
+  final int id;
+  final int refereeId;
+
+  /// 0 = Monday … 6 = Sunday. Null when [specificDate] is a one-off window.
+  final int? weekday;
+  final DateTime? specificDate;
+  final int startMinutes;
+  final int endMinutes;
+  const RefereeAvailabilityTableData({
+    required this.id,
+    required this.refereeId,
+    this.weekday,
+    this.specificDate,
+    required this.startMinutes,
+    required this.endMinutes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['referee_id'] = Variable<int>(refereeId);
+    if (!nullToAbsent || weekday != null) {
+      map['weekday'] = Variable<int>(weekday);
+    }
+    if (!nullToAbsent || specificDate != null) {
+      map['specific_date'] = Variable<DateTime>(specificDate);
+    }
+    map['start_minutes'] = Variable<int>(startMinutes);
+    map['end_minutes'] = Variable<int>(endMinutes);
+    return map;
+  }
+
+  RefereeAvailabilityTableCompanion toCompanion(bool nullToAbsent) {
+    return RefereeAvailabilityTableCompanion(
+      id: Value(id),
+      refereeId: Value(refereeId),
+      weekday: weekday == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weekday),
+      specificDate: specificDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(specificDate),
+      startMinutes: Value(startMinutes),
+      endMinutes: Value(endMinutes),
+    );
+  }
+
+  factory RefereeAvailabilityTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RefereeAvailabilityTableData(
+      id: serializer.fromJson<int>(json['id']),
+      refereeId: serializer.fromJson<int>(json['refereeId']),
+      weekday: serializer.fromJson<int?>(json['weekday']),
+      specificDate: serializer.fromJson<DateTime?>(json['specificDate']),
+      startMinutes: serializer.fromJson<int>(json['startMinutes']),
+      endMinutes: serializer.fromJson<int>(json['endMinutes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'refereeId': serializer.toJson<int>(refereeId),
+      'weekday': serializer.toJson<int?>(weekday),
+      'specificDate': serializer.toJson<DateTime?>(specificDate),
+      'startMinutes': serializer.toJson<int>(startMinutes),
+      'endMinutes': serializer.toJson<int>(endMinutes),
+    };
+  }
+
+  RefereeAvailabilityTableData copyWith({
+    int? id,
+    int? refereeId,
+    Value<int?> weekday = const Value.absent(),
+    Value<DateTime?> specificDate = const Value.absent(),
+    int? startMinutes,
+    int? endMinutes,
+  }) => RefereeAvailabilityTableData(
+    id: id ?? this.id,
+    refereeId: refereeId ?? this.refereeId,
+    weekday: weekday.present ? weekday.value : this.weekday,
+    specificDate: specificDate.present ? specificDate.value : this.specificDate,
+    startMinutes: startMinutes ?? this.startMinutes,
+    endMinutes: endMinutes ?? this.endMinutes,
+  );
+  RefereeAvailabilityTableData copyWithCompanion(
+    RefereeAvailabilityTableCompanion data,
+  ) {
+    return RefereeAvailabilityTableData(
+      id: data.id.present ? data.id.value : this.id,
+      refereeId: data.refereeId.present ? data.refereeId.value : this.refereeId,
+      weekday: data.weekday.present ? data.weekday.value : this.weekday,
+      specificDate: data.specificDate.present
+          ? data.specificDate.value
+          : this.specificDate,
+      startMinutes: data.startMinutes.present
+          ? data.startMinutes.value
+          : this.startMinutes,
+      endMinutes: data.endMinutes.present
+          ? data.endMinutes.value
+          : this.endMinutes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RefereeAvailabilityTableData(')
+          ..write('id: $id, ')
+          ..write('refereeId: $refereeId, ')
+          ..write('weekday: $weekday, ')
+          ..write('specificDate: $specificDate, ')
+          ..write('startMinutes: $startMinutes, ')
+          ..write('endMinutes: $endMinutes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    refereeId,
+    weekday,
+    specificDate,
+    startMinutes,
+    endMinutes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RefereeAvailabilityTableData &&
+          other.id == this.id &&
+          other.refereeId == this.refereeId &&
+          other.weekday == this.weekday &&
+          other.specificDate == this.specificDate &&
+          other.startMinutes == this.startMinutes &&
+          other.endMinutes == this.endMinutes);
+}
+
+class RefereeAvailabilityTableCompanion
+    extends UpdateCompanion<RefereeAvailabilityTableData> {
+  final Value<int> id;
+  final Value<int> refereeId;
+  final Value<int?> weekday;
+  final Value<DateTime?> specificDate;
+  final Value<int> startMinutes;
+  final Value<int> endMinutes;
+  const RefereeAvailabilityTableCompanion({
+    this.id = const Value.absent(),
+    this.refereeId = const Value.absent(),
+    this.weekday = const Value.absent(),
+    this.specificDate = const Value.absent(),
+    this.startMinutes = const Value.absent(),
+    this.endMinutes = const Value.absent(),
+  });
+  RefereeAvailabilityTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int refereeId,
+    this.weekday = const Value.absent(),
+    this.specificDate = const Value.absent(),
+    required int startMinutes,
+    required int endMinutes,
+  }) : refereeId = Value(refereeId),
+       startMinutes = Value(startMinutes),
+       endMinutes = Value(endMinutes);
+  static Insertable<RefereeAvailabilityTableData> custom({
+    Expression<int>? id,
+    Expression<int>? refereeId,
+    Expression<int>? weekday,
+    Expression<DateTime>? specificDate,
+    Expression<int>? startMinutes,
+    Expression<int>? endMinutes,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (refereeId != null) 'referee_id': refereeId,
+      if (weekday != null) 'weekday': weekday,
+      if (specificDate != null) 'specific_date': specificDate,
+      if (startMinutes != null) 'start_minutes': startMinutes,
+      if (endMinutes != null) 'end_minutes': endMinutes,
+    });
+  }
+
+  RefereeAvailabilityTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? refereeId,
+    Value<int?>? weekday,
+    Value<DateTime?>? specificDate,
+    Value<int>? startMinutes,
+    Value<int>? endMinutes,
+  }) {
+    return RefereeAvailabilityTableCompanion(
+      id: id ?? this.id,
+      refereeId: refereeId ?? this.refereeId,
+      weekday: weekday ?? this.weekday,
+      specificDate: specificDate ?? this.specificDate,
+      startMinutes: startMinutes ?? this.startMinutes,
+      endMinutes: endMinutes ?? this.endMinutes,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (refereeId.present) {
+      map['referee_id'] = Variable<int>(refereeId.value);
+    }
+    if (weekday.present) {
+      map['weekday'] = Variable<int>(weekday.value);
+    }
+    if (specificDate.present) {
+      map['specific_date'] = Variable<DateTime>(specificDate.value);
+    }
+    if (startMinutes.present) {
+      map['start_minutes'] = Variable<int>(startMinutes.value);
+    }
+    if (endMinutes.present) {
+      map['end_minutes'] = Variable<int>(endMinutes.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RefereeAvailabilityTableCompanion(')
+          ..write('id: $id, ')
+          ..write('refereeId: $refereeId, ')
+          ..write('weekday: $weekday, ')
+          ..write('specificDate: $specificDate, ')
+          ..write('startMinutes: $startMinutes, ')
+          ..write('endMinutes: $endMinutes')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MatchRefereesTableTable extends MatchRefereesTable
+    with TableInfo<$MatchRefereesTableTable, MatchRefereesTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MatchRefereesTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _matchIdMeta = const VerificationMeta(
+    'matchId',
+  );
+  @override
+  late final GeneratedColumn<int> matchId = GeneratedColumn<int>(
+    'match_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES matches_table (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _refereeIdMeta = const VerificationMeta(
+    'refereeId',
+  );
+  @override
+  late final GeneratedColumn<int> refereeId = GeneratedColumn<int>(
+    'referee_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES referees_table (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('assigned'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, matchId, refereeId, role, status];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'match_referees_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MatchRefereesTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('match_id')) {
+      context.handle(
+        _matchIdMeta,
+        matchId.isAcceptableOrUnknown(data['match_id']!, _matchIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_matchIdMeta);
+    }
+    if (data.containsKey('referee_id')) {
+      context.handle(
+        _refereeIdMeta,
+        refereeId.isAcceptableOrUnknown(data['referee_id']!, _refereeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refereeIdMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {matchId, refereeId},
+  ];
+  @override
+  MatchRefereesTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MatchRefereesTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      matchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}match_id'],
+      )!,
+      refereeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}referee_id'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  $MatchRefereesTableTable createAlias(String alias) {
+    return $MatchRefereesTableTable(attachedDatabase, alias);
+  }
+}
+
+class MatchRefereesTableData extends DataClass
+    implements Insertable<MatchRefereesTableData> {
+  final int id;
+  final int matchId;
+  final int refereeId;
+
+  /// `center` or `assistant`.
+  final String role;
+
+  /// `assigned`, `confirmed`, or `declined`.
+  final String status;
+  const MatchRefereesTableData({
+    required this.id,
+    required this.matchId,
+    required this.refereeId,
+    required this.role,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['match_id'] = Variable<int>(matchId);
+    map['referee_id'] = Variable<int>(refereeId);
+    map['role'] = Variable<String>(role);
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  MatchRefereesTableCompanion toCompanion(bool nullToAbsent) {
+    return MatchRefereesTableCompanion(
+      id: Value(id),
+      matchId: Value(matchId),
+      refereeId: Value(refereeId),
+      role: Value(role),
+      status: Value(status),
+    );
+  }
+
+  factory MatchRefereesTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MatchRefereesTableData(
+      id: serializer.fromJson<int>(json['id']),
+      matchId: serializer.fromJson<int>(json['matchId']),
+      refereeId: serializer.fromJson<int>(json['refereeId']),
+      role: serializer.fromJson<String>(json['role']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'matchId': serializer.toJson<int>(matchId),
+      'refereeId': serializer.toJson<int>(refereeId),
+      'role': serializer.toJson<String>(role),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  MatchRefereesTableData copyWith({
+    int? id,
+    int? matchId,
+    int? refereeId,
+    String? role,
+    String? status,
+  }) => MatchRefereesTableData(
+    id: id ?? this.id,
+    matchId: matchId ?? this.matchId,
+    refereeId: refereeId ?? this.refereeId,
+    role: role ?? this.role,
+    status: status ?? this.status,
+  );
+  MatchRefereesTableData copyWithCompanion(MatchRefereesTableCompanion data) {
+    return MatchRefereesTableData(
+      id: data.id.present ? data.id.value : this.id,
+      matchId: data.matchId.present ? data.matchId.value : this.matchId,
+      refereeId: data.refereeId.present ? data.refereeId.value : this.refereeId,
+      role: data.role.present ? data.role.value : this.role,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MatchRefereesTableData(')
+          ..write('id: $id, ')
+          ..write('matchId: $matchId, ')
+          ..write('refereeId: $refereeId, ')
+          ..write('role: $role, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, matchId, refereeId, role, status);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MatchRefereesTableData &&
+          other.id == this.id &&
+          other.matchId == this.matchId &&
+          other.refereeId == this.refereeId &&
+          other.role == this.role &&
+          other.status == this.status);
+}
+
+class MatchRefereesTableCompanion
+    extends UpdateCompanion<MatchRefereesTableData> {
+  final Value<int> id;
+  final Value<int> matchId;
+  final Value<int> refereeId;
+  final Value<String> role;
+  final Value<String> status;
+  const MatchRefereesTableCompanion({
+    this.id = const Value.absent(),
+    this.matchId = const Value.absent(),
+    this.refereeId = const Value.absent(),
+    this.role = const Value.absent(),
+    this.status = const Value.absent(),
+  });
+  MatchRefereesTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int matchId,
+    required int refereeId,
+    required String role,
+    this.status = const Value.absent(),
+  }) : matchId = Value(matchId),
+       refereeId = Value(refereeId),
+       role = Value(role);
+  static Insertable<MatchRefereesTableData> custom({
+    Expression<int>? id,
+    Expression<int>? matchId,
+    Expression<int>? refereeId,
+    Expression<String>? role,
+    Expression<String>? status,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (matchId != null) 'match_id': matchId,
+      if (refereeId != null) 'referee_id': refereeId,
+      if (role != null) 'role': role,
+      if (status != null) 'status': status,
+    });
+  }
+
+  MatchRefereesTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? matchId,
+    Value<int>? refereeId,
+    Value<String>? role,
+    Value<String>? status,
+  }) {
+    return MatchRefereesTableCompanion(
+      id: id ?? this.id,
+      matchId: matchId ?? this.matchId,
+      refereeId: refereeId ?? this.refereeId,
+      role: role ?? this.role,
+      status: status ?? this.status,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (matchId.present) {
+      map['match_id'] = Variable<int>(matchId.value);
+    }
+    if (refereeId.present) {
+      map['referee_id'] = Variable<int>(refereeId.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MatchRefereesTableCompanion(')
+          ..write('id: $id, ')
+          ..write('matchId: $matchId, ')
+          ..write('refereeId: $refereeId, ')
+          ..write('role: $role, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5545,6 +8244,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $TournamentTeamsTableTable(this);
   late final $MatchesTableTable matchesTable = $MatchesTableTable(this);
   late final $VenuesTableTable venuesTable = $VenuesTableTable(this);
+  late final $NotificationsTableTable notificationsTable =
+      $NotificationsTableTable(this);
+  late final $RefereesTableTable refereesTable = $RefereesTableTable(this);
+  late final $RefereeLeagueLinksTableTable refereeLeagueLinksTable =
+      $RefereeLeagueLinksTableTable(this);
+  late final $RefereeAvailabilityTableTable refereeAvailabilityTable =
+      $RefereeAvailabilityTableTable(this);
+  late final $MatchRefereesTableTable matchRefereesTable =
+      $MatchRefereesTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5560,6 +8268,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tournamentTeamsTable,
     matchesTable,
     venuesTable,
+    notificationsTable,
+    refereesTable,
+    refereeLeagueLinksTable,
+    refereeAvailabilityTable,
+    matchRefereesTable,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5619,6 +8332,47 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('matches_table', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'referees_table',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('referee_league_links_table', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'leagues_table',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('referee_league_links_table', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'referees_table',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('referee_availability_table', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'matches_table',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('match_referees_table', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'referees_table',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('match_referees_table', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -5632,6 +8386,10 @@ typedef $$TeamsTableTableCreateCompanionBuilder =
       Value<String?> homeLocation,
       Value<int?> homeVenueId,
       Value<bool> showLogoCircle,
+      Value<int?> homeJerseyArgb,
+      Value<int?> awayJerseyArgb,
+      Value<int?> thirdJerseyArgb,
+      Value<int?> fourthJerseyArgb,
       Value<int> titlesWon,
       Value<String> titlesJson,
       Value<int> promotionsWon,
@@ -5642,6 +8400,8 @@ typedef $$TeamsTableTableCreateCompanionBuilder =
       Value<int> careerLost,
       Value<int> careerGoalsFor,
       Value<int> careerGoalsAgainst,
+      Value<String> accessCode,
+      Value<String> coachCode,
       Value<DateTime> createdAt,
     });
 typedef $$TeamsTableTableUpdateCompanionBuilder =
@@ -5654,6 +8414,10 @@ typedef $$TeamsTableTableUpdateCompanionBuilder =
       Value<String?> homeLocation,
       Value<int?> homeVenueId,
       Value<bool> showLogoCircle,
+      Value<int?> homeJerseyArgb,
+      Value<int?> awayJerseyArgb,
+      Value<int?> thirdJerseyArgb,
+      Value<int?> fourthJerseyArgb,
       Value<int> titlesWon,
       Value<String> titlesJson,
       Value<int> promotionsWon,
@@ -5664,6 +8428,8 @@ typedef $$TeamsTableTableUpdateCompanionBuilder =
       Value<int> careerLost,
       Value<int> careerGoalsFor,
       Value<int> careerGoalsAgainst,
+      Value<String> accessCode,
+      Value<String> coachCode,
       Value<DateTime> createdAt,
     });
 
@@ -5795,6 +8561,26 @@ class $$TeamsTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get homeJerseyArgb => $composableBuilder(
+    column: $table.homeJerseyArgb,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get awayJerseyArgb => $composableBuilder(
+    column: $table.awayJerseyArgb,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get thirdJerseyArgb => $composableBuilder(
+    column: $table.thirdJerseyArgb,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fourthJerseyArgb => $composableBuilder(
+    column: $table.fourthJerseyArgb,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get titlesWon => $composableBuilder(
     column: $table.titlesWon,
     builder: (column) => ColumnFilters(column),
@@ -5842,6 +8628,16 @@ class $$TeamsTableTableFilterComposer
 
   ColumnFilters<int> get careerGoalsAgainst => $composableBuilder(
     column: $table.careerGoalsAgainst,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accessCode => $composableBuilder(
+    column: $table.accessCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get coachCode => $composableBuilder(
+    column: $table.coachCode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5975,6 +8771,26 @@ class $$TeamsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get homeJerseyArgb => $composableBuilder(
+    column: $table.homeJerseyArgb,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get awayJerseyArgb => $composableBuilder(
+    column: $table.awayJerseyArgb,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get thirdJerseyArgb => $composableBuilder(
+    column: $table.thirdJerseyArgb,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fourthJerseyArgb => $composableBuilder(
+    column: $table.fourthJerseyArgb,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get titlesWon => $composableBuilder(
     column: $table.titlesWon,
     builder: (column) => ColumnOrderings(column),
@@ -6025,6 +8841,16 @@ class $$TeamsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get accessCode => $composableBuilder(
+    column: $table.accessCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get coachCode => $composableBuilder(
+    column: $table.coachCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -6069,6 +8895,26 @@ class $$TeamsTableTableAnnotationComposer
 
   GeneratedColumn<bool> get showLogoCircle => $composableBuilder(
     column: $table.showLogoCircle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get homeJerseyArgb => $composableBuilder(
+    column: $table.homeJerseyArgb,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get awayJerseyArgb => $composableBuilder(
+    column: $table.awayJerseyArgb,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get thirdJerseyArgb => $composableBuilder(
+    column: $table.thirdJerseyArgb,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fourthJerseyArgb => $composableBuilder(
+    column: $table.fourthJerseyArgb,
     builder: (column) => column,
   );
 
@@ -6117,6 +8963,14 @@ class $$TeamsTableTableAnnotationComposer
     column: $table.careerGoalsAgainst,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get accessCode => $composableBuilder(
+    column: $table.accessCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get coachCode =>
+      $composableBuilder(column: $table.coachCode, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -6240,6 +9094,10 @@ class $$TeamsTableTableTableManager
                 Value<String?> homeLocation = const Value.absent(),
                 Value<int?> homeVenueId = const Value.absent(),
                 Value<bool> showLogoCircle = const Value.absent(),
+                Value<int?> homeJerseyArgb = const Value.absent(),
+                Value<int?> awayJerseyArgb = const Value.absent(),
+                Value<int?> thirdJerseyArgb = const Value.absent(),
+                Value<int?> fourthJerseyArgb = const Value.absent(),
                 Value<int> titlesWon = const Value.absent(),
                 Value<String> titlesJson = const Value.absent(),
                 Value<int> promotionsWon = const Value.absent(),
@@ -6250,6 +9108,8 @@ class $$TeamsTableTableTableManager
                 Value<int> careerLost = const Value.absent(),
                 Value<int> careerGoalsFor = const Value.absent(),
                 Value<int> careerGoalsAgainst = const Value.absent(),
+                Value<String> accessCode = const Value.absent(),
+                Value<String> coachCode = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => TeamsTableCompanion(
                 id: id,
@@ -6260,6 +9120,10 @@ class $$TeamsTableTableTableManager
                 homeLocation: homeLocation,
                 homeVenueId: homeVenueId,
                 showLogoCircle: showLogoCircle,
+                homeJerseyArgb: homeJerseyArgb,
+                awayJerseyArgb: awayJerseyArgb,
+                thirdJerseyArgb: thirdJerseyArgb,
+                fourthJerseyArgb: fourthJerseyArgb,
                 titlesWon: titlesWon,
                 titlesJson: titlesJson,
                 promotionsWon: promotionsWon,
@@ -6270,6 +9134,8 @@ class $$TeamsTableTableTableManager
                 careerLost: careerLost,
                 careerGoalsFor: careerGoalsFor,
                 careerGoalsAgainst: careerGoalsAgainst,
+                accessCode: accessCode,
+                coachCode: coachCode,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -6282,6 +9148,10 @@ class $$TeamsTableTableTableManager
                 Value<String?> homeLocation = const Value.absent(),
                 Value<int?> homeVenueId = const Value.absent(),
                 Value<bool> showLogoCircle = const Value.absent(),
+                Value<int?> homeJerseyArgb = const Value.absent(),
+                Value<int?> awayJerseyArgb = const Value.absent(),
+                Value<int?> thirdJerseyArgb = const Value.absent(),
+                Value<int?> fourthJerseyArgb = const Value.absent(),
                 Value<int> titlesWon = const Value.absent(),
                 Value<String> titlesJson = const Value.absent(),
                 Value<int> promotionsWon = const Value.absent(),
@@ -6292,6 +9162,8 @@ class $$TeamsTableTableTableManager
                 Value<int> careerLost = const Value.absent(),
                 Value<int> careerGoalsFor = const Value.absent(),
                 Value<int> careerGoalsAgainst = const Value.absent(),
+                Value<String> accessCode = const Value.absent(),
+                Value<String> coachCode = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => TeamsTableCompanion.insert(
                 id: id,
@@ -6302,6 +9174,10 @@ class $$TeamsTableTableTableManager
                 homeLocation: homeLocation,
                 homeVenueId: homeVenueId,
                 showLogoCircle: showLogoCircle,
+                homeJerseyArgb: homeJerseyArgb,
+                awayJerseyArgb: awayJerseyArgb,
+                thirdJerseyArgb: thirdJerseyArgb,
+                fourthJerseyArgb: fourthJerseyArgb,
                 titlesWon: titlesWon,
                 titlesJson: titlesJson,
                 promotionsWon: promotionsWon,
@@ -6312,6 +9188,8 @@ class $$TeamsTableTableTableManager
                 careerLost: careerLost,
                 careerGoalsFor: careerGoalsFor,
                 careerGoalsAgainst: careerGoalsAgainst,
+                accessCode: accessCode,
+                coachCode: coachCode,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -7143,6 +10021,31 @@ final class $$LeaguesTableTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $RefereeLeagueLinksTableTable,
+    List<RefereeLeagueLinksTableData>
+  >
+  _refereeLeagueLinksTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.refereeLeagueLinksTable,
+        aliasName: 'leagues_table__id__referee_league_links_table__league_id',
+      );
+
+  $$RefereeLeagueLinksTableTableProcessedTableManager
+  get refereeLeagueLinksTableRefs {
+    final manager = $$RefereeLeagueLinksTableTableTableManager(
+      $_db,
+      $_db.refereeLeagueLinksTable,
+    ).filter((f) => f.leagueId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _refereeLeagueLinksTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$LeaguesTableTableFilterComposer
@@ -7246,6 +10149,32 @@ class $$LeaguesTableTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> refereeLeagueLinksTableRefs(
+    Expression<bool> Function($$RefereeLeagueLinksTableTableFilterComposer f) f,
+  ) {
+    final $$RefereeLeagueLinksTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.refereeLeagueLinksTable,
+          getReferencedColumn: (t) => t.leagueId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$RefereeLeagueLinksTableTableFilterComposer(
+                $db: $db,
+                $table: $db.refereeLeagueLinksTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -7421,6 +10350,33 @@ class $$LeaguesTableTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> refereeLeagueLinksTableRefs<T extends Object>(
+    Expression<T> Function($$RefereeLeagueLinksTableTableAnnotationComposer a)
+    f,
+  ) {
+    final $$RefereeLeagueLinksTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.refereeLeagueLinksTable,
+          getReferencedColumn: (t) => t.leagueId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$RefereeLeagueLinksTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.refereeLeagueLinksTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$LeaguesTableTableTableManager
@@ -7436,7 +10392,10 @@ class $$LeaguesTableTableTableManager
           $$LeaguesTableTableUpdateCompanionBuilder,
           (LeaguesTableData, $$LeaguesTableTableReferences),
           LeaguesTableData,
-          PrefetchHooks Function({bool divisionsTableRefs})
+          PrefetchHooks Function({
+            bool divisionsTableRefs,
+            bool refereeLeagueLinksTableRefs,
+          })
         > {
   $$LeaguesTableTableTableManager(_$AppDatabase db, $LeaguesTableTable table)
     : super(
@@ -7521,38 +10480,66 @@ class $$LeaguesTableTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({divisionsTableRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (divisionsTableRefs) db.divisionsTable,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (divisionsTableRefs)
-                    await $_getPrefetchedData<
-                      LeaguesTableData,
-                      $LeaguesTableTable,
-                      DivisionsTableData
-                    >(
-                      currentTable: table,
-                      referencedTable: $$LeaguesTableTableReferences
-                          ._divisionsTableRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$LeaguesTableTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).divisionsTableRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.leagueId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                divisionsTableRefs = false,
+                refereeLeagueLinksTableRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (divisionsTableRefs) db.divisionsTable,
+                    if (refereeLeagueLinksTableRefs) db.refereeLeagueLinksTable,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (divisionsTableRefs)
+                        await $_getPrefetchedData<
+                          LeaguesTableData,
+                          $LeaguesTableTable,
+                          DivisionsTableData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LeaguesTableTableReferences
+                              ._divisionsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LeaguesTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).divisionsTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.leagueId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (refereeLeagueLinksTableRefs)
+                        await $_getPrefetchedData<
+                          LeaguesTableData,
+                          $LeaguesTableTable,
+                          RefereeLeagueLinksTableData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LeaguesTableTableReferences
+                              ._refereeLeagueLinksTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LeaguesTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).refereeLeagueLinksTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.leagueId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -7569,7 +10556,10 @@ typedef $$LeaguesTableTableProcessedTableManager =
       $$LeaguesTableTableUpdateCompanionBuilder,
       (LeaguesTableData, $$LeaguesTableTableReferences),
       LeaguesTableData,
-      PrefetchHooks Function({bool divisionsTableRefs})
+      PrefetchHooks Function({
+        bool divisionsTableRefs,
+        bool refereeLeagueLinksTableRefs,
+      })
     >;
 typedef $$DivisionsTableTableCreateCompanionBuilder =
     DivisionsTableCompanion Function({
@@ -9313,6 +12303,9 @@ typedef $$MatchesTableTableCreateCompanionBuilder =
       Value<int?> durationMinutes,
       Value<int?> venueId,
       Value<String?> seriesJson,
+      Value<int?> homeJerseyArgb,
+      Value<int?> awayJerseyArgb,
+      Value<bool> jerseyConflictDismissed,
     });
 typedef $$MatchesTableTableUpdateCompanionBuilder =
     MatchesTableCompanion Function({
@@ -9334,6 +12327,9 @@ typedef $$MatchesTableTableUpdateCompanionBuilder =
       Value<int?> durationMinutes,
       Value<int?> venueId,
       Value<String?> seriesJson,
+      Value<int?> homeJerseyArgb,
+      Value<int?> awayJerseyArgb,
+      Value<bool> jerseyConflictDismissed,
     });
 
 final class $$MatchesTableTableReferences
@@ -9356,6 +12352,30 @@ final class $$MatchesTableTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $MatchRefereesTableTable,
+    List<MatchRefereesTableData>
+  >
+  _matchRefereesTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.matchRefereesTable,
+        aliasName: 'matches_table__id__match_referees_table__match_id',
+      );
+
+  $$MatchRefereesTableTableProcessedTableManager get matchRefereesTableRefs {
+    final manager = $$MatchRefereesTableTableTableManager(
+      $_db,
+      $_db.matchRefereesTable,
+    ).filter((f) => f.matchId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _matchRefereesTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -9454,6 +12474,21 @@ class $$MatchesTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get homeJerseyArgb => $composableBuilder(
+    column: $table.homeJerseyArgb,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get awayJerseyArgb => $composableBuilder(
+    column: $table.awayJerseyArgb,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get jerseyConflictDismissed => $composableBuilder(
+    column: $table.jerseyConflictDismissed,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$TournamentsTableTableFilterComposer get tournamentId {
     final $$TournamentsTableTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -9475,6 +12510,31 @@ class $$MatchesTableTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> matchRefereesTableRefs(
+    Expression<bool> Function($$MatchRefereesTableTableFilterComposer f) f,
+  ) {
+    final $$MatchRefereesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.matchRefereesTable,
+      getReferencedColumn: (t) => t.matchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MatchRefereesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.matchRefereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -9569,6 +12629,21 @@ class $$MatchesTableTableOrderingComposer
 
   ColumnOrderings<String> get seriesJson => $composableBuilder(
     column: $table.seriesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get homeJerseyArgb => $composableBuilder(
+    column: $table.homeJerseyArgb,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get awayJerseyArgb => $composableBuilder(
+    column: $table.awayJerseyArgb,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get jerseyConflictDismissed => $composableBuilder(
+    column: $table.jerseyConflictDismissed,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9674,6 +12749,21 @@ class $$MatchesTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get homeJerseyArgb => $composableBuilder(
+    column: $table.homeJerseyArgb,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get awayJerseyArgb => $composableBuilder(
+    column: $table.awayJerseyArgb,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get jerseyConflictDismissed => $composableBuilder(
+    column: $table.jerseyConflictDismissed,
+    builder: (column) => column,
+  );
+
   $$TournamentsTableTableAnnotationComposer get tournamentId {
     final $$TournamentsTableTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -9696,6 +12786,32 @@ class $$MatchesTableTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> matchRefereesTableRefs<T extends Object>(
+    Expression<T> Function($$MatchRefereesTableTableAnnotationComposer a) f,
+  ) {
+    final $$MatchRefereesTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.matchRefereesTable,
+          getReferencedColumn: (t) => t.matchId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MatchRefereesTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.matchRefereesTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$MatchesTableTableTableManager
@@ -9711,7 +12827,10 @@ class $$MatchesTableTableTableManager
           $$MatchesTableTableUpdateCompanionBuilder,
           (MatchesTableData, $$MatchesTableTableReferences),
           MatchesTableData,
-          PrefetchHooks Function({bool tournamentId})
+          PrefetchHooks Function({
+            bool tournamentId,
+            bool matchRefereesTableRefs,
+          })
         > {
   $$MatchesTableTableTableManager(_$AppDatabase db, $MatchesTableTable table)
     : super(
@@ -9744,6 +12863,9 @@ class $$MatchesTableTableTableManager
                 Value<int?> durationMinutes = const Value.absent(),
                 Value<int?> venueId = const Value.absent(),
                 Value<String?> seriesJson = const Value.absent(),
+                Value<int?> homeJerseyArgb = const Value.absent(),
+                Value<int?> awayJerseyArgb = const Value.absent(),
+                Value<bool> jerseyConflictDismissed = const Value.absent(),
               }) => MatchesTableCompanion(
                 id: id,
                 tournamentId: tournamentId,
@@ -9763,6 +12885,9 @@ class $$MatchesTableTableTableManager
                 durationMinutes: durationMinutes,
                 venueId: venueId,
                 seriesJson: seriesJson,
+                homeJerseyArgb: homeJerseyArgb,
+                awayJerseyArgb: awayJerseyArgb,
+                jerseyConflictDismissed: jerseyConflictDismissed,
               ),
           createCompanionCallback:
               ({
@@ -9784,6 +12909,9 @@ class $$MatchesTableTableTableManager
                 Value<int?> durationMinutes = const Value.absent(),
                 Value<int?> venueId = const Value.absent(),
                 Value<String?> seriesJson = const Value.absent(),
+                Value<int?> homeJerseyArgb = const Value.absent(),
+                Value<int?> awayJerseyArgb = const Value.absent(),
+                Value<bool> jerseyConflictDismissed = const Value.absent(),
               }) => MatchesTableCompanion.insert(
                 id: id,
                 tournamentId: tournamentId,
@@ -9803,6 +12931,9 @@ class $$MatchesTableTableTableManager
                 durationMinutes: durationMinutes,
                 venueId: venueId,
                 seriesJson: seriesJson,
+                homeJerseyArgb: homeJerseyArgb,
+                awayJerseyArgb: awayJerseyArgb,
+                jerseyConflictDismissed: jerseyConflictDismissed,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -9812,47 +12943,74 @@ class $$MatchesTableTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({tournamentId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (tournamentId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.tournamentId,
-                                referencedTable: $$MatchesTableTableReferences
-                                    ._tournamentIdTable(db),
-                                referencedColumn: $$MatchesTableTableReferences
-                                    ._tournamentIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({tournamentId = false, matchRefereesTableRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (matchRefereesTableRefs) db.matchRefereesTable,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (tournamentId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.tournamentId,
+                                    referencedTable:
+                                        $$MatchesTableTableReferences
+                                            ._tournamentIdTable(db),
+                                    referencedColumn:
+                                        $$MatchesTableTableReferences
+                                            ._tournamentIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (matchRefereesTableRefs)
+                        await $_getPrefetchedData<
+                          MatchesTableData,
+                          $MatchesTableTable,
+                          MatchRefereesTableData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MatchesTableTableReferences
+                              ._matchRefereesTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MatchesTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).matchRefereesTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.matchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -9869,7 +13027,7 @@ typedef $$MatchesTableTableProcessedTableManager =
       $$MatchesTableTableUpdateCompanionBuilder,
       (MatchesTableData, $$MatchesTableTableReferences),
       MatchesTableData,
-      PrefetchHooks Function({bool tournamentId})
+      PrefetchHooks Function({bool tournamentId, bool matchRefereesTableRefs})
     >;
 typedef $$VenuesTableTableCreateCompanionBuilder =
     VenuesTableCompanion Function({
@@ -10126,6 +13284,2068 @@ typedef $$VenuesTableTableProcessedTableManager =
       VenuesTableData,
       PrefetchHooks Function()
     >;
+typedef $$NotificationsTableTableCreateCompanionBuilder =
+    NotificationsTableCompanion Function({
+      Value<int> id,
+      required String scope,
+      Value<int?> leagueId,
+      Value<int?> teamId,
+      required String title,
+      required String body,
+      Value<DateTime> createdAt,
+      required String createdByRole,
+    });
+typedef $$NotificationsTableTableUpdateCompanionBuilder =
+    NotificationsTableCompanion Function({
+      Value<int> id,
+      Value<String> scope,
+      Value<int?> leagueId,
+      Value<int?> teamId,
+      Value<String> title,
+      Value<String> body,
+      Value<DateTime> createdAt,
+      Value<String> createdByRole,
+    });
+
+class $$NotificationsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $NotificationsTableTable> {
+  $$NotificationsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get leagueId => $composableBuilder(
+    column: $table.leagueId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get teamId => $composableBuilder(
+    column: $table.teamId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByRole => $composableBuilder(
+    column: $table.createdByRole,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NotificationsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $NotificationsTableTable> {
+  $$NotificationsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get leagueId => $composableBuilder(
+    column: $table.leagueId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get teamId => $composableBuilder(
+    column: $table.teamId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByRole => $composableBuilder(
+    column: $table.createdByRole,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NotificationsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NotificationsTableTable> {
+  $$NotificationsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<int> get leagueId =>
+      $composableBuilder(column: $table.leagueId, builder: (column) => column);
+
+  GeneratedColumn<int> get teamId =>
+      $composableBuilder(column: $table.teamId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByRole => $composableBuilder(
+    column: $table.createdByRole,
+    builder: (column) => column,
+  );
+}
+
+class $$NotificationsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NotificationsTableTable,
+          NotificationsTableData,
+          $$NotificationsTableTableFilterComposer,
+          $$NotificationsTableTableOrderingComposer,
+          $$NotificationsTableTableAnnotationComposer,
+          $$NotificationsTableTableCreateCompanionBuilder,
+          $$NotificationsTableTableUpdateCompanionBuilder,
+          (
+            NotificationsTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $NotificationsTableTable,
+              NotificationsTableData
+            >,
+          ),
+          NotificationsTableData,
+          PrefetchHooks Function()
+        > {
+  $$NotificationsTableTableTableManager(
+    _$AppDatabase db,
+    $NotificationsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NotificationsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NotificationsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NotificationsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<int?> leagueId = const Value.absent(),
+                Value<int?> teamId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> createdByRole = const Value.absent(),
+              }) => NotificationsTableCompanion(
+                id: id,
+                scope: scope,
+                leagueId: leagueId,
+                teamId: teamId,
+                title: title,
+                body: body,
+                createdAt: createdAt,
+                createdByRole: createdByRole,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String scope,
+                Value<int?> leagueId = const Value.absent(),
+                Value<int?> teamId = const Value.absent(),
+                required String title,
+                required String body,
+                Value<DateTime> createdAt = const Value.absent(),
+                required String createdByRole,
+              }) => NotificationsTableCompanion.insert(
+                id: id,
+                scope: scope,
+                leagueId: leagueId,
+                teamId: teamId,
+                title: title,
+                body: body,
+                createdAt: createdAt,
+                createdByRole: createdByRole,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NotificationsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NotificationsTableTable,
+      NotificationsTableData,
+      $$NotificationsTableTableFilterComposer,
+      $$NotificationsTableTableOrderingComposer,
+      $$NotificationsTableTableAnnotationComposer,
+      $$NotificationsTableTableCreateCompanionBuilder,
+      $$NotificationsTableTableUpdateCompanionBuilder,
+      (
+        NotificationsTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $NotificationsTableTable,
+          NotificationsTableData
+        >,
+      ),
+      NotificationsTableData,
+      PrefetchHooks Function()
+    >;
+typedef $$RefereesTableTableCreateCompanionBuilder =
+    RefereesTableCompanion Function({
+      Value<int> id,
+      required String displayName,
+      Value<String?> phone,
+      Value<String?> email,
+      Value<String?> notes,
+      Value<bool> active,
+      Value<String> accessCode,
+      Value<DateTime> createdAt,
+    });
+typedef $$RefereesTableTableUpdateCompanionBuilder =
+    RefereesTableCompanion Function({
+      Value<int> id,
+      Value<String> displayName,
+      Value<String?> phone,
+      Value<String?> email,
+      Value<String?> notes,
+      Value<bool> active,
+      Value<String> accessCode,
+      Value<DateTime> createdAt,
+    });
+
+final class $$RefereesTableTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $RefereesTableTable, RefereesTableData> {
+  $$RefereesTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<
+    $RefereeLeagueLinksTableTable,
+    List<RefereeLeagueLinksTableData>
+  >
+  _refereeLeagueLinksTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.refereeLeagueLinksTable,
+        aliasName: 'referees_table__id__referee_league_links_table__referee_id',
+      );
+
+  $$RefereeLeagueLinksTableTableProcessedTableManager
+  get refereeLeagueLinksTableRefs {
+    final manager = $$RefereeLeagueLinksTableTableTableManager(
+      $_db,
+      $_db.refereeLeagueLinksTable,
+    ).filter((f) => f.refereeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _refereeLeagueLinksTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $RefereeAvailabilityTableTable,
+    List<RefereeAvailabilityTableData>
+  >
+  _refereeAvailabilityTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.refereeAvailabilityTable,
+        aliasName: 'referees_table__id__referee_availability_table__referee_id',
+      );
+
+  $$RefereeAvailabilityTableTableProcessedTableManager
+  get refereeAvailabilityTableRefs {
+    final manager = $$RefereeAvailabilityTableTableTableManager(
+      $_db,
+      $_db.refereeAvailabilityTable,
+    ).filter((f) => f.refereeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _refereeAvailabilityTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $MatchRefereesTableTable,
+    List<MatchRefereesTableData>
+  >
+  _matchRefereesTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.matchRefereesTable,
+        aliasName: 'referees_table__id__match_referees_table__referee_id',
+      );
+
+  $$MatchRefereesTableTableProcessedTableManager get matchRefereesTableRefs {
+    final manager = $$MatchRefereesTableTableTableManager(
+      $_db,
+      $_db.matchRefereesTable,
+    ).filter((f) => f.refereeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _matchRefereesTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$RefereesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $RefereesTableTable> {
+  $$RefereesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accessCode => $composableBuilder(
+    column: $table.accessCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> refereeLeagueLinksTableRefs(
+    Expression<bool> Function($$RefereeLeagueLinksTableTableFilterComposer f) f,
+  ) {
+    final $$RefereeLeagueLinksTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.refereeLeagueLinksTable,
+          getReferencedColumn: (t) => t.refereeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$RefereeLeagueLinksTableTableFilterComposer(
+                $db: $db,
+                $table: $db.refereeLeagueLinksTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> refereeAvailabilityTableRefs(
+    Expression<bool> Function($$RefereeAvailabilityTableTableFilterComposer f)
+    f,
+  ) {
+    final $$RefereeAvailabilityTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.refereeAvailabilityTable,
+          getReferencedColumn: (t) => t.refereeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$RefereeAvailabilityTableTableFilterComposer(
+                $db: $db,
+                $table: $db.refereeAvailabilityTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> matchRefereesTableRefs(
+    Expression<bool> Function($$MatchRefereesTableTableFilterComposer f) f,
+  ) {
+    final $$MatchRefereesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.matchRefereesTable,
+      getReferencedColumn: (t) => t.refereeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MatchRefereesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.matchRefereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$RefereesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $RefereesTableTable> {
+  $$RefereesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accessCode => $composableBuilder(
+    column: $table.accessCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RefereesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RefereesTableTable> {
+  $$RefereesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<String> get accessCode => $composableBuilder(
+    column: $table.accessCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> refereeLeagueLinksTableRefs<T extends Object>(
+    Expression<T> Function($$RefereeLeagueLinksTableTableAnnotationComposer a)
+    f,
+  ) {
+    final $$RefereeLeagueLinksTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.refereeLeagueLinksTable,
+          getReferencedColumn: (t) => t.refereeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$RefereeLeagueLinksTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.refereeLeagueLinksTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> refereeAvailabilityTableRefs<T extends Object>(
+    Expression<T> Function($$RefereeAvailabilityTableTableAnnotationComposer a)
+    f,
+  ) {
+    final $$RefereeAvailabilityTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.refereeAvailabilityTable,
+          getReferencedColumn: (t) => t.refereeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$RefereeAvailabilityTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.refereeAvailabilityTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> matchRefereesTableRefs<T extends Object>(
+    Expression<T> Function($$MatchRefereesTableTableAnnotationComposer a) f,
+  ) {
+    final $$MatchRefereesTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.matchRefereesTable,
+          getReferencedColumn: (t) => t.refereeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MatchRefereesTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.matchRefereesTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$RefereesTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RefereesTableTable,
+          RefereesTableData,
+          $$RefereesTableTableFilterComposer,
+          $$RefereesTableTableOrderingComposer,
+          $$RefereesTableTableAnnotationComposer,
+          $$RefereesTableTableCreateCompanionBuilder,
+          $$RefereesTableTableUpdateCompanionBuilder,
+          (RefereesTableData, $$RefereesTableTableReferences),
+          RefereesTableData,
+          PrefetchHooks Function({
+            bool refereeLeagueLinksTableRefs,
+            bool refereeAvailabilityTableRefs,
+            bool matchRefereesTableRefs,
+          })
+        > {
+  $$RefereesTableTableTableManager(_$AppDatabase db, $RefereesTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RefereesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RefereesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RefereesTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<String> accessCode = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => RefereesTableCompanion(
+                id: id,
+                displayName: displayName,
+                phone: phone,
+                email: email,
+                notes: notes,
+                active: active,
+                accessCode: accessCode,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String displayName,
+                Value<String?> phone = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<String> accessCode = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => RefereesTableCompanion.insert(
+                id: id,
+                displayName: displayName,
+                phone: phone,
+                email: email,
+                notes: notes,
+                active: active,
+                accessCode: accessCode,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$RefereesTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                refereeLeagueLinksTableRefs = false,
+                refereeAvailabilityTableRefs = false,
+                matchRefereesTableRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (refereeLeagueLinksTableRefs) db.refereeLeagueLinksTable,
+                    if (refereeAvailabilityTableRefs)
+                      db.refereeAvailabilityTable,
+                    if (matchRefereesTableRefs) db.matchRefereesTable,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (refereeLeagueLinksTableRefs)
+                        await $_getPrefetchedData<
+                          RefereesTableData,
+                          $RefereesTableTable,
+                          RefereeLeagueLinksTableData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RefereesTableTableReferences
+                              ._refereeLeagueLinksTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RefereesTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).refereeLeagueLinksTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.refereeId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (refereeAvailabilityTableRefs)
+                        await $_getPrefetchedData<
+                          RefereesTableData,
+                          $RefereesTableTable,
+                          RefereeAvailabilityTableData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RefereesTableTableReferences
+                              ._refereeAvailabilityTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RefereesTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).refereeAvailabilityTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.refereeId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (matchRefereesTableRefs)
+                        await $_getPrefetchedData<
+                          RefereesTableData,
+                          $RefereesTableTable,
+                          MatchRefereesTableData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RefereesTableTableReferences
+                              ._matchRefereesTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RefereesTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).matchRefereesTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.refereeId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$RefereesTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RefereesTableTable,
+      RefereesTableData,
+      $$RefereesTableTableFilterComposer,
+      $$RefereesTableTableOrderingComposer,
+      $$RefereesTableTableAnnotationComposer,
+      $$RefereesTableTableCreateCompanionBuilder,
+      $$RefereesTableTableUpdateCompanionBuilder,
+      (RefereesTableData, $$RefereesTableTableReferences),
+      RefereesTableData,
+      PrefetchHooks Function({
+        bool refereeLeagueLinksTableRefs,
+        bool refereeAvailabilityTableRefs,
+        bool matchRefereesTableRefs,
+      })
+    >;
+typedef $$RefereeLeagueLinksTableTableCreateCompanionBuilder =
+    RefereeLeagueLinksTableCompanion Function({
+      Value<int> id,
+      required int refereeId,
+      required int leagueId,
+      Value<bool> allDivisions,
+      Value<String> divisionIdsJson,
+    });
+typedef $$RefereeLeagueLinksTableTableUpdateCompanionBuilder =
+    RefereeLeagueLinksTableCompanion Function({
+      Value<int> id,
+      Value<int> refereeId,
+      Value<int> leagueId,
+      Value<bool> allDivisions,
+      Value<String> divisionIdsJson,
+    });
+
+final class $$RefereeLeagueLinksTableTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $RefereeLeagueLinksTableTable,
+          RefereeLeagueLinksTableData
+        > {
+  $$RefereeLeagueLinksTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $RefereesTableTable _refereeIdTable(_$AppDatabase db) =>
+      db.refereesTable.createAlias(
+        'referee_league_links_table__referee_id__referees_table__id',
+      );
+
+  $$RefereesTableTableProcessedTableManager get refereeId {
+    final $_column = $_itemColumn<int>('referee_id')!;
+
+    final manager = $$RefereesTableTableTableManager(
+      $_db,
+      $_db.refereesTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_refereeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $LeaguesTableTable _leagueIdTable(_$AppDatabase db) => db.leaguesTable
+      .createAlias('referee_league_links_table__league_id__leagues_table__id');
+
+  $$LeaguesTableTableProcessedTableManager get leagueId {
+    final $_column = $_itemColumn<int>('league_id')!;
+
+    final manager = $$LeaguesTableTableTableManager(
+      $_db,
+      $_db.leaguesTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_leagueIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RefereeLeagueLinksTableTableFilterComposer
+    extends Composer<_$AppDatabase, $RefereeLeagueLinksTableTable> {
+  $$RefereeLeagueLinksTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get allDivisions => $composableBuilder(
+    column: $table.allDivisions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get divisionIdsJson => $composableBuilder(
+    column: $table.divisionIdsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RefereesTableTableFilterComposer get refereeId {
+    final $$RefereesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refereeId,
+      referencedTable: $db.refereesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RefereesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.refereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LeaguesTableTableFilterComposer get leagueId {
+    final $$LeaguesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.leagueId,
+      referencedTable: $db.leaguesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LeaguesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.leaguesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RefereeLeagueLinksTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $RefereeLeagueLinksTableTable> {
+  $$RefereeLeagueLinksTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get allDivisions => $composableBuilder(
+    column: $table.allDivisions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get divisionIdsJson => $composableBuilder(
+    column: $table.divisionIdsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RefereesTableTableOrderingComposer get refereeId {
+    final $$RefereesTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refereeId,
+      referencedTable: $db.refereesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RefereesTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.refereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LeaguesTableTableOrderingComposer get leagueId {
+    final $$LeaguesTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.leagueId,
+      referencedTable: $db.leaguesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LeaguesTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.leaguesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RefereeLeagueLinksTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RefereeLeagueLinksTableTable> {
+  $$RefereeLeagueLinksTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get allDivisions => $composableBuilder(
+    column: $table.allDivisions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get divisionIdsJson => $composableBuilder(
+    column: $table.divisionIdsJson,
+    builder: (column) => column,
+  );
+
+  $$RefereesTableTableAnnotationComposer get refereeId {
+    final $$RefereesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refereeId,
+      referencedTable: $db.refereesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RefereesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.refereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LeaguesTableTableAnnotationComposer get leagueId {
+    final $$LeaguesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.leagueId,
+      referencedTable: $db.leaguesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LeaguesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.leaguesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RefereeLeagueLinksTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RefereeLeagueLinksTableTable,
+          RefereeLeagueLinksTableData,
+          $$RefereeLeagueLinksTableTableFilterComposer,
+          $$RefereeLeagueLinksTableTableOrderingComposer,
+          $$RefereeLeagueLinksTableTableAnnotationComposer,
+          $$RefereeLeagueLinksTableTableCreateCompanionBuilder,
+          $$RefereeLeagueLinksTableTableUpdateCompanionBuilder,
+          (
+            RefereeLeagueLinksTableData,
+            $$RefereeLeagueLinksTableTableReferences,
+          ),
+          RefereeLeagueLinksTableData,
+          PrefetchHooks Function({bool refereeId, bool leagueId})
+        > {
+  $$RefereeLeagueLinksTableTableTableManager(
+    _$AppDatabase db,
+    $RefereeLeagueLinksTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RefereeLeagueLinksTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$RefereeLeagueLinksTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$RefereeLeagueLinksTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> refereeId = const Value.absent(),
+                Value<int> leagueId = const Value.absent(),
+                Value<bool> allDivisions = const Value.absent(),
+                Value<String> divisionIdsJson = const Value.absent(),
+              }) => RefereeLeagueLinksTableCompanion(
+                id: id,
+                refereeId: refereeId,
+                leagueId: leagueId,
+                allDivisions: allDivisions,
+                divisionIdsJson: divisionIdsJson,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int refereeId,
+                required int leagueId,
+                Value<bool> allDivisions = const Value.absent(),
+                Value<String> divisionIdsJson = const Value.absent(),
+              }) => RefereeLeagueLinksTableCompanion.insert(
+                id: id,
+                refereeId: refereeId,
+                leagueId: leagueId,
+                allDivisions: allDivisions,
+                divisionIdsJson: divisionIdsJson,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$RefereeLeagueLinksTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({refereeId = false, leagueId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (refereeId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.refereeId,
+                                referencedTable:
+                                    $$RefereeLeagueLinksTableTableReferences
+                                        ._refereeIdTable(db),
+                                referencedColumn:
+                                    $$RefereeLeagueLinksTableTableReferences
+                                        ._refereeIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (leagueId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.leagueId,
+                                referencedTable:
+                                    $$RefereeLeagueLinksTableTableReferences
+                                        ._leagueIdTable(db),
+                                referencedColumn:
+                                    $$RefereeLeagueLinksTableTableReferences
+                                        ._leagueIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RefereeLeagueLinksTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RefereeLeagueLinksTableTable,
+      RefereeLeagueLinksTableData,
+      $$RefereeLeagueLinksTableTableFilterComposer,
+      $$RefereeLeagueLinksTableTableOrderingComposer,
+      $$RefereeLeagueLinksTableTableAnnotationComposer,
+      $$RefereeLeagueLinksTableTableCreateCompanionBuilder,
+      $$RefereeLeagueLinksTableTableUpdateCompanionBuilder,
+      (RefereeLeagueLinksTableData, $$RefereeLeagueLinksTableTableReferences),
+      RefereeLeagueLinksTableData,
+      PrefetchHooks Function({bool refereeId, bool leagueId})
+    >;
+typedef $$RefereeAvailabilityTableTableCreateCompanionBuilder =
+    RefereeAvailabilityTableCompanion Function({
+      Value<int> id,
+      required int refereeId,
+      Value<int?> weekday,
+      Value<DateTime?> specificDate,
+      required int startMinutes,
+      required int endMinutes,
+    });
+typedef $$RefereeAvailabilityTableTableUpdateCompanionBuilder =
+    RefereeAvailabilityTableCompanion Function({
+      Value<int> id,
+      Value<int> refereeId,
+      Value<int?> weekday,
+      Value<DateTime?> specificDate,
+      Value<int> startMinutes,
+      Value<int> endMinutes,
+    });
+
+final class $$RefereeAvailabilityTableTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $RefereeAvailabilityTableTable,
+          RefereeAvailabilityTableData
+        > {
+  $$RefereeAvailabilityTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $RefereesTableTable _refereeIdTable(_$AppDatabase db) =>
+      db.refereesTable.createAlias(
+        'referee_availability_table__referee_id__referees_table__id',
+      );
+
+  $$RefereesTableTableProcessedTableManager get refereeId {
+    final $_column = $_itemColumn<int>('referee_id')!;
+
+    final manager = $$RefereesTableTableTableManager(
+      $_db,
+      $_db.refereesTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_refereeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RefereeAvailabilityTableTableFilterComposer
+    extends Composer<_$AppDatabase, $RefereeAvailabilityTableTable> {
+  $$RefereeAvailabilityTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get weekday => $composableBuilder(
+    column: $table.weekday,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get specificDate => $composableBuilder(
+    column: $table.specificDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startMinutes => $composableBuilder(
+    column: $table.startMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endMinutes => $composableBuilder(
+    column: $table.endMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RefereesTableTableFilterComposer get refereeId {
+    final $$RefereesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refereeId,
+      referencedTable: $db.refereesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RefereesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.refereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RefereeAvailabilityTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $RefereeAvailabilityTableTable> {
+  $$RefereeAvailabilityTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get weekday => $composableBuilder(
+    column: $table.weekday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get specificDate => $composableBuilder(
+    column: $table.specificDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startMinutes => $composableBuilder(
+    column: $table.startMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endMinutes => $composableBuilder(
+    column: $table.endMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RefereesTableTableOrderingComposer get refereeId {
+    final $$RefereesTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refereeId,
+      referencedTable: $db.refereesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RefereesTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.refereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RefereeAvailabilityTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RefereeAvailabilityTableTable> {
+  $$RefereeAvailabilityTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get weekday =>
+      $composableBuilder(column: $table.weekday, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get specificDate => $composableBuilder(
+    column: $table.specificDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get startMinutes => $composableBuilder(
+    column: $table.startMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endMinutes => $composableBuilder(
+    column: $table.endMinutes,
+    builder: (column) => column,
+  );
+
+  $$RefereesTableTableAnnotationComposer get refereeId {
+    final $$RefereesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refereeId,
+      referencedTable: $db.refereesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RefereesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.refereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RefereeAvailabilityTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RefereeAvailabilityTableTable,
+          RefereeAvailabilityTableData,
+          $$RefereeAvailabilityTableTableFilterComposer,
+          $$RefereeAvailabilityTableTableOrderingComposer,
+          $$RefereeAvailabilityTableTableAnnotationComposer,
+          $$RefereeAvailabilityTableTableCreateCompanionBuilder,
+          $$RefereeAvailabilityTableTableUpdateCompanionBuilder,
+          (
+            RefereeAvailabilityTableData,
+            $$RefereeAvailabilityTableTableReferences,
+          ),
+          RefereeAvailabilityTableData,
+          PrefetchHooks Function({bool refereeId})
+        > {
+  $$RefereeAvailabilityTableTableTableManager(
+    _$AppDatabase db,
+    $RefereeAvailabilityTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RefereeAvailabilityTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$RefereeAvailabilityTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$RefereeAvailabilityTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> refereeId = const Value.absent(),
+                Value<int?> weekday = const Value.absent(),
+                Value<DateTime?> specificDate = const Value.absent(),
+                Value<int> startMinutes = const Value.absent(),
+                Value<int> endMinutes = const Value.absent(),
+              }) => RefereeAvailabilityTableCompanion(
+                id: id,
+                refereeId: refereeId,
+                weekday: weekday,
+                specificDate: specificDate,
+                startMinutes: startMinutes,
+                endMinutes: endMinutes,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int refereeId,
+                Value<int?> weekday = const Value.absent(),
+                Value<DateTime?> specificDate = const Value.absent(),
+                required int startMinutes,
+                required int endMinutes,
+              }) => RefereeAvailabilityTableCompanion.insert(
+                id: id,
+                refereeId: refereeId,
+                weekday: weekday,
+                specificDate: specificDate,
+                startMinutes: startMinutes,
+                endMinutes: endMinutes,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$RefereeAvailabilityTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({refereeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (refereeId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.refereeId,
+                                referencedTable:
+                                    $$RefereeAvailabilityTableTableReferences
+                                        ._refereeIdTable(db),
+                                referencedColumn:
+                                    $$RefereeAvailabilityTableTableReferences
+                                        ._refereeIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RefereeAvailabilityTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RefereeAvailabilityTableTable,
+      RefereeAvailabilityTableData,
+      $$RefereeAvailabilityTableTableFilterComposer,
+      $$RefereeAvailabilityTableTableOrderingComposer,
+      $$RefereeAvailabilityTableTableAnnotationComposer,
+      $$RefereeAvailabilityTableTableCreateCompanionBuilder,
+      $$RefereeAvailabilityTableTableUpdateCompanionBuilder,
+      (RefereeAvailabilityTableData, $$RefereeAvailabilityTableTableReferences),
+      RefereeAvailabilityTableData,
+      PrefetchHooks Function({bool refereeId})
+    >;
+typedef $$MatchRefereesTableTableCreateCompanionBuilder =
+    MatchRefereesTableCompanion Function({
+      Value<int> id,
+      required int matchId,
+      required int refereeId,
+      required String role,
+      Value<String> status,
+    });
+typedef $$MatchRefereesTableTableUpdateCompanionBuilder =
+    MatchRefereesTableCompanion Function({
+      Value<int> id,
+      Value<int> matchId,
+      Value<int> refereeId,
+      Value<String> role,
+      Value<String> status,
+    });
+
+final class $$MatchRefereesTableTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $MatchRefereesTableTable,
+          MatchRefereesTableData
+        > {
+  $$MatchRefereesTableTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MatchesTableTable _matchIdTable(_$AppDatabase db) => db.matchesTable
+      .createAlias('match_referees_table__match_id__matches_table__id');
+
+  $$MatchesTableTableProcessedTableManager get matchId {
+    final $_column = $_itemColumn<int>('match_id')!;
+
+    final manager = $$MatchesTableTableTableManager(
+      $_db,
+      $_db.matchesTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_matchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $RefereesTableTable _refereeIdTable(_$AppDatabase db) => db
+      .refereesTable
+      .createAlias('match_referees_table__referee_id__referees_table__id');
+
+  $$RefereesTableTableProcessedTableManager get refereeId {
+    final $_column = $_itemColumn<int>('referee_id')!;
+
+    final manager = $$RefereesTableTableTableManager(
+      $_db,
+      $_db.refereesTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_refereeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MatchRefereesTableTableFilterComposer
+    extends Composer<_$AppDatabase, $MatchRefereesTableTable> {
+  $$MatchRefereesTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MatchesTableTableFilterComposer get matchId {
+    final $$MatchesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.matchId,
+      referencedTable: $db.matchesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MatchesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.matchesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RefereesTableTableFilterComposer get refereeId {
+    final $$RefereesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refereeId,
+      referencedTable: $db.refereesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RefereesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.refereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MatchRefereesTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $MatchRefereesTableTable> {
+  $$MatchRefereesTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MatchesTableTableOrderingComposer get matchId {
+    final $$MatchesTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.matchId,
+      referencedTable: $db.matchesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MatchesTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.matchesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RefereesTableTableOrderingComposer get refereeId {
+    final $$RefereesTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refereeId,
+      referencedTable: $db.refereesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RefereesTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.refereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MatchRefereesTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MatchRefereesTableTable> {
+  $$MatchRefereesTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  $$MatchesTableTableAnnotationComposer get matchId {
+    final $$MatchesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.matchId,
+      referencedTable: $db.matchesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MatchesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.matchesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RefereesTableTableAnnotationComposer get refereeId {
+    final $$RefereesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.refereeId,
+      referencedTable: $db.refereesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RefereesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.refereesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MatchRefereesTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MatchRefereesTableTable,
+          MatchRefereesTableData,
+          $$MatchRefereesTableTableFilterComposer,
+          $$MatchRefereesTableTableOrderingComposer,
+          $$MatchRefereesTableTableAnnotationComposer,
+          $$MatchRefereesTableTableCreateCompanionBuilder,
+          $$MatchRefereesTableTableUpdateCompanionBuilder,
+          (MatchRefereesTableData, $$MatchRefereesTableTableReferences),
+          MatchRefereesTableData,
+          PrefetchHooks Function({bool matchId, bool refereeId})
+        > {
+  $$MatchRefereesTableTableTableManager(
+    _$AppDatabase db,
+    $MatchRefereesTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MatchRefereesTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MatchRefereesTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MatchRefereesTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> matchId = const Value.absent(),
+                Value<int> refereeId = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> status = const Value.absent(),
+              }) => MatchRefereesTableCompanion(
+                id: id,
+                matchId: matchId,
+                refereeId: refereeId,
+                role: role,
+                status: status,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int matchId,
+                required int refereeId,
+                required String role,
+                Value<String> status = const Value.absent(),
+              }) => MatchRefereesTableCompanion.insert(
+                id: id,
+                matchId: matchId,
+                refereeId: refereeId,
+                role: role,
+                status: status,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$MatchRefereesTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({matchId = false, refereeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (matchId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.matchId,
+                                referencedTable:
+                                    $$MatchRefereesTableTableReferences
+                                        ._matchIdTable(db),
+                                referencedColumn:
+                                    $$MatchRefereesTableTableReferences
+                                        ._matchIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (refereeId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.refereeId,
+                                referencedTable:
+                                    $$MatchRefereesTableTableReferences
+                                        ._refereeIdTable(db),
+                                referencedColumn:
+                                    $$MatchRefereesTableTableReferences
+                                        ._refereeIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MatchRefereesTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MatchRefereesTableTable,
+      MatchRefereesTableData,
+      $$MatchRefereesTableTableFilterComposer,
+      $$MatchRefereesTableTableOrderingComposer,
+      $$MatchRefereesTableTableAnnotationComposer,
+      $$MatchRefereesTableTableCreateCompanionBuilder,
+      $$MatchRefereesTableTableUpdateCompanionBuilder,
+      (MatchRefereesTableData, $$MatchRefereesTableTableReferences),
+      MatchRefereesTableData,
+      PrefetchHooks Function({bool matchId, bool refereeId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10150,4 +15370,20 @@ class $AppDatabaseManager {
       $$MatchesTableTableTableManager(_db, _db.matchesTable);
   $$VenuesTableTableTableManager get venuesTable =>
       $$VenuesTableTableTableManager(_db, _db.venuesTable);
+  $$NotificationsTableTableTableManager get notificationsTable =>
+      $$NotificationsTableTableTableManager(_db, _db.notificationsTable);
+  $$RefereesTableTableTableManager get refereesTable =>
+      $$RefereesTableTableTableManager(_db, _db.refereesTable);
+  $$RefereeLeagueLinksTableTableTableManager get refereeLeagueLinksTable =>
+      $$RefereeLeagueLinksTableTableTableManager(
+        _db,
+        _db.refereeLeagueLinksTable,
+      );
+  $$RefereeAvailabilityTableTableTableManager get refereeAvailabilityTable =>
+      $$RefereeAvailabilityTableTableTableManager(
+        _db,
+        _db.refereeAvailabilityTable,
+      );
+  $$MatchRefereesTableTableTableManager get matchRefereesTable =>
+      $$MatchRefereesTableTableTableManager(_db, _db.matchRefereesTable);
 }

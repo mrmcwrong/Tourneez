@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tourneez/features/create/create_tournament_screen.dart';
 import 'package:tourneez/features/home/home_screen.dart';
 import 'package:tourneez/features/league/league_screens.dart';
+import 'package:tourneez/features/referees/referees_screen.dart';
 import 'package:tourneez/features/settings/app_settings_screen.dart';
 import 'package:tourneez/features/teams/teams_screen.dart';
 import 'package:tourneez/features/tournament/tournament_hub_screen.dart';
@@ -13,6 +14,10 @@ final appRouter = GoRouter(
     GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
     GoRoute(path: '/teams', builder: (context, state) => const TeamsScreen()),
     GoRoute(path: '/venues', builder: (context, state) => const VenuesScreen()),
+    GoRoute(
+      path: '/referees',
+      builder: (context, state) => const RefereesScreen(),
+    ),
     GoRoute(
       path: '/settings',
       builder: (context, state) => const AppSettingsScreen(),
